@@ -35,6 +35,10 @@ methods, and one-way calls. Interface methods also support `String` and
 The generator preserves method order with Java source annotations such as
 `@JavaPassthrough` and `@UnsupportedAppUsage`. Strings marked `@utf8InCpp`
 still use UTF-16 on the wire.
+Interfaces and methods can carry `@EnforcePermission`, `@RequiresNoPermission`,
+and `@PermissionManuallyEnforced`. These don't change the wire format, and
+generated stubs don't check permissions: a service implementation must check
+the caller itself.
 `byte[]` and `@nullable byte[]` map to `[UInt8]` and `[UInt8]?`.
 Interface methods support arrays of all primitive types listed above,
 including nullable arrays.
@@ -201,3 +205,15 @@ parser test checks each file independently. The resolution test checks
 `IWifiManager`, `IBluetoothManager`, and `IBluetooth` with their include roots
 and SDK declarations. To pass preprocessed SDK declarations to the CLI, use
 `aidl-swift check -p <framework.aidl> -I <include-directory> <source.aidl>`.
+
+To measure how much of the corpus the Swift generator supports, run:
+
+```sh
+AIDL_COVERAGE=1 swift test --filter reportsAOSPGenerationCoverage
+```
+
+The report counts the framework, modules-utils, Wi-Fi, and Bluetooth
+interfaces that generate whole, and the methods that generate on their own
+as selected client methods. It also tallies the errors and AIDL types that
+block generation. Set `AIDL_COVERAGE_REPORT` to a file path to also write the
+report there. CI runs it against AOSP `main` and adds it to the job summary.
