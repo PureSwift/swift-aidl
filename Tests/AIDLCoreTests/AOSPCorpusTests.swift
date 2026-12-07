@@ -2,12 +2,12 @@ import AIDLCore
 import Foundation
 import Testing
 
-private let corpusRoot = URL(fileURLWithPath: #filePath)
+let corpusRoot = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent()
     .appendingPathComponent("../../.build/aosp-aidl")
     .standardizedFileURL
 
-private let includePaths = [
+let includePaths = [
     "frameworks/base/core/java",
     "frameworks/libs/modules-utils/java",
     "packages/modules/Wifi/framework/java",
@@ -18,7 +18,7 @@ private let includePaths = [
     "packages/modules/Connectivity/framework/aidl-export",
 ].map { corpusRoot.appendingPathComponent($0).path }
 
-private let frameworkAIDL = corpusRoot.appendingPathComponent("prebuilts/sdk/current/public/framework.aidl").path
+let frameworkAIDL = corpusRoot.appendingPathComponent("prebuilts/sdk/current/public/framework.aidl").path
 
 @Test(
     "Parse every fetched AOSP AIDL file",
