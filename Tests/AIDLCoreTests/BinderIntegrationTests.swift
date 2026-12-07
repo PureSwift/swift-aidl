@@ -3,15 +3,18 @@ import Binder
 import Foundation
 import Testing
 
-@Test func generatedJavaAnnotationsPreserveTransactionOrderAndStringEncoding() async throws {
+@Test func generatedJavaAndPermissionAnnotationsPreserveTransactionOrderAndStringEncoding() async throws {
     let path = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".aidl")
     try """
         package demo;
         @JavaPassthrough(annotation="@Deprecated")
+        @EnforcePermission(anyOf={"INTERNET", "ACCESS_NETWORK_STATE"})
         interface IAnnotated {
             @UnsupportedAppUsage
+            @EnforcePermission("INTERNET")
             int legacy();
             @JavaPassthrough(annotation="@Deprecated")
+            @RequiresNoPermission
             @nullable @utf8InCpp String label(in @nullable @utf8InCpp String input);
         }
         """.write(to: path, atomically: true, encoding: .utf8)

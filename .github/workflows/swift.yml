@@ -1,0 +1,65 @@
+name: Swift
+on:
+  push:
+  pull_request:
+  schedule:
+    # AOSP main moves independently of this repository.
+    - cron: "0 6 * * 1"
+
+jobs:
+
+  macos:
+    name: macOS
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+    - name: Swift Version
+      run: swift --version
+    - name: Build
+      run: swift build
+    - name: Test
+      run: swift test
+
+  linux:
+    name: Linux
+    runs-on: ubuntu-latest
+    container: swift:6.4.2-jammy
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+    - name: Swift Version
+      run: swift --version
+    - name: Build
+      run: swift build
+    - name: Test
+      run: swift test
+
+  aosp:
+    name: AOSP corpus
+    runs-on: ubuntu-latest
+    container: swift:6.4.2-jammy
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+    - name: Fetch AOSP corpus
+      run: ./Scripts/fetch-aosp-aidl.sh | tee aosp-revisions.txt
+    - name: Test against corpus
+      run: swift test
+    - name: Report generation coverage
+      run: |
+        AIDL_COVERAGE=1 AIDL_COVERAGE_REPORT="$PWD/aidl-coverage.md" swift test --filter reportsAOSPGenerationCoverage
+        cat aidl-coverage.md >> "$GITHUB_STEP_SUMMARY"
+    - name: Build framework smoke client
+      run: swift build --package-path Examples/FrameworkClient
+    - name: Upload coverage report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: aosp-coverage
+        path: |
+          aosp-revisions.txt
+          aidl-coverage.md
+        if-no-files-found: ignore

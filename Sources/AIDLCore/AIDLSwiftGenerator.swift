@@ -660,6 +660,9 @@ struct AIDLSwiftGenerator {
             switch annotation.name {
             case "JavaPassthrough", "UnsupportedAppUsage", "JavaDerive", "SuppressWarnings":
                 false
+            case "EnforcePermission", "RequiresNoPermission", "PermissionManuallyEnforced":
+                // Permission checks don't change the wire format. Swift stubs leave enforcement to the implementation.
+                false
             case "utf8InCpp":
                 // The C++ API uses UTF-8 and still sends UTF-16 on the wire.
                 !(type?.name == "String" && annotation.arguments.isEmpty)
