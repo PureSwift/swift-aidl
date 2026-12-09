@@ -184,6 +184,7 @@ private func decode<Value: BinderParcelable>(_ type: Value.Type, _ parcel: Parce
         "android.content.AttributionSource": AttributionSource.self,
         "android.content.ComponentName": ComponentName.self,
         "android.os.Bundle": AndroidFramework.Bundle.self,
+        "android.os.ParcelFileDescriptor": ParcelFileDescriptor.self,
         "android.os.ParcelUuid": ParcelUuid.self,
         "android.os.UserHandle": UserHandle.self,
     ]
