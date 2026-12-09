@@ -94,6 +94,10 @@ Java `writeToParcel` writes:
   `InputConnectionCommandHeader`, `IntentSender`, `ParcelUuid`,
   `PendingIntent`, `PrintJobId`, `PrinterId`, `Rect`, `StatusCode` (IMS UCE),
   `Uri`, `UserHandle`, and `WorkSource`.
+- `Intent`, without `ClipData`: an intent carrying one cannot be read. Its
+  layout changed between Android releases and has no length prefix, so set
+  `Intent.layout` (for example `Intent.Layout(apiLevel: 34)`) to match the
+  device before the first transaction; the default is Android 16's.
 - `Map`, for AIDL's untyped `Map`: ordered entries whose keys and values
   are `Bundle.Value`s.
 - `RemoteCallback`, which can also be created from a closure to receive a
