@@ -35,5 +35,6 @@ public enum AIDLFrameworkParcelables {
         "com.android.ims.internal.uce.common.StatusCode",
         "com.android.internal.inputmethod.InputConnectionCommandHeader",
         "java.lang.CharSequence",
+        "java.util.Map",
     ]
 }
