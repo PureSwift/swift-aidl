@@ -82,8 +82,11 @@ type directly or in arrays and lists, including nullable collections and element
 
 The `AndroidFramework` library implements common Android framework
 parcelables whose layout AOSP defines only in Java: `Account`,
-`AttributionSource`, `BluetoothDevice`, `ComponentName`, `ParcelUuid`, and
-`UserHandle`. Each one
+`AttributionSource`, `BluetoothDevice`, `Bundle`, `ComponentName`,
+`ParcelUuid`, and `UserHandle`. `Bundle` decodes every value type `Parcel`
+can write without Java classes; parcelables, lists and maps inside it are kept
+as their bytes (without any binders they contain), and styled text cannot be
+read. In a file that also imports Foundation, write `AndroidFramework.Bundle`. Each one
 writes what its Java `writeToParcel` writes. Pass `--framework-parcelables`,
 or set the plugin's `frameworkParcelables` to `true`, to register all of them
 and import `AndroidFramework` in the generated source. Add the
