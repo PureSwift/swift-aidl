@@ -22,20 +22,9 @@ public struct ITypedMapProxy: `ITypedMap`, BinderProxy {
         self.remote = remote
     }
 
-    public init(remote: RemoteProxy) {
-        self.init(remote: RemoteEndpoint(proxy: remote))
-    }
-
-    private final class RemoteEndpoint: IBinder {
-        let proxy: RemoteProxy
-
-        init(proxy: RemoteProxy) {
-            self.proxy = proxy
-        }
-
-        func transact(code: UInt32, data: Parcel, flags: TransactionFlags) async throws -> Parcel {
-            try await proxy.transact(code: code, request: data, flags: flags)
-        }
+    /// The object itself if it implements this interface in this process, otherwise a proxy that calls it.
+    public static func interface(for binder: any IBinder) -> any `ITypedMap` {
+        (binder as? any `ITypedMap`) ?? ITypedMapProxy(remote: binder)
     }
 
     public func `echo`(_ argument0: [String: `Chunk`]) async throws -> [String: `Chunk`] {
