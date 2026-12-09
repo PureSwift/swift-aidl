@@ -1,0 +1,5 @@
+add_subdirectory(AIDLCore)
+add_subdirectory(AndroidFramework)
+if(AIDL_BUILD_TOOL)
+  add_subdirectory(aidl-swift)
+endif()
