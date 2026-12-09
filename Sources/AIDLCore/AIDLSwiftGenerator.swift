@@ -504,7 +504,7 @@ struct AIDLSwiftGenerator {
                     return .binder(swiftName, qualifiedName: name, nullable: nullable)
                 }
                 if case let .parcelable(parcelable) = declaration, parcelable.isOpaqueForwardDecl {
-                    let swiftName = try manualParcelableName(name, context: context)
+                    let swiftName = try manualParcelableName(name, declaredName: Self.nestedName(symbol), context: context)
                     return .manualParcelable(
                         swiftName, qualifiedName: name, codec: file.declarations[0].name + "ManualParcelableCodec", nullable: nullable
                     )
@@ -557,7 +557,7 @@ struct AIDLSwiftGenerator {
         guard let name = try? resolver.resolveName(elementName, in: file, scope: [owner]),
               let symbol = resolver.symbols[name] else { return nil }
         if ancestors == nil, case let .parcelable(parcelable) = symbol.declaration, parcelable.isOpaqueForwardDecl {
-            let swiftName = try manualParcelableName(name, context: context)
+            let swiftName = try manualParcelableName(name, declaredName: Self.nestedName(symbol), context: context)
             return .parcelableCollection(
                 swiftName, qualifiedName: name, codec: codec, nullable: nullable, manualCodec: owner + "ManualParcelableCodec"
             )
@@ -597,12 +597,31 @@ struct AIDLSwiftGenerator {
         "java.lang.CharSequence": "java.lang.CharSequence",
     ]
 
-    private func manualParcelableName(_ qualifiedName: String, context: String) throws -> String {
+    /// A declaration's name relative to its package, such as `ImeTracker.Token`.
+    /// A preprocessed file has no package and declares fully qualified names,
+    /// which cannot be told apart from nested ones, so those give `nil`.
+    private static func nestedName(_ symbol: AIDLSymbol) -> String? {
+        symbol.sourceFile.packageName.isEmpty ? nil : symbol.declaration.name
+    }
+
+    /// The Swift type implementing a registered opaque parcelable.
+    ///
+    /// A parcelable declared as a nested Java class, such as
+    /// `parcelable ImeTracker.Token;`, names the matching nested Swift type,
+    /// `ImeTracker.Token`; otherwise the type has the unqualified name.
+    private func manualParcelableName(
+        _ qualifiedName: String, declaredName: String? = nil, context: String
+    ) throws -> String {
         guard manualParcelables.contains(qualifiedName) else {
             throw failure("register opaque parcelable '\(qualifiedName)' with a manual BinderParcelable implementation")
         }
         let shortName = qualifiedName.split(separator: ".").last.map(String.init) ?? qualifiedName
-        return try swiftDeclarationName(shortName, qualifiedName: qualifiedName, context: context)
+        let components = (declaredName ?? shortName).split(separator: ".").map(String.init)
+        guard components.count > 1 else {
+            return try swiftDeclarationName(shortName, qualifiedName: qualifiedName, context: context)
+        }
+        let outer = try swiftDeclarationName(components[0], qualifiedName: qualifiedName, context: context)
+        return try ([outer] + components.dropFirst().map(identifier)).joined(separator: ".")
     }
 
     private func collectionElementName(_ type: AIDLType) -> String? {
@@ -1425,4 +1444,9 @@ private struct StringConstantEvaluator {
 
 }
 
-private func escaped(_ name: String) -> String { "`\(name)`" }
+/// Backtick a Swift name, each component of a nested one separately, as in
+/// `` `ImeTracker`.`Token` ``. Identifiers cannot contain dots, so splitting
+/// on them never divides one.
+private func escaped(_ name: String) -> String {
+    name.split(separator: ".", omittingEmptySubsequences: false).map { "`\($0)`" }.joined(separator: ".")
+}
