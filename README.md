@@ -81,19 +81,26 @@ and the manual type handles the payload layout. Methods can use the registered
 type directly or in arrays and lists, including nullable collections and elements.
 
 The `AndroidFramework` library implements common Android framework
-parcelables whose layout AOSP defines only in Java: `Account`,
-`AttributionSource`, `BluetoothDevice`, `Bundle`, `ComponentName`,
-`ParcelFileDescriptor`, `ParcelUuid`, and `UserHandle`. AIDL's built-in
-`ParcelFileDescriptor` type uses the library's implementation too. It does not
-own its descriptors: close the ones you read from a parcel that came through
-the driver. `Bundle` decodes every value type `Parcel`
-can write without Java classes; parcelables, lists and maps inside it are kept
-as their bytes (without any binders they contain), and styled text cannot be
-read. In a file that also imports Foundation, write `AndroidFramework.Bundle`. Each one
-writes what its Java `writeToParcel` writes. Pass `--framework-parcelables`,
-or set the plugin's `frameworkParcelables` to `true`, to register all of them
-and import `AndroidFramework` in the generated source. Add the
-`AndroidFramework` product to the target that compiles the bindings.
+parcelables whose layout AOSP defines only in Java. Each one writes what its
+Java `writeToParcel` writes:
+
+- `Account`, `AttributionSource`, `AutofillId`, `BluetoothDevice`,
+  `ComponentName`, `InputConnectionCommandHeader`, `ParcelUuid`, `Uri`,
+  `UserHandle`, and `WorkSource`.
+- `Bundle`, which decodes every value type `Parcel` can write without Java
+  classes. Parcelables, lists and maps inside it are kept as their bytes,
+  without any binders they contain.
+- `ParcelFileDescriptor` and `CharSequence`, which also implement AIDL's
+  built-in types of those names. `ParcelFileDescriptor` does not own its
+  descriptors: close the ones you read from a parcel that came through the
+  driver. `CharSequence`, like text in a `Bundle`, is sent unstyled, and styled
+  text cannot be read.
+
+Pass `--framework-parcelables`, or set the plugin's `frameworkParcelables` to
+`true`, to register all of them and import `AndroidFramework` in the generated
+source. Add the `AndroidFramework` product to the target that compiles the
+bindings. In a file that also imports Foundation, write
+`AndroidFramework.Bundle`.
 
 AIDL enums generate `RawRepresentable` Swift structs with named static values.
 Their `byte`, `int`, or `long` backing determines the wire encoding, and unknown

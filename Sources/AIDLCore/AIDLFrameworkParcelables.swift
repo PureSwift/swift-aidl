@@ -16,9 +16,14 @@ public enum AIDLFrameworkParcelables {
         "android.bluetooth.BluetoothDevice",
         "android.content.AttributionSource",
         "android.content.ComponentName",
+        "android.net.Uri",
         "android.os.Bundle",
         "android.os.ParcelFileDescriptor",
         "android.os.ParcelUuid",
         "android.os.UserHandle",
+        "android.os.WorkSource",
+        "android.view.autofill.AutofillId",
+        "com.android.internal.inputmethod.InputConnectionCommandHeader",
+        "java.lang.CharSequence",
     ]
 }

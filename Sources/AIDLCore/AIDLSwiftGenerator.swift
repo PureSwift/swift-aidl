@@ -486,8 +486,7 @@ struct AIDLSwiftGenerator {
             if type.name == "IBinder" || type.name == "android.os.IBinder" {
                 return .binder(nil, qualifiedName: "android.os.IBinder", nullable: nullable)
             }
-            if Self.isParcelFileDescriptor(type.name) {
-                let name = Self.parcelFileDescriptor
+            if let name = Self.builtinParcelables[type.name] {
                 return .manualParcelable(
                     try manualParcelableName(name, context: context), qualifiedName: name,
                     codec: file.declarations[0].name + "ManualParcelableCodec", nullable: nullable
@@ -549,8 +548,7 @@ struct AIDLSwiftGenerator {
         if type.arrayDimensions == 1, let scalar = Scalar(rawValue: elementName), scalar != .byte {
             return .scalarArray(scalar, codec: codec, nullable: nullable)
         }
-        if ancestors == nil, Self.isParcelFileDescriptor(elementName) {
-            let name = Self.parcelFileDescriptor
+        if ancestors == nil, let name = Self.builtinParcelables[elementName] {
             return .parcelableCollection(
                 try manualParcelableName(name, context: context), qualifiedName: name, codec: codec,
                 nullable: nullable, manualCodec: owner + "ManualParcelableCodec"
@@ -589,13 +587,15 @@ struct AIDLSwiftGenerator {
         return try swiftDeclarationName(symbol.declaration.name, qualifiedName: symbol.qualifiedName, context: context)
     }
 
-    /// AIDL's built-in `ParcelFileDescriptor`. Its layout lives in Java, so it is
-    /// generated like an opaque parcelable registered under this name.
-    private static let parcelFileDescriptor = "android.os.ParcelFileDescriptor"
-
-    private static func isParcelFileDescriptor(_ name: String) -> Bool {
-        name == "ParcelFileDescriptor" || name == parcelFileDescriptor
-    }
+    /// AIDL built-in types whose layout lives in Java, by the names AIDL
+    /// accepts for them. Each is generated like an opaque parcelable
+    /// registered under the qualified name.
+    private static let builtinParcelables: [String: String] = [
+        "ParcelFileDescriptor": "android.os.ParcelFileDescriptor",
+        "android.os.ParcelFileDescriptor": "android.os.ParcelFileDescriptor",
+        "CharSequence": "java.lang.CharSequence",
+        "java.lang.CharSequence": "java.lang.CharSequence",
+    ]
 
     private func manualParcelableName(_ qualifiedName: String, context: String) throws -> String {
         guard manualParcelables.contains(qualifiedName) else {
