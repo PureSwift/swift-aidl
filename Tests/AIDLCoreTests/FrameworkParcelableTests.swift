@@ -183,6 +183,7 @@ private func decode<Value: BinderParcelable>(_ type: Value.Type, _ parcel: Parce
         "android.bluetooth.BluetoothDevice": BluetoothDevice.self,
         "android.content.AttributionSource": AttributionSource.self,
         "android.content.ComponentName": ComponentName.self,
+        "android.os.Bundle": AndroidFramework.Bundle.self,
         "android.os.ParcelUuid": ParcelUuid.self,
         "android.os.UserHandle": UserHandle.self,
     ]
