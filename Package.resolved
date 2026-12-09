@@ -1,13 +1,13 @@
 {
-  "originHash" : "3f2c6aa51b389ddbe8aa0f236b90c42666057169b6035aa37f9ec94a4442c377",
+  "originHash" : "94e8e4dc8bdac9db61166774e7a22842c006a9c342dc94d00feb58d7a0acf99b",
   "pins" : [
     {
       "identity" : "binder",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/PureSwift/Binder.git",
       "state" : {
-        "revision" : "b6498e6b1d7e36a9bf0e2bce0e32eef48a10a9ea",
-        "version" : "0.2.1"
+        "revision" : "c38c66d5fb49bac8d8162fcd4643cfa043358c2a",
+        "version" : "0.2.2"
       }
     },
     {
