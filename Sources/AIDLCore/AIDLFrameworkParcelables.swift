@@ -1,0 +1,21 @@
+/// Android framework parcelables with hand-written Swift implementations in
+/// the `AndroidFramework` library.
+///
+/// AOSP declares these as opaque parcelables whose layout lives in Java, so
+/// generation needs a manual `BinderParcelable` for each. Passing
+/// `frameworkParcelables: true` to ``AIDLCompiler/compile(sourcePath:includePaths:preprocessedPaths:interfaceVersion:interfaceHash:manualParcelables:clientMethods:frameworkParcelables:)``
+/// registers every type here and imports ``module`` in the generated source.
+public enum AIDLFrameworkParcelables {
+
+    /// The Swift module that implements these types.
+    public static let module = "AndroidFramework"
+
+    /// The fully qualified AIDL names implemented in ``module``.
+    public static let qualifiedNames: Set<String> = [
+        "android.accounts.Account",
+        "android.bluetooth.BluetoothDevice",
+        "android.content.ComponentName",
+        "android.os.ParcelUuid",
+        "android.os.UserHandle",
+    ]
+}

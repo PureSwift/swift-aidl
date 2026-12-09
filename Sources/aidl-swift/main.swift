@@ -38,6 +38,9 @@ extension AIDLSwift {
         @Option(name: .customLong("client-method"), help: "Emit client bindings only for this method. Repeat to select more methods.")
         var clientMethods: [String] = []
 
+        @Flag(help: "Use the AndroidFramework library's implementations of Android framework parcelables.")
+        var frameworkParcelables = false
+
         @Argument(help: "The root AIDL source file.")
         var sourcePath: String
 
@@ -45,7 +48,8 @@ extension AIDLSwift {
             let source = try AIDLCompiler().compile(
                 sourcePath: sourcePath, includePaths: includePaths, preprocessedPaths: preprocessedPaths,
                 interfaceVersion: interfaceVersion, interfaceHash: interfaceHash,
-                manualParcelables: Set(manualParcelables), clientMethods: Set(clientMethods)
+                manualParcelables: Set(manualParcelables), clientMethods: Set(clientMethods),
+                frameworkParcelables: frameworkParcelables
             )
             if let output {
                 try source.write(toFile: output, atomically: true, encoding: .utf8)
