@@ -37,13 +37,16 @@ public struct AIDLCompiler: Sendable {
         interfaceVersion: Int32? = nil,
         interfaceHash: String? = nil,
         manualParcelables: Set<String> = [],
-        clientMethods: Set<String> = []
+        clientMethods: Set<String> = [],
+        frameworkParcelables: Bool = false
     ) throws -> String {
         let graph = try analyze(sourcePath: sourcePath, includePaths: includePaths, preprocessedPaths: preprocessedPaths)
         return try AIDLSwiftGenerator(
             file: graph.files[0], resolver: AIDLTypeResolver(graph: graph), integerConstants: graph.integerConstants,
-            interfaceVersion: interfaceVersion, interfaceHash: interfaceHash, manualParcelables: manualParcelables,
-            clientMethods: clientMethods
+            interfaceVersion: interfaceVersion, interfaceHash: interfaceHash,
+            manualParcelables: manualParcelables.union(frameworkParcelables ? AIDLFrameworkParcelables.qualifiedNames : []),
+            clientMethods: clientMethods,
+            imports: frameworkParcelables ? [AIDLFrameworkParcelables.module] : []
         ).generate()
     }
 }
