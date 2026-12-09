@@ -180,6 +180,19 @@ the interface in this process, and a generated proxy otherwise.
 `IBinder`. Arrays and lists of binders, and binder fields in parcelables and
 unions, are not generated yet.
 
+## CMake
+
+For a system image (Buildroot and the like), `CMakeLists.txt` builds `AIDLCore`
+and `AndroidFramework` as shared libraries, installed where the compiler finds
+its own modules, and `aidl-swift` with `-DAIDL_BUILD_TOOL=ON` (the default).
+Binder and ArgumentParser are the installed ones.
+
+```sh
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+cmake --install build --prefix /usr
+```
+
 ## Android framework smoke client
 
 Fetch the AOSP corpus and build the client with SwiftPM:
