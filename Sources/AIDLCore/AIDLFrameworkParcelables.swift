@@ -16,6 +16,7 @@ public enum AIDLFrameworkParcelables {
         "android.bluetooth.BluetoothDevice",
         "android.content.AttributionSource",
         "android.content.ComponentName",
+        "android.os.Bundle",
         "android.os.ParcelUuid",
         "android.os.UserHandle",
     ]
