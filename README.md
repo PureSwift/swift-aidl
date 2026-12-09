@@ -88,13 +88,14 @@ Java `writeToParcel` writes:
 
 - `Account`, `AttributionSource`, `AutofillId`, `BluetoothDevice`,
   `ComponentName`, `ImeTracker.Token`, `InputConnectionCommandHeader`,
-  `ParcelUuid`, `PendingIntent`, `Rect`, `Uri`, `UserHandle`, and
-  `WorkSource`.
+  `ParcelUuid`, `PendingIntent`, `PrintJobId`, `Rect`, `StatusCode` (IMS
+  UCE), `Uri`, `UserHandle`, and `WorkSource`.
 - `RemoteCallback`, which can also be created from a closure to receive a
   result, or used to send one with `sendResult(_:)`.
 - `Bundle`, which decodes every value type `Parcel` can write without Java
   classes. Parcelables, lists and maps inside it are kept as their bytes,
-  without any binders they contain.
+  without any binders they contain. `PersistableBundle` has the same layout
+  and values.
 - `ParcelFileDescriptor` and `CharSequence`, which also implement AIDL's
   built-in types of those names. `ParcelFileDescriptor` does not own its
   descriptors: close the ones you read from a parcel that came through the
