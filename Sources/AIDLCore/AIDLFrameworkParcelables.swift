@@ -13,16 +13,20 @@ public enum AIDLFrameworkParcelables {
     /// The fully qualified AIDL names implemented in ``module``.
     public static let qualifiedNames: Set<String> = [
         "android.accounts.Account",
+        "android.app.PendingIntent",
         "android.bluetooth.BluetoothDevice",
         "android.content.AttributionSource",
         "android.content.ComponentName",
+        "android.graphics.Rect",
         "android.net.Uri",
         "android.os.Bundle",
         "android.os.ParcelFileDescriptor",
         "android.os.ParcelUuid",
+        "android.os.RemoteCallback",
         "android.os.UserHandle",
         "android.os.WorkSource",
         "android.view.autofill.AutofillId",
+        "android.view.inputmethod.ImeTracker.Token",
         "com.android.internal.inputmethod.InputConnectionCommandHeader",
         "java.lang.CharSequence",
     ]
