@@ -486,6 +486,13 @@ struct AIDLSwiftGenerator {
             if type.name == "IBinder" || type.name == "android.os.IBinder" {
                 return .binder(nil, qualifiedName: "android.os.IBinder", nullable: nullable)
             }
+            if Self.isParcelFileDescriptor(type.name) {
+                let name = Self.parcelFileDescriptor
+                return .manualParcelable(
+                    try manualParcelableName(name, context: context), qualifiedName: name,
+                    codec: file.declarations[0].name + "ManualParcelableCodec", nullable: nullable
+                )
+            }
             let resolved = try resolver.resolve(type, in: file, scope: [file.declarations[0].name])
             if case let .declaration(name) = resolved.target, let symbol = resolver.symbols[name] {
                 let declaration = symbol.declaration
@@ -542,6 +549,13 @@ struct AIDLSwiftGenerator {
         if type.arrayDimensions == 1, let scalar = Scalar(rawValue: elementName), scalar != .byte {
             return .scalarArray(scalar, codec: codec, nullable: nullable)
         }
+        if ancestors == nil, Self.isParcelFileDescriptor(elementName) {
+            let name = Self.parcelFileDescriptor
+            return .parcelableCollection(
+                try manualParcelableName(name, context: context), qualifiedName: name, codec: codec,
+                nullable: nullable, manualCodec: owner + "ManualParcelableCodec"
+            )
+        }
         guard let name = try? resolver.resolveName(elementName, in: file, scope: [owner]),
               let symbol = resolver.symbols[name] else { return nil }
         if ancestors == nil, case let .parcelable(parcelable) = symbol.declaration, parcelable.isOpaqueForwardDecl {
@@ -573,6 +587,14 @@ struct AIDLSwiftGenerator {
             return try inlineDeclarationName(symbol, owner: owner, context: context)
         }
         return try swiftDeclarationName(symbol.declaration.name, qualifiedName: symbol.qualifiedName, context: context)
+    }
+
+    /// AIDL's built-in `ParcelFileDescriptor`. Its layout lives in Java, so it is
+    /// generated like an opaque parcelable registered under this name.
+    private static let parcelFileDescriptor = "android.os.ParcelFileDescriptor"
+
+    private static func isParcelFileDescriptor(_ name: String) -> Bool {
+        name == "ParcelFileDescriptor" || name == parcelFileDescriptor
     }
 
     private func manualParcelableName(_ qualifiedName: String, context: String) throws -> String {

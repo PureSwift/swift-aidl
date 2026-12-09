@@ -17,6 +17,7 @@ public enum AIDLFrameworkParcelables {
         "android.content.AttributionSource",
         "android.content.ComponentName",
         "android.os.Bundle",
+        "android.os.ParcelFileDescriptor",
         "android.os.ParcelUuid",
         "android.os.UserHandle",
     ]
