@@ -96,20 +96,9 @@ struct AIDLSwiftGenerator {
             "        self.remote = remote",
             "    }",
             "",
-            "    public init(remote: RemoteProxy) {",
-            "        self.init(remote: RemoteEndpoint(proxy: remote))",
-            "    }",
-            "",
-            "    private final class RemoteEndpoint: IBinder {",
-            "        let proxy: RemoteProxy",
-            "",
-            "        init(proxy: RemoteProxy) {",
-            "            self.proxy = proxy",
-            "        }",
-            "",
-            "        func transact(code: UInt32, data: Parcel, flags: TransactionFlags) async throws -> Parcel {",
-            "            try await proxy.transact(code: code, request: data, flags: flags)",
-            "        }",
+            "    /// The object itself if it implements this interface in this process, otherwise a proxy that calls it.",
+            "    public static func interface(for binder: any IBinder) -> any \(escaped(name)) {",
+            "        (binder as? any \(escaped(name))) ?? \(name)Proxy(remote: binder)",
             "    }",
         ]
         for method in methods {
@@ -489,9 +478,20 @@ struct AIDLSwiftGenerator {
         }
         if type.arrayDimensions == 0, type.typeArguments.isEmpty, annotations.isEmpty || nullable {
             if annotations.isEmpty, let scalar = Scalar(rawValue: type.name) { return .scalar(scalar) }
+            if type.name == "IBinder" || type.name == "android.os.IBinder" {
+                return .binder(nil, qualifiedName: "android.os.IBinder", nullable: nullable)
+            }
             let resolved = try resolver.resolve(type, in: file, scope: [file.declarations[0].name])
             if case let .declaration(name) = resolved.target, let symbol = resolver.symbols[name] {
                 let declaration = symbol.declaration
+                if case .interface = declaration {
+                    // An interface may pass itself, which is no collision.
+                    let ownName = (file.packageName + [file.declarations[0].name]).joined(separator: ".")
+                    let swiftName = name == ownName
+                        ? try identifier(declaration.name)
+                        : try swiftDeclarationName(declaration.name, qualifiedName: name, context: context)
+                    return .binder(swiftName, qualifiedName: name, nullable: nullable)
+                }
                 if case let .parcelable(parcelable) = declaration, parcelable.isOpaqueForwardDecl {
                     let swiftName = try manualParcelableName(name, context: context)
                     return .manualParcelable(
@@ -1035,9 +1035,13 @@ struct AIDLSwiftGenerator {
         case parcelable(String, qualifiedName: String, nullable: Bool)
         case manualParcelable(String, qualifiedName: String, codec: String, nullable: Bool)
         case enumeration(String, qualifiedName: String, backing: Scalar)
+        /// A strong binder: `IBinder` when the interface is `nil`, otherwise an AIDL interface.
+        case binder(String?, qualifiedName: String, nullable: Bool)
 
         var declarationIdentity: (String, String)? {
             switch self {
+            case let .binder(name?, qualifiedName, _):
+                (name, qualifiedName)
             case let .parcelable(name, qualifiedName, _), let .enumeration(name, qualifiedName, _),
                  let .parcelableCollection(name, qualifiedName, _, _, _), let .enumArray(name, qualifiedName, _, _, _),
                  let .manualParcelable(name, qualifiedName, _, _):
@@ -1052,7 +1056,8 @@ struct AIDLSwiftGenerator {
             switch self {
             case .reference(_, nullable: false), .scalarArray(_, _, nullable: false),
                  .stringCollection(_, nullable: false), .parcelableCollection(_, _, _, nullable: false, _),
-                 .enumArray(_, _, _, _, nullable: false), .stringMap(_, _, nullable: false): true
+                 .enumArray(_, _, _, _, nullable: false), .stringMap(_, _, nullable: false),
+                 .binder(_, _, nullable: false): true
             default: false
             }
         }
@@ -1092,6 +1097,8 @@ struct AIDLSwiftGenerator {
             case let .parcelable(name, _, nullable), let .manualParcelable(name, _, _, nullable):
                 escaped(name) + (nullable ? "?" : "")
             case let .enumeration(name, _, _): escaped(name)
+            case let .binder(name, _, nullable):
+                nullable ? "(any \(name.map(escaped) ?? "IBinder"))?" : "any \(name.map(escaped) ?? "IBinder")"
             }
         }
 
@@ -1119,6 +1126,10 @@ struct AIDLSwiftGenerator {
                 "\(codec).\(nullable ? "read" : "readRequired")(\(escaped(name)).self, from: &\(reader))"
             case let .enumeration(name, _, backing):
                 "\(escaped(name))(rawValue: \(backing.read(from: reader)))"
+            case .binder(nil, _, _):
+                "\(reader).readStrongBinder()"
+            case let .binder(name?, _, _):
+                "\(reader).readStrongBinder().map(\(name)Proxy.interface(for:))"
             }
         }
 
@@ -1163,6 +1174,9 @@ struct AIDLSwiftGenerator {
             case let .manualParcelable(_, _, codec, _):
                 "try \(codec).write(\(value), to: &\(parcel))"
             case let .enumeration(_, _, backing): "\(parcel).\(backing.append(value + ".rawValue"))"
+            case .binder(nil, _, _): "\(parcel).appendStrongBinder(\(value))"
+            case .binder(_?, _, nullable: false): "\(parcel).appendStrongBinder(\(value).asBinder())"
+            case .binder(_?, _, nullable: true): "\(parcel).appendStrongBinder(\(value)?.asBinder())"
             }
         }
     }
