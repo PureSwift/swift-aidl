@@ -83,7 +83,10 @@ type directly or in arrays and lists, including nullable collections and element
 The `AndroidFramework` library implements common Android framework
 parcelables whose layout AOSP defines only in Java: `Account`,
 `AttributionSource`, `BluetoothDevice`, `Bundle`, `ComponentName`,
-`ParcelUuid`, and `UserHandle`. `Bundle` decodes every value type `Parcel`
+`ParcelFileDescriptor`, `ParcelUuid`, and `UserHandle`. AIDL's built-in
+`ParcelFileDescriptor` type uses the library's implementation too. It does not
+own its descriptors: close the ones you read from a parcel that came through
+the driver. `Bundle` decodes every value type `Parcel`
 can write without Java classes; parcelables, lists and maps inside it are kept
 as their bytes (without any binders they contain), and styled text cannot be
 read. In a file that also imports Foundation, write `AndroidFramework.Bundle`. Each one
