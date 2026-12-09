@@ -80,6 +80,14 @@ plugin's `manualParcelables` array. The binding writes the presence marker,
 and the manual type handles the payload layout. Methods can use the registered
 type directly or in arrays and lists, including nullable collections and elements.
 
+The `AndroidFramework` library implements common Android framework
+parcelables whose layout AOSP defines only in Java: `Account`,
+`BluetoothDevice`, `ComponentName`, `ParcelUuid`, and `UserHandle`. Each one
+writes what its Java `writeToParcel` writes. Pass `--framework-parcelables`,
+or set the plugin's `frameworkParcelables` to `true`, to register all of them
+and import `AndroidFramework` in the generated source. Add the
+`AndroidFramework` product to the target that compiles the bindings.
+
 AIDL enums generate `RawRepresentable` Swift structs with named static values.
 Their `byte`, `int`, or `long` backing determines the wire encoding, and unknown
 raw values can round-trip through generated methods. Generate imported enums
@@ -142,6 +150,8 @@ for optional SDK declaration files. List each declaration you want emitted
 under `sources`. The optional `interfaceMetadata` object uses those same paths
 to configure Stable AIDL version or hash transactions per interface.
 The optional `clientMethods` object maps source paths to arrays of method names.
+Set the optional `frameworkParcelables` to `true` to use the `AndroidFramework`
+parcelables.
 Use distinct filenames. Add `aidl-config.json` and `AIDL`
 to the target's `exclude` list so SwiftPM leaves them to the plugin. The plugin
 generates and compiles the Swift bindings during the build.
