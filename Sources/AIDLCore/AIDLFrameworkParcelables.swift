@@ -14,6 +14,7 @@ public enum AIDLFrameworkParcelables {
     public static let qualifiedNames: Set<String> = [
         "android.accounts.Account",
         "android.bluetooth.BluetoothDevice",
+        "android.content.AttributionSource",
         "android.content.ComponentName",
         "android.os.ParcelUuid",
         "android.os.UserHandle",

@@ -50,6 +50,94 @@ private func expectLayout<Value: BinderParcelable & Equatable>(_ value: Value, _
     #expect(reader.isAtEnd)
 }
 
+/// `AttributionSourceState` as the AIDL Java backend writes it: a size, then
+/// the fields, with the token as a binder object and `next` as a typed array.
+@Test func attributionSourceMatchesStateLayout() throws {
+    let token = BinderStub(descriptor: "android.content.IAttributionToken")
+    let forwarded = AttributionSource(uid: 10_002, packageName: "com.example.next")
+    let source = AttributionSource(
+        pid: 4321, uid: 10_001, packageName: "com.example", attributionTag: nil,
+        token: token, renouncedPermissions: ["android.permission.CAMERA"], next: [forwarded]
+    )
+
+    var nested = Parcel()
+    try forwarded.write(to: &nested)
+    var fields = Parcel()
+    fields.append(Int32(4321))
+    fields.append(Int32(10_001))
+    fields.append(Int32(0))
+    fields.append("com.example")
+    fields.appendNullString()
+    fields.appendStrongBinder(token)
+    fields.append(Int32(1))
+    fields.append("android.permission.CAMERA")
+    fields.append(Int32(1))
+    fields.append(Int32(1))
+    var expected = Parcel()
+    expected.append(Int32(4 + fields.count + nested.count))
+
+    var parcel = Parcel()
+    parcel.append(Int32(99))  // the size must count from where the object starts
+    try source.write(to: &parcel)
+    #expect(Array(parcel.bytes[4 ..< 8]) == expected.bytes)
+    #expect(Array(parcel.bytes[8 ..< 8 + fields.count]) == fields.bytes)
+    #expect(Array(parcel.bytes[(8 + fields.count)...]) == nested.bytes)
+    // The token is a kernel object at its real position.
+    #expect(parcel.objectOffsets == fields.objectOffsets.map { 8 + $0 })
+
+    var reader = parcel.reader()
+    _ = try reader.readInt32()
+    let decoded = try AttributionSource(from: &reader)
+    #expect(decoded == source)
+    #expect(decoded.token === token)
+    #expect(reader.isAtEnd)
+}
+
+/// Size, three ints, two null strings, a null binder and its stability, a null
+/// string array, and an array count.
+private let emptyStateSize: Int32 = 4 * 4 + 2 * 4 + 28 + 4 + 4
+
+@Test func attributionSourceToleratesOtherVersions() throws {
+    // Older: only pid and uid. The rest take their AIDL defaults.
+    var older = Parcel()
+    older.append(Int32(12))
+    older.append(Int32(7))
+    older.append(Int32(10_001))
+    older.append(Int32(42))  // the next value in the parcel
+    var reader = older.reader()
+    #expect(try AttributionSource(from: &reader) == AttributionSource(pid: 7, uid: 10_001))
+    #expect(try reader.readInt32() == 42)
+
+    // Newer: an unknown trailing field is skipped.
+    var newer = Parcel()
+    newer.append(emptyStateSize + 4)
+    newer.append(Int32(-1)); newer.append(Int32(10_001)); newer.append(Int32(0))
+    newer.appendNullString(); newer.appendNullString()
+    newer.appendStrongBinder(nil)
+    newer.append(Int32(-1))
+    newer.append(Int32(0))
+    newer.append(Int32(5))  // a field this version does not know
+    newer.append(Int32(42))
+    reader = newer.reader()
+    #expect(try AttributionSource(from: &reader) == AttributionSource(uid: 10_001))
+    #expect(try reader.readInt32() == 42)
+
+    // A null `next` array, as Java writes an unset one, reads as empty.
+    var nullNext = Parcel()
+    nullNext.append(emptyStateSize)
+    nullNext.append(Int32(-1)); nullNext.append(Int32(-1)); nullNext.append(Int32(0))
+    nullNext.appendNullString(); nullNext.appendNullString()
+    nullNext.appendStrongBinder(nil)
+    nullNext.append(Int32(-1))
+    nullNext.append(Int32(-1))
+    reader = nullNext.reader()
+    #expect(try AttributionSource(from: &reader) == AttributionSource())
+
+    var tooSmall = Parcel()
+    tooSmall.append(Int32(2))
+    #expect(throws: ParcelError.invalidLength(2)) { try decode(AttributionSource.self, tooSmall) }
+}
+
 @Test func parcelUuidBridgesFoundationUUID() {
     let uuid = UUID()
     #expect(ParcelUuid(uuid).uuid == uuid)
@@ -93,6 +181,7 @@ private func decode<Value: BinderParcelable>(_ type: Value.Type, _ parcel: Parce
     let implemented: [String: any BinderParcelable.Type] = [
         "android.accounts.Account": Account.self,
         "android.bluetooth.BluetoothDevice": BluetoothDevice.self,
+        "android.content.AttributionSource": AttributionSource.self,
         "android.content.ComponentName": ComponentName.self,
         "android.os.ParcelUuid": ParcelUuid.self,
         "android.os.UserHandle": UserHandle.self,
