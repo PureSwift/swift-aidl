@@ -164,3 +164,51 @@ private final class TextService: ITextServiceStub, @unchecked Sendable {
     override func find(_ key: String) async throws -> AndroidFramework.CharSequence? { nil }
     override func lines() async throws -> [AndroidFramework.CharSequence] { ["one", "two"] }
 }
+
+/// `PersistableBundle`, `PrintJobId` and `StatusCode`.
+@Suite struct MoreFrameworkLayoutTests {
+
+    @Test func persistableBundleSharesBundleLayout() throws {
+        let values: [String: AndroidFramework.Bundle.Value] = [
+            "count": .int(3), "name": .string("job"),
+            "nested": .persistableBundle(AndroidFramework.Bundle(["flag": .bool(true)])),
+        ]
+        var persistable = Parcel()
+        try PersistableBundle(values).write(to: &persistable)
+        var bundle = Parcel()
+        try AndroidFramework.Bundle(values).write(to: &bundle)
+        #expect(persistable.bytes == bundle.bytes)
+        var reader = persistable.reader()
+        #expect(try PersistableBundle(from: &reader) == PersistableBundle(values))
+        #expect(reader.isAtEnd)
+
+        var empty = Parcel()
+        try PersistableBundle().write(to: &empty)
+        #expect(empty.bytes == [0, 0, 0, 0])
+    }
+
+    @Test func printJobIdIsAString() throws {
+        var parcel = Parcel()
+        try PrintJobId("a1").write(to: &parcel)
+        var expected = Parcel()
+        expected.append("a1")
+        #expect(parcel.bytes == expected.bytes)
+        var reader = parcel.reader()
+        #expect(try PrintJobId(from: &reader) == PrintJobId("a1"))
+
+        var null = Parcel()
+        null.appendNullString()
+        reader = null.reader()
+        #expect(throws: ParcelError.self) { try PrintJobId(from: &reader) }
+    }
+
+    @Test func statusCodeIsAnInt() throws {
+        var parcel = Parcel()
+        try StatusCode.requestTimeout.write(to: &parcel)
+        #expect(parcel.bytes == [7, 0, 0, 0])
+        var unknown = Parcel()
+        unknown.append(Int32(99))
+        var reader = unknown.reader()
+        #expect(try StatusCode(from: &reader).rawValue == 99)
+    }
+}
