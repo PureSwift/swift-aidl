@@ -56,6 +56,9 @@ encoding. Their nullable forms also preserve null collections and elements.
 `Map<String, String>` and string-keyed maps of generated parcelables or
 unions map to Swift dictionaries in methods, parcelable fields, and union variants.
 The `@nullable` form allows a null map. Keys and values must be non-null.
+Java writes every generic map's keys as strings, so other key types are not
+supported. An untyped `Map` in a method generates `AndroidFramework.Map`: its
+entries are typed values, as in a `Bundle`, so it needs framework parcelables.
 The generator emits `BinderParcelable` structs for
 structured parcelables with scalar, string, and primitive-array fields. It supports
 explicit defaults for integer and string expressions without named references,
@@ -91,6 +94,8 @@ Java `writeToParcel` writes:
   `InputConnectionCommandHeader`, `IntentSender`, `ParcelUuid`,
   `PendingIntent`, `PrintJobId`, `PrinterId`, `Rect`, `StatusCode` (IMS UCE),
   `Uri`, `UserHandle`, and `WorkSource`.
+- `Map`, for AIDL's untyped `Map`: ordered entries whose keys and values
+  are `Bundle.Value`s.
 - `RemoteCallback`, which can also be created from a closure to receive a
   result, or used to send one with `sendResult(_:)`.
 - `Bundle`, which decodes every value type `Parcel` can write without Java
