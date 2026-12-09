@@ -230,9 +230,9 @@ extension Bundle.Value {
         case ValueType.binder:
             self = .binder(try reader.readStrongBinder())
         case ValueType.charSequence:
-            self = .charSequence(try Self.readCharSequence(from: &reader))
+            self = .charSequence(try reader.readCharSequence())
         case ValueType.charSequenceArray:
-            self = try Self.readArray(from: &reader) { try Self.readCharSequence(from: &$0) }.map(Self.charSequenceArray) ?? .null
+            self = try Self.readArray(from: &reader) { try $0.readCharSequence() }.map(Self.charSequenceArray) ?? .null
         case ValueType.byteArray:
             self = try reader.readBytes().map(Self.byteArray) ?? .null
         case ValueType.stringArray:
@@ -306,10 +306,10 @@ extension Bundle.Value {
             parcel.appendStrongBinder(value)
         case let .charSequence(value):
             parcel.append(ValueType.charSequence)
-            Self.writeCharSequence(value, to: &parcel)
+            parcel.appendCharSequence(value)
         case let .charSequenceArray(values):
             parcel.append(ValueType.charSequenceArray)
-            Self.writeArray(values, to: &parcel) { Self.writeCharSequence($1, to: &$0) }
+            Self.writeArray(values, to: &parcel) { $0.appendCharSequence($1) }
         case let .byteArray(value):
             parcel.append(ValueType.byteArray)
             parcel.append(bytes: value)
@@ -359,7 +359,7 @@ extension Bundle.Value {
             }
             parcel.append(type)
             parcel.append(Int32(bytes.count))
-            Self.appendRaw(bytes, to: &parcel)
+            parcel.appendRaw(bytes)
         }
     }
 }
@@ -379,13 +379,7 @@ private extension Bundle.Value {
     static func readArray<Element>(
         from reader: inout Parcel.Reader, element: (inout Parcel.Reader) throws -> Element
     ) throws -> [Element]? {
-        let count = try reader.readInt32()
-        guard count >= 0 else { return nil }
-        // Grown one element at a time rather than reserved from a count the
-        // sender chose; a short parcel runs out first.
-        var values = [Element]()
-        for _ in 0 ..< count { values.append(try element(&reader)) }
-        return values
+        try reader.readArray(element)
     }
 
     static func writeArray<Element>(
@@ -393,39 +387,5 @@ private extension Bundle.Value {
     ) {
         parcel.append(Int32(values.count))
         for value in values { element(&parcel, value) }
-    }
-
-    /// `TextUtils.writeToParcel` for unstyled text: `1`, then the text as a
-    /// `String8` (UTF-8 byte count, bytes, NUL, padding; `-1` for null).
-    static func writeCharSequence(_ text: String?, to parcel: inout Parcel) {
-        parcel.append(Int32(1))
-        guard let text else {
-            parcel.append(Int32(-1))
-            return
-        }
-        let utf8 = Array(text.utf8)
-        parcel.append(Int32(utf8.count))
-        appendRaw(utf8 + [0], to: &parcel)
-    }
-
-    static func readCharSequence(from reader: inout Parcel.Reader) throws -> String? {
-        // `0` introduces styled text, whose spans cannot be skipped.
-        let kind = try reader.readInt32()
-        guard kind == 1 else { throw ParcelError.invalidLength(kind) }
-        let length = try reader.readInt32()
-        guard length >= 0 else { return nil }
-        let bytes = try reader.read(count: Int(length) + 1)
-        return String(decoding: bytes.dropLast(), as: UTF8.self)
-    }
-
-    /// Append bytes as they are, zero-padded to four.
-    static func appendRaw(_ bytes: [UInt8], to parcel: inout Parcel) {
-        var padded = bytes
-        padded.append(contentsOf: repeatElement(0, count: (4 - bytes.count % 4) % 4))
-        padded.withUnsafeBytes { raw in
-            for word in stride(from: 0, to: raw.count, by: 4) {
-                parcel.append(bitPattern: raw.loadUnaligned(fromByteOffset: word, as: UInt32.self))
-            }
-        }
     }
 }
