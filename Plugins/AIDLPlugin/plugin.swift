@@ -10,6 +10,7 @@ struct AIDLPlugin: BuildToolPlugin {
         let interfaceMetadata: [String: InterfaceMetadata]?
         let manualParcelables: [String]?
         let clientMethods: [String: [String]]?
+        let frameworkParcelables: Bool?
     }
 
     private struct InterfaceMetadata: Decodable {
@@ -52,6 +53,7 @@ struct AIDLPlugin: BuildToolPlugin {
             arguments += preprocessed.flatMap { ["-p", $0.path] }
             arguments += (config.manualParcelables ?? []).flatMap { ["--manual-parcelable", $0] }
             arguments += (clients[path] ?? []).flatMap { ["--client-method", $0] }
+            if config.frameworkParcelables == true { arguments.append("--framework-parcelables") }
             if let version = metadata[path]?.version { arguments += ["--interface-version", String(version)] }
             if let hash = metadata[path]?.hash { arguments.append("--interface-hash=\(hash)") }
             arguments.append(source.path)
