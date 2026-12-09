@@ -74,7 +74,9 @@ Parcelables and unions also support string collections, enum arrays, and typed-o
 collections as fields or variants, with the same encoding as interface methods.
 
 For an opaque parcelable used by an interface method, supply a Swift
-type with the same unqualified name that conforms to `BinderParcelable`.
+type with the same unqualified name that conforms to `BinderParcelable`. One
+declared as a nested Java class, such as `parcelable ImeTracker.Token;`, is
+the nested Swift type of the same path.
 Register its fully qualified AIDL name with `--manual-parcelable` or the
 plugin's `manualParcelables` array. The binding writes the presence marker,
 and the manual type handles the payload layout. Methods can use the registered
@@ -85,8 +87,11 @@ parcelables whose layout AOSP defines only in Java. Each one writes what its
 Java `writeToParcel` writes:
 
 - `Account`, `AttributionSource`, `AutofillId`, `BluetoothDevice`,
-  `ComponentName`, `InputConnectionCommandHeader`, `ParcelUuid`, `Uri`,
-  `UserHandle`, and `WorkSource`.
+  `ComponentName`, `ImeTracker.Token`, `InputConnectionCommandHeader`,
+  `ParcelUuid`, `PendingIntent`, `Rect`, `Uri`, `UserHandle`, and
+  `WorkSource`.
+- `RemoteCallback`, which can also be created from a closure to receive a
+  result, or used to send one with `sendResult(_:)`.
 - `Bundle`, which decodes every value type `Parcel` can write without Java
   classes. Parcelables, lists and maps inside it are kept as their bytes,
   without any binders they contain.
