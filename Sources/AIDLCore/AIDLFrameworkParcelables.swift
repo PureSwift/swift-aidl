@@ -18,6 +18,7 @@ public enum AIDLFrameworkParcelables {
         "android.bluetooth.BluetoothDevice",
         "android.content.AttributionSource",
         "android.content.ComponentName",
+        "android.content.Intent",
         "android.content.IntentSender",
         "android.graphics.Rect",
         "android.net.Uri",
