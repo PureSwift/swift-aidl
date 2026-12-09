@@ -200,6 +200,7 @@ private func decode<Value: BinderParcelable>(_ type: Value.Type, _ parcel: Parce
         "android.view.autofill.AutofillId": AutofillId.self,
         "com.android.internal.inputmethod.InputConnectionCommandHeader": InputConnectionCommandHeader.self,
         "java.lang.CharSequence": AndroidFramework.CharSequence.self,
+        "java.util.Map": AndroidFramework.Map.self,
         "android.os.ParcelUuid": ParcelUuid.self,
         "android.os.UserHandle": UserHandle.self,
     ]
