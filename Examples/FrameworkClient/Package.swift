@@ -6,7 +6,7 @@ let package = Package(
     platforms: [.macOS(.v15)],
     dependencies: [
         .package(name: "swift-aidl", path: "../.."),
-        .package(url: "https://github.com/PureSwift/Binder.git", exact: "0.2.1"),
+        .package(url: "https://github.com/PureSwift/Binder.git", exact: "0.2.2"),
     ],
     targets: [
         .executableTarget(

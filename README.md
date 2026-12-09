@@ -38,7 +38,7 @@ still use UTF-16 on the wire.
 Interfaces and methods can carry `@EnforcePermission`, `@RequiresNoPermission`,
 and `@PermissionManuallyEnforced`. These don't change the wire format, and
 generated stubs don't check permissions: a service implementation must check
-the caller itself.
+the caller itself, using `BinderCaller.current`.
 `byte[]` and `@nullable byte[]` map to `[UInt8]` and `[UInt8]?`.
 Interface methods support arrays of all primitive types listed above,
 including nullable arrays.
@@ -64,7 +64,7 @@ generated initializer. For a method
 that takes or returns a parcelable, generate the interface and the parcelable
 separately, passing the import root with `-I`. Use `@nullable` on a parcelable
 input or result to generate an optional Swift value. Compile both outputs in a target
-that depends on `Binder` 0.2.1.
+that depends on `Binder` 0.2.2.
 
 Structured parcelables and unions can contain generated parcelables and unions.
 Nullable parcelable fields default to `nil` and required fields default to an
@@ -107,8 +107,9 @@ original transaction code. The output includes the selected protocol and
 proxy. For example, select `getWifiEnabledState` from AOSP's `IWifiManager`
 using its normal include roots.
 
-Generated proxies accept the `RemoteProxy` returned by Binder service lookup.
-For example, if a service implements the generated `IEcho` interface:
+Generated proxies accept any `IBinder`, including the `RemoteProxy` returned
+by Binder service lookup. For example, if a service implements the generated
+`IEcho` interface:
 
 ```swift
 import Binder
@@ -145,7 +146,22 @@ Use distinct filenames. Add `aidl-config.json` and `AIDL`
 to the target's `exclude` list so SwiftPM leaves them to the plugin. The plugin
 generates and compiles the Swift bindings during the build.
 
-Callback generation remains pending.
+### Binder objects and callbacks
+
+`IBinder` maps to `any IBinder`, and a parameter or result of an AIDL
+interface type maps to `any` of that interface's generated protocol. Both
+become optional with `@nullable`. They are written with libbinder's strong
+binder layout. Generate each referenced interface separately alongside the
+interface that uses it.
+
+To pass a callback, subclass the callback interface's generated stub and pass
+an instance. Binder hosts it on the connection the call goes out on, and
+calls from the service are delivered to it while that connection serves
+transactions. A received binder becomes the local object when it implements
+the interface in this process, and a generated proxy otherwise.
+`ICallbackProxy.interface(for:)` performs the same conversion for any
+`IBinder`. Arrays and lists of binders, and binder fields in parcelables and
+unions, are not generated yet.
 
 ## Android framework smoke client
 
