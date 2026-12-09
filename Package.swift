@@ -11,7 +11,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.2"),
-        .package(url: "https://github.com/PureSwift/Binder.git", exact: "0.2.1"),
+        .package(url: "https://github.com/PureSwift/Binder.git", exact: "0.2.2"),
     ],
     targets: [
         .target(name: "AIDLCore"),
