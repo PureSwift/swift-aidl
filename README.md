@@ -86,10 +86,11 @@ The `AndroidFramework` library implements common Android framework
 parcelables whose layout AOSP defines only in Java. Each one writes what its
 Java `writeToParcel` writes:
 
-- `Account`, `AttributionSource`, `AutofillId`, `BluetoothDevice`,
-  `ComponentName`, `ImeTracker.Token`, `InputConnectionCommandHeader`,
-  `ParcelUuid`, `PendingIntent`, `PrintJobId`, `Rect`, `StatusCode` (IMS
-  UCE), `Uri`, `UserHandle`, and `WorkSource`.
+- `Account`, `AppPredictionSessionId`, `AttributionSource`, `AutofillId`,
+  `BluetoothDevice`, `ComponentName`, `ImeTracker.Token`,
+  `InputConnectionCommandHeader`, `IntentSender`, `ParcelUuid`,
+  `PendingIntent`, `PrintJobId`, `PrinterId`, `Rect`, `StatusCode` (IMS UCE),
+  `Uri`, `UserHandle`, and `WorkSource`.
 - `RemoteCallback`, which can also be created from a closure to receive a
   result, or used to send one with `sendResult(_:)`.
 - `Bundle`, which decodes every value type `Parcel` can write without Java

@@ -212,3 +212,55 @@ private final class TextService: ITextServiceStub, @unchecked Sendable {
         #expect(try StatusCode(from: &reader).rawValue == 99)
     }
 }
+
+/// `AppPredictionSessionId`, `IntentSender` and `PrinterId`.
+@Suite struct PrintAndPredictionLayoutTests {
+
+    @Test func appPredictionSessionId() throws {
+        var parcel = Parcel()
+        try AppPredictionSessionId(id: "s1", userID: 10).write(to: &parcel)
+        var expected = Parcel()
+        expected.append("s1")
+        expected.append(Int32(10))
+        #expect(parcel.bytes == expected.bytes)
+        var reader = parcel.reader()
+        #expect(try AppPredictionSessionId(from: &reader) == AppPredictionSessionId(id: "s1", userID: 10))
+    }
+
+    @Test func intentSenderIsItsTarget() throws {
+        let target = BinderStub(descriptor: "android.content.IIntentSender")
+        var parcel = Parcel()
+        try IntentSender(PendingIntent(target: target)).write(to: &parcel)
+        var expected = Parcel()
+        expected.appendStrongBinder(target)
+        #expect(parcel == expected)
+        var reader = parcel.reader()
+        #expect(try IntentSender(from: &reader) == IntentSender(target: target))
+
+        var null = Parcel()
+        null.appendStrongBinder(nil)
+        reader = null.reader()
+        #expect(throws: ParcelError.self) { try IntentSender(from: &reader) }
+    }
+
+    @Test func printerIdWritesItsServiceAsAParcelable() throws {
+        let service = ComponentName(packageName: "com.example", className: "com.example.PrintService")
+        let printer = PrinterId(serviceName: service, localID: "printer-1")
+        var parcel = Parcel()
+        try printer.write(to: &parcel)
+        var expected = Parcel()
+        expected.append("android.content.ComponentName")
+        expected.append("com.example")
+        expected.append("com.example.PrintService")
+        expected.append("printer-1")
+        #expect(parcel.bytes == expected.bytes)
+        var reader = parcel.reader()
+        #expect(try PrinterId(from: &reader) == printer)
+
+        // A null parcelable (null class name) is rejected, as Java does.
+        var null = Parcel()
+        null.appendNullString()
+        reader = null.reader()
+        #expect(throws: ParcelError.self) { try PrinterId(from: &reader) }
+    }
+}
