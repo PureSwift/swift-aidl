@@ -4,9 +4,9 @@ import Synchronization
 /// `android.content.Intent`: a description of an operation to perform.
 ///
 /// Matches `Intent.writeToParcel`. An intent has no length prefix and its
-/// fields have changed between Android releases, so the layout used is chosen
-/// by ``Layout/current``, which should match the Android version of the
-/// process on the other side. In order:
+/// fields have changed between Android releases, so the layout used follows
+/// ``AndroidRelease/current``, or ``layout`` when set, which should match the
+/// Android version of the process on the other side. In order:
 ///
 /// | Field | Wire form | Since |
 /// |---|---|---|
@@ -204,12 +204,20 @@ public extension Intent {
             lhs.rawValue < rhs.rawValue
         }
 
-        /// The layout this process reads and writes intents with:
-        /// ``android16`` unless set. Set it once, before the first
-        /// transaction, to the Android version of the processes you talk to.
+        /// The layout this process reads and writes intents with: the one
+        /// for ``AndroidRelease/current`` unless set here.
         static var current: Layout {
-            get { scoped ?? Layout(rawValue: storage.load(ordering: .relaxed)) ?? .android16 }
+            get {
+                if let scoped { return scoped }
+                if let release = AndroidRelease.scoped { return Layout(release) }
+                return Layout(rawValue: storage.load(ordering: .relaxed)) ?? Layout(AndroidRelease.current)
+            }
             set { storage.store(newValue.rawValue, ordering: .relaxed) }
+        }
+
+        /// The layout an Android release uses.
+        public init(_ release: AndroidRelease) {
+            self = Layout(apiLevel: release.rawValue)!
         }
 
         /// Overrides ``current`` for one task, for tests.
@@ -217,13 +225,16 @@ public extension Intent {
     }
 
     /// The layout intents are read and written with. See ``Layout``.
+    ///
+    /// It follows ``AndroidRelease/current`` until set.
     static var layout: Layout {
         get { Layout.current }
         set { Layout.current = newValue }
     }
 }
 
-private let storage = Atomic<Int>(Intent.Layout.android16.rawValue)
+/// `0` until ``Intent/layout`` is set.
+private let storage = Atomic<Int>(0)
 
 // MARK: - Creator token
 
