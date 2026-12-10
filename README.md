@@ -102,6 +102,7 @@ release before the first transaction, for example
   `PendingIntent`, `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`,
   `PageRange` and `PrintDocumentInfo`), `PrinterId`, `Rect`, `SearchSessionId`,
   `SmartspaceSessionId`, `StatusCode` (IMS UCE), `Uri`, `UsbAccessory`,
+  `UsbDevice` (with `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`),
   `UserHandle`, `UserInfo`, and `WorkSource`.
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
   `ServiceInfo`, `ProviderInfo`, `ApplicationInfo` and `IntentFilter`, which

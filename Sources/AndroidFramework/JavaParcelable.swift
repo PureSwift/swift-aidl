@@ -129,6 +129,22 @@ extension VibrationEffect: JavaParcelable {
     public static var javaClassName: String { "android.os.VibrationEffect" }
 }
 
+extension UsbDevice: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.usb.UsbDevice" }
+}
+
+extension UsbConfiguration: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.usb.UsbConfiguration" }
+}
+
+extension UsbInterface: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.usb.UsbInterface" }
+}
+
+extension UsbEndpoint: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.usb.UsbEndpoint" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
@@ -180,6 +196,17 @@ extension Parcel {
         try value.write(to: &self)
     }
 
+    /// `writeParcelableArray`: a count (`-1` for null), then each element
+    /// behind its Java class name.
+    mutating func appendParcelableArray<Element: JavaParcelable>(_ values: [Element]?) throws {
+        guard let values else {
+            append(Int32(-1))
+            return
+        }
+        append(Int32(values.count))
+        for value in values { try appendParcelable(value) }
+    }
+
     /// A `String16`, or a null string for `nil`.
     mutating func appendOptionalString(_ string: String?) {
         if let string { append(string) } else { appendNullString() }
@@ -194,6 +221,12 @@ extension Parcel.Reader {
         guard let name = try readString() else { return nil }
         guard name == Element.javaClassName else { throw ParcelableClassError(expected: Element.javaClassName, actual: name) }
         return try Element(from: &self)
+    }
+
+    /// `readParcelableArray` for one class. Null elements, which Java allows,
+    /// are dropped.
+    mutating func readParcelableArray<Element: JavaParcelable>(_ type: Element.Type) throws -> [Element]? {
+        try readArray { try $0.readParcelable(Element.self) }?.compactMap { $0 }
     }
 }
 
