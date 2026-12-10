@@ -115,6 +115,13 @@ release before the first transaction, for example
   Java does, and are resolved when read; elsewhere a back-reference cannot be
   read. Signing public keys stay as the serialized `Bundle.Value`s Java
   wrote.
+- `ActivityManager.RunningTaskInfo`, with `TaskInfo` and the types inside it,
+  which are also usable on their own: `ActivityManager.TaskDescription`,
+  `Configuration` (with `WindowConfiguration` and `LocaleList`),
+  `PictureInPictureParams` (with `RemoteAction` and `Rational`), `Icon` (with
+  `ColorStateList`), `AppCompatTaskInfo`, `CameraCompatTaskInfo`, `LocusId`,
+  `Point` and `WindowContainerToken`. Bitmap icons cannot be read, since
+  Android passes their pixels in shared memory.
 - `NotificationChannel`, with `AudioAttributes` and `VibrationEffect`, which
   are also usable on their own. A vibration effect's segments stay as the
   `Bundle.Value`s Java wrote.
