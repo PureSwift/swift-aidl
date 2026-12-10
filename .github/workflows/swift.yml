@@ -37,6 +37,41 @@ jobs:
     - name: Test
       run: swift test
 
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    container: swift:6.4.3-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        triple: ["aarch64-unknown-linux-android28", "x86_64-unknown-linux-android28", "armv7-unknown-linux-androideabi28"]
+    env:
+      # The official Swift SDK for Android, from swift.org, which needs the
+      # matching host toolchain and NDK r30.
+      SWIFT_SDK: swift-6.4.3-RELEASE_android
+      SWIFT_SDK_URL: https://download.swift.org/swift-6.4.3-release/android-sdk/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE_android.artifactbundle.tar.gz
+      SWIFT_SDK_CHECKSUM: a78839edf4ec161e03b9f1e22a0ef94e565ece3f3ce5c03e3c79246c6b71f0a9
+      ANDROID_NDK_VERSION: r30
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+    - name: Install dependencies
+      run: apt-get update -y && apt-get install -y curl unzip
+    - name: Install Swift SDK for Android
+      run: |
+        swift sdk install "$SWIFT_SDK_URL" --checksum "$SWIFT_SDK_CHECKSUM"
+        swift sdk list
+    - name: Install Android NDK
+      run: |
+        curl -fsSL -o ndk.zip "https://dl.google.com/android/repository/android-ndk-$ANDROID_NDK_VERSION-linux.zip"
+        unzip -qo ndk.zip -d "$RUNNER_TEMP"
+        rm ndk.zip
+        echo "ANDROID_NDK_HOME=$RUNNER_TEMP/android-ndk-$ANDROID_NDK_VERSION" >> "$GITHUB_ENV"
+    - name: Swift Version
+      run: swift --version
+    - name: Build
+      run: swift build --build-tests --swift-sdk "$SWIFT_SDK" --triple ${{ matrix.triple }} --static-swift-stdlib
+
   aosp:
     name: AOSP corpus
     runs-on: ubuntu-latest
