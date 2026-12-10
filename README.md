@@ -99,8 +99,9 @@ release before the first transaction, for example
 - `Account`, `AppPredictionSessionId`, `AttributionSource`, `AutofillId`,
   `BluetoothDevice`, `ComponentName`, `ImeTracker.Token`,
   `InputConnectionCommandHeader`, `IntentSender`, `ParcelUuid`,
-  `PendingIntent`, `PrintJobId`, `PrinterId`, `Rect`, `StatusCode` (IMS UCE),
-  `Uri`, `UserHandle`, and `WorkSource`.
+  `PendingIntent`, `PrintJobId`, `PrinterId`, `Rect`, `SearchSessionId`,
+  `SmartspaceSessionId`, `StatusCode` (IMS UCE), `Uri`, `UsbAccessory`,
+  `UserHandle`, `UserInfo`, and `WorkSource`.
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
   `ServiceInfo`, `ProviderInfo`, `ApplicationInfo` and `IntentFilter`, which
   are also usable on their own. An `ApplicationInfo` carrying shared library
