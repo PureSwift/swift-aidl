@@ -3,7 +3,9 @@ import Binder
 /// `android.content.pm.ActivityInfo`: an activity or broadcast receiver
 /// declared in a manifest.
 ///
-/// Matches `ActivityInfo.writeToParcel` as of Android 16.
+/// Matches `ActivityInfo.writeToParcel` for ``AndroidRelease/current``: the
+/// embedding certificates are written from Android 13, the display category
+/// from Android 14 and the content URI permission from Android 15.
 public struct ActivityInfo: BinderParcelable, Equatable, Sendable {
 
     /// The fields shared with other components.
@@ -77,6 +79,7 @@ public struct ActivityInfo: BinderParcelable, Equatable, Sendable {
     }
 
     public init(from reader: inout Parcel.Reader) throws {
+        let release = AndroidRelease.current
         self.init(try ComponentInfo(from: &reader))
         theme = try reader.readInt32()
         launchMode = try reader.readInt32()
@@ -103,12 +106,13 @@ public struct ActivityInfo: BinderParcelable, Equatable, Sendable {
         maxAspectRatio = try reader.readFloat()
         minAspectRatio = try reader.readFloat()
         supportsSizeChanges = try reader.readBool()
-        knownActivityEmbeddingCerts = try reader.readStringArray()
-        requiredDisplayCategory = try reader.readString8()
-        requireContentUriPermissionFromCaller = try reader.readInt32()
+        if release >= .android13 { knownActivityEmbeddingCerts = try reader.readStringArray() }
+        if release >= .android14 { requiredDisplayCategory = try reader.readString8() }
+        if release >= .android15 { requireContentUriPermissionFromCaller = try reader.readInt32() }
     }
 
     public func write(to parcel: inout Parcel) throws {
+        let release = AndroidRelease.current
         try component.write(to: &parcel)
         parcel.append(theme)
         parcel.append(launchMode)
@@ -135,9 +139,9 @@ public struct ActivityInfo: BinderParcelable, Equatable, Sendable {
         parcel.appendFloat(maxAspectRatio)
         parcel.appendFloat(minAspectRatio)
         parcel.append(supportsSizeChanges)
-        parcel.appendStringArray(knownActivityEmbeddingCerts)
-        parcel.appendString8(requiredDisplayCategory)
-        parcel.append(requireContentUriPermissionFromCaller)
+        if release >= .android13 { parcel.appendStringArray(knownActivityEmbeddingCerts) }
+        if release >= .android14 { parcel.appendString8(requiredDisplayCategory) }
+        if release >= .android15 { parcel.append(requireContentUriPermissionFromCaller) }
     }
 }
 
