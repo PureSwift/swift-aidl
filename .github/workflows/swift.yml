@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        triple: ["aarch64-unknown-linux-android28", "x86_64-unknown-linux-android28", "armv7-unknown-linux-androideabi28"]
+        triple: ["aarch64-unknown-linux-android28", "x86_64-unknown-linux-android28", "armv7-unknown-linux-android28"]
     env:
       # The official Swift SDK for Android, from swift.org, which needs the
       # matching host toolchain and NDK r30.
