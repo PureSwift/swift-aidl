@@ -1,19 +1,24 @@
 import Binder
 
-/// `android.graphics.drawable.Icon`: an image from a resource, a URI or
-/// encoded bytes, with an optional tint.
+/// `android.graphics.drawable.Icon`: an image from a bitmap, a resource, a
+/// URI or encoded bytes, with an optional tint.
 ///
 /// Matches `Icon.writeToParcel` for ``AndroidRelease/current``; from Android
 /// 15 a resource icon also carries ``Content/resource(packageName:id:useMonochrome:insetScale:)``'s
 /// monochrome flag and inset scale.
 ///
-/// Bitmap icons are not supported, since Android passes their pixels in
-/// shared memory; reading one throws ``IconError/bitmapUnsupported``. Encoded
+/// A bitmap icon's pixels may arrive in shared memory; see ``Bitmap``. Encoded
 /// data is written in place, which Java reads at any size; data that arrives
 /// in shared memory throws ``IconError/sharedMemoryUnsupported``.
 public struct Icon: BinderParcelable, Equatable, Sendable {
 
     public enum Content: Equatable, Sendable {
+
+        /// `TYPE_BITMAP`.
+        case bitmap(Bitmap)
+
+        /// `TYPE_ADAPTIVE_BITMAP`: a bitmap masked to the launcher's shape.
+        case adaptiveBitmap(Bitmap)
 
         /// `TYPE_RESOURCE`. The monochrome flag and inset scale are written
         /// from Android 15.
@@ -42,8 +47,10 @@ public struct Icon: BinderParcelable, Equatable, Sendable {
     public init(from reader: inout Parcel.Reader) throws {
         let type = try reader.readInt32()
         switch type {
-        case Self.bitmap, Self.adaptiveBitmap:
-            throw IconError.bitmapUnsupported
+        case Self.bitmap:
+            content = .bitmap(try Bitmap(from: &reader))
+        case Self.adaptiveBitmap:
+            content = .adaptiveBitmap(try Bitmap(from: &reader))
         case Self.resource:
             let packageName = try reader.readString()
             let id = try reader.readInt32()
@@ -74,6 +81,12 @@ public struct Icon: BinderParcelable, Equatable, Sendable {
 
     public func write(to parcel: inout Parcel) throws {
         switch content {
+        case let .bitmap(bitmap):
+            parcel.append(Self.bitmap)
+            try bitmap.write(to: &parcel)
+        case let .adaptiveBitmap(bitmap):
+            parcel.append(Self.adaptiveBitmap)
+            try bitmap.write(to: &parcel)
         case let .resource(packageName, id, useMonochrome, insetScale):
             parcel.append(Self.resource)
             parcel.appendOptionalString(packageName)
@@ -113,9 +126,6 @@ public struct Icon: BinderParcelable, Equatable, Sendable {
 
 /// An ``Icon`` that cannot be read.
 public enum IconError: Error, Equatable, Sendable {
-
-    /// A bitmap icon, whose pixels Android passes in shared memory.
-    case bitmapUnsupported
 
     /// Encoded data passed in shared memory rather than in place.
     case sharedMemoryUnsupported
