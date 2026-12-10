@@ -65,6 +65,30 @@ extension IntentSender: JavaParcelable {
     public static var javaClassName: String { "android.content.IntentSender" }
 }
 
+extension PackageInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.PackageInfo" }
+}
+
+extension PermissionInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.PermissionInfo" }
+}
+
+extension InstrumentationInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.InstrumentationInfo" }
+}
+
+extension FeatureInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.FeatureInfo" }
+}
+
+extension Signature: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.Signature" }
+}
+
+extension SigningInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.SigningInfo" }
+}
+
 extension ParcelUuid: JavaParcelable {
     public static var javaClassName: String { "android.os.ParcelUuid" }
 }
