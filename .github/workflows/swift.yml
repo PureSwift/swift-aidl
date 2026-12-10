@@ -70,7 +70,9 @@ jobs:
     - name: Swift Version
       run: swift --version
     - name: Build
-      run: swift build --build-tests --swift-sdk "$SWIFT_SDK" --triple ${{ matrix.triple }} --static-swift-stdlib
+      # Linked against the SDK's shared Swift libraries: swift-testing is only
+      # shipped as one, not in the static resources.
+      run: swift build --build-tests --swift-sdk "$SWIFT_SDK" --triple ${{ matrix.triple }}
 
   aosp:
     name: AOSP corpus
