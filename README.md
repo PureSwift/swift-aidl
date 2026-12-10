@@ -94,6 +94,13 @@ Java `writeToParcel` writes:
   `InputConnectionCommandHeader`, `IntentSender`, `ParcelUuid`,
   `PendingIntent`, `PrintJobId`, `PrinterId`, `Rect`, `StatusCode` (IMS UCE),
   `Uri`, `UserHandle`, and `WorkSource`.
+- `AndroidFuture`, typed or not, for results sent back through one-way calls.
+  Create one with `AndroidFuture.pending()`, pass it, and await
+  `completion.value`; answer one that arrived with `complete(_:)` or
+  `fail(_:)`. Values are `Bundle.Value`s, since the wire does not carry the
+  type argument; decode a parcelable one with `value.parcelable(as:)`. A Java
+  exception arrives as `AndroidFuture.RemoteError`, except framework
+  exceptions written as parcelables, which cannot be read.
 - `Intent`, without `ClipData`: an intent carrying one cannot be read. Its
   layout changed between Android releases and has no length prefix, so set
   `Intent.layout` (for example `Intent.Layout(apiLevel: 34)`) to match the

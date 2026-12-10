@@ -487,7 +487,7 @@ struct AIDLSwiftGenerator {
         }
         if type.arrayDimensions == 0, type.typeArguments.count <= 1, annotations.isEmpty || nullable,
            let name = try? resolver.resolveName(type.name, in: file, scope: [file.declarations[0].name]),
-           Self.listSlices.contains(name) {
+           Self.listSlices.contains(name) || Self.androidFutures.contains(name) {
             // The element type, when given, is left to the caller to decode.
             return .manualParcelable(
                 try manualParcelableName(name, context: context), qualifiedName: name,
@@ -622,6 +622,10 @@ struct AIDLSwiftGenerator {
         "android.content.pm.ParceledListSlice",
         "com.android.modules.utils.ParceledListSlice",
     ]
+
+    /// `AndroidFuture`'s qualified name. Its value is untyped on the wire, so a
+    /// type argument is accepted and left to the caller.
+    static let androidFutures: Set<String> = ["com.android.internal.infra.AndroidFuture"]
 
     /// Rejects a `ParceledListSlice` read before another value: the stub reads
     /// the arguments in order, and the proxy reads output arguments after the
