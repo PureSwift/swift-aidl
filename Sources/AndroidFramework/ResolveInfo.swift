@@ -3,9 +3,10 @@ import Binder
 /// `android.content.pm.ResolveInfo`: a component that matched an intent, as
 /// `PackageManager.queryIntentActivities` and its relatives return them.
 ///
-/// Matches `ResolveInfo.writeToParcel` as of Android 16. The component, its
-/// application and its filter have no length prefix and changed in most
-/// releases, so this layout is not compatible with earlier ones.
+/// Matches `ResolveInfo.writeToParcel` for ``AndroidRelease/current``:
+/// `isAutoResolutionAllowed` is written from Android 12 and `userHandle` from
+/// Android 14. The component, its application and its filter follow the same
+/// setting.
 public struct ResolveInfo: BinderParcelable, Equatable, Sendable {
 
     /// The component that matched.
@@ -69,6 +70,7 @@ public struct ResolveInfo: BinderParcelable, Equatable, Sendable {
     }
 
     public init(from reader: inout Parcel.Reader) throws {
+        let release = AndroidRelease.current
         self.init()
         switch try reader.readInt32() {
         case 0: component = nil
@@ -91,12 +93,13 @@ public struct ResolveInfo: BinderParcelable, Equatable, Sendable {
         noResourceId = try reader.readBool()
         iconResourceId = try reader.readInt32()
         handleAllWebDataURI = try reader.readBool()
-        isAutoResolutionAllowed = try reader.readBool()
+        if release >= .android12 { isAutoResolutionAllowed = try reader.readBool() }
         isInstantAppAvailable = try reader.readBool()
-        userHandle = try reader.readInt32()
+        if release >= .android14 { userHandle = try reader.readInt32() }
     }
 
     public func write(to parcel: inout Parcel) throws {
+        let release = AndroidRelease.current
         switch component {
         case nil:
             parcel.append(Int32(0))
@@ -124,8 +127,8 @@ public struct ResolveInfo: BinderParcelable, Equatable, Sendable {
         parcel.append(noResourceId)
         parcel.append(iconResourceId)
         parcel.append(handleAllWebDataURI)
-        parcel.append(isAutoResolutionAllowed)
+        if release >= .android12 { parcel.append(isAutoResolutionAllowed) }
         parcel.append(isInstantAppAvailable)
-        parcel.append(userHandle)
+        if release >= .android14 { parcel.append(userHandle) }
     }
 }
