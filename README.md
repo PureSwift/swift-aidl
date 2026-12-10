@@ -99,7 +99,8 @@ release before the first transaction, for example
 - `Account`, `AppPredictionSessionId`, `AttributionSource`, `AutofillId`,
   `BluetoothDevice`, `ComponentName`, `ImeTracker.Token`,
   `InputConnectionCommandHeader`, `IntentSender`, `ParcelUuid`,
-  `PendingIntent`, `PrintJobId`, `PrinterId`, `Rect`, `SearchSessionId`,
+  `PendingIntent`, `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`,
+  `PageRange` and `PrintDocumentInfo`), `PrinterId`, `Rect`, `SearchSessionId`,
   `SmartspaceSessionId`, `StatusCode` (IMS UCE), `Uri`, `UsbAccessory`,
   `UserHandle`, `UserInfo`, and `WorkSource`.
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
@@ -133,6 +134,8 @@ release before the first transaction, for example
   `ParceledListSlice(elements)`. A slice must be the last value read from its
   parcel, so a stub cannot be generated for a method taking one before other
   arguments, though a client can.
+- `ResultReceiver`, which can be created from a closure to receive result
+  codes and data, or used to send them with `send(_:_:)`.
 - `RemoteCallback`, which can also be created from a closure to receive a
   result, or used to send one with `sendResult(_:)`.
 - `Bundle`, which decodes every value type `Parcel` can write without Java
