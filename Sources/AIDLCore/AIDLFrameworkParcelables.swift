@@ -13,6 +13,7 @@ public enum AIDLFrameworkParcelables {
     /// The fully qualified AIDL names implemented in ``module``.
     public static let qualifiedNames: Set<String> = [
         "android.accounts.Account",
+        "android.app.NotificationChannel",
         "android.app.PendingIntent",
         "android.app.prediction.AppPredictionSessionId",
         "android.app.search.SearchSessionId",
@@ -41,6 +42,7 @@ public enum AIDLFrameworkParcelables {
         "android.content.pm.UserInfo",
         "android.graphics.Rect",
         "android.hardware.usb.UsbAccessory",
+        "android.media.AudioAttributes",
         "android.net.Uri",
         "android.os.Bundle",
         "android.os.ParcelFileDescriptor",
@@ -49,6 +51,7 @@ public enum AIDLFrameworkParcelables {
         "android.os.RemoteCallback",
         "android.os.ResultReceiver",
         "android.os.UserHandle",
+        "android.os.VibrationEffect",
         "android.os.WorkSource",
         "android.print.PageRange",
         "android.print.PrintAttributes",
