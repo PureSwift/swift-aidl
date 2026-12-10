@@ -100,6 +100,15 @@ Java `writeToParcel` writes:
   device before the first transaction; the default is Android 16's.
 - `Map`, for AIDL's untyped `Map`: ordered entries whose keys and values
   are `Bundle.Value`s.
+- `ParceledListSlice`, typed or not. AIDL rarely names its element type, so a
+  received slice stays undecoded until `elements(as:)` is given one, such as
+  `try await slice.elements(as: Intent.self)`; that call also fetches the
+  elements that did not fit in the reply from the sender. Element types
+  conform to `JavaParcelable`, which adds their Java class name; the framework
+  parcelables here already do. Create one to send with
+  `ParceledListSlice(elements)`. A slice must be the last value read from its
+  parcel, so a stub cannot be generated for a method taking one before other
+  arguments, though a client can.
 - `RemoteCallback`, which can also be created from a closure to receive a
   result, or used to send one with `sendResult(_:)`.
 - `Bundle`, which decodes every value type `Parcel` can write without Java

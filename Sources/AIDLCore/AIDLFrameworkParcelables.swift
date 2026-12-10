@@ -19,6 +19,7 @@ public enum AIDLFrameworkParcelables {
         "android.content.AttributionSource",
         "android.content.ComponentName",
         "android.content.Intent",
+        "android.content.pm.ParceledListSlice",
         "android.content.IntentSender",
         "android.graphics.Rect",
         "android.net.Uri",
@@ -35,6 +36,7 @@ public enum AIDLFrameworkParcelables {
         "android.view.inputmethod.ImeTracker.Token",
         "com.android.ims.internal.uce.common.StatusCode",
         "com.android.internal.inputmethod.InputConnectionCommandHeader",
+        "com.android.modules.utils.ParceledListSlice",
         "java.lang.CharSequence",
         "java.util.Map",
     ]

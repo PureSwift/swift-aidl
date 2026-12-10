@@ -462,6 +462,10 @@ struct AIDLSwiftGenerator {
             }
             return try wireType(parameter.type, context: context)
         }
+        try checkListSlicesAreLast(
+            parameters: parameters, result: result, outputParameters: outputParameters,
+            outOnlyParameters: outOnlyParameters, context: context
+        )
         return Method(
             name: method.name, code: method.computedTransactionCode, parameters: parameters,
             result: result, isOneway: isOneway, stubValue: nil, outputParameters: outputParameters,
@@ -480,6 +484,15 @@ struct AIDLSwiftGenerator {
                type, in: file, owner: file.declarations[0].name, nullable: nullable, context: context
            ) {
             return collection
+        }
+        if type.arrayDimensions == 0, type.typeArguments.count <= 1, annotations.isEmpty || nullable,
+           let name = try? resolver.resolveName(type.name, in: file, scope: [file.declarations[0].name]),
+           Self.listSlices.contains(name) {
+            // The element type, when given, is left to the caller to decode.
+            return .manualParcelable(
+                try manualParcelableName(name, context: context), qualifiedName: name,
+                codec: file.declarations[0].name + "ManualParcelableCodec", nullable: nullable
+            )
         }
         if type.arrayDimensions == 0, type.typeArguments.isEmpty, annotations.isEmpty || nullable {
             if annotations.isEmpty, let scalar = Scalar(rawValue: type.name) { return .scalar(scalar) }
@@ -601,6 +614,38 @@ struct AIDLSwiftGenerator {
     /// AIDL's untyped `Map`. Its values need a Java value codec, so it is
     /// generated only when a type implementing it is registered under this name.
     static let untypedMap = "java.util.Map"
+
+    /// `ParceledListSlice`'s qualified names. Its elements are read only once
+    /// the caller names their type, so it must be the last value read from its
+    /// parcel.
+    static let listSlices: Set<String> = [
+        "android.content.pm.ParceledListSlice",
+        "com.android.modules.utils.ParceledListSlice",
+    ]
+
+    /// Rejects a `ParceledListSlice` read before another value: the stub reads
+    /// the arguments in order, and the proxy reads output arguments after the
+    /// result. A client-only interface has no stub, so its arguments are free.
+    private func checkListSlicesAreLast(
+        parameters: [WireType], result: WireType?, outputParameters: [Int],
+        outOnlyParameters: Set<Int>, context: String
+    ) throws {
+        func isListSlice(_ type: WireType?) -> Bool {
+            if case let .manualParcelable(_, qualifiedName, _, _)? = type { return Self.listSlices.contains(qualifiedName) }
+            return false
+        }
+        if isListSlice(result), !outputParameters.isEmpty {
+            throw failure("ParceledListSlice result in \(context) must be the last value in the reply")
+        }
+        if outputParameters.contains(where: { isListSlice(parameters[$0]) }) {
+            throw failure("ParceledListSlice output argument in \(context) is not supported")
+        }
+        guard clientMethods.isEmpty else { return }
+        let read = parameters.indices.filter { !outOnlyParameters.contains($0) }
+        if read.dropLast().contains(where: { isListSlice(parameters[$0]) }) {
+            throw failure("ParceledListSlice argument in \(context) must be the last argument the stub reads")
+        }
+    }
 
     private static let builtinParcelables: [String: String] = [
         "ParcelFileDescriptor": "android.os.ParcelFileDescriptor",
