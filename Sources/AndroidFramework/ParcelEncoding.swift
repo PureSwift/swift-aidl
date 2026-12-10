@@ -44,6 +44,16 @@ extension Parcel {
         }
     }
 
+    /// `writeLongArray`: a count (`-1` for null), then the values.
+    mutating func appendInt64Array(_ values: [Int64]?) {
+        guard let values else {
+            append(Int32(-1))
+            return
+        }
+        append(Int32(values.count))
+        for value in values { append(value) }
+    }
+
     /// `writeString8Array`: a count, then each `String8`; `-1` for null.
     mutating func appendString8Array(_ values: [String?]?) {
         guard let values else {
@@ -146,6 +156,11 @@ extension Parcel.Reader {
     /// `createStringArray`.
     mutating func readStringArray() throws -> [String?]? {
         try readArray { try $0.readString() }
+    }
+
+    /// `createLongArray`.
+    mutating func readInt64Array() throws -> [Int64]? {
+        try readArray { try $0.readInt64() }
     }
 
     /// `createString8Array`.
