@@ -113,6 +113,22 @@ extension Rect: JavaParcelable {
     public static var javaClassName: String { "android.graphics.Rect" }
 }
 
+extension SearchSessionId: JavaParcelable {
+    public static var javaClassName: String { "android.app.search.SearchSessionId" }
+}
+
+extension SmartspaceSessionId: JavaParcelable {
+    public static var javaClassName: String { "android.app.smartspace.SmartspaceSessionId" }
+}
+
+extension UsbAccessory: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.usb.UsbAccessory" }
+}
+
+extension UserInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.UserInfo" }
+}
+
 extension UserHandle: JavaParcelable {
     public static var javaClassName: String { "android.os.UserHandle" }
 }
