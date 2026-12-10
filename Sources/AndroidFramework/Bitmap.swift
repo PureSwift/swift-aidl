@@ -313,9 +313,10 @@ enum SharedMemory {
 
     static func copy(_ fileDescriptor: FileDescriptor, count: Int) throws -> [UInt8] {
         guard count > 0 else { return [] }
-        guard let address = mmap(nil, count, PROT_READ, MAP_SHARED, fileDescriptor.rawValue, 0),
-            address != MAP_FAILED
-        else {
+        // `mmap` returns an optional pointer on Darwin and a non-optional one on
+        // Android, and `MAP_FAILED`, `(void *)-1`, is not imported everywhere.
+        let mapped: UnsafeMutableRawPointer? = mmap(nil, count, PROT_READ, MAP_SHARED, fileDescriptor.rawValue, 0)
+        guard let address = mapped, Int(bitPattern: address) != -1 else {
             throw Errno(rawValue: errno)
         }
         defer { munmap(address, count) }
