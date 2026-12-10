@@ -266,6 +266,22 @@ cmake --build build
 cmake --install build --prefix /usr
 ```
 
+## Android
+
+Cross-compile with the official [Swift SDK for Android](https://www.swift.org/documentation/articles/swift-sdk-for-android-getting-started.html),
+which needs the matching Swift toolchain (6.4.3) and Android NDK r30. CI builds
+the package and its tests this way for `aarch64`, `x86_64` and `armv7`:
+
+```sh
+swift sdk install https://download.swift.org/swift-6.4.3-release/android-sdk/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE_android.artifactbundle.tar.gz \
+  --checksum a78839edf4ec161e03b9f1e22a0ef94e565ece3f3ce5c03e3c79246c6b71f0a9
+export ANDROID_NDK_HOME=/path/to/android-ndk-r30
+swift build --swift-sdk swift-6.4.3-RELEASE_android --triple aarch64-unknown-linux-android28
+```
+
+The SDK ships swift-testing only as a shared library, so build tests without
+`--static-swift-stdlib`.
+
 ## Android framework smoke client
 
 Fetch the AOSP corpus and build the client with SwiftPM:
