@@ -44,6 +44,54 @@ extension Parcel {
         }
     }
 
+    /// `writeString8Array`: a count, then each `String8`; `-1` for null.
+    mutating func appendString8Array(_ values: [String?]?) {
+        guard let values else {
+            append(Int32(-1))
+            return
+        }
+        append(Int32(values.count))
+        for value in values { appendString8(value) }
+    }
+
+    /// `writeFloat`: the IEEE 754 bits.
+    mutating func appendFloat(_ value: Float) {
+        append(bitPattern: value.bitPattern)
+    }
+
+    /// `writeBundle`: the bundle, or `-1` for null.
+    mutating func appendBundle(_ bundle: Bundle?) throws {
+        guard let bundle else {
+            append(Int32(-1))
+            return
+        }
+        try bundle.write(to: &self)
+    }
+
+    /// `writeTypedArray` and `writeTypedList`: a count (`-1` for null), then
+    /// each element behind a presence marker.
+    mutating func appendTypedArray<Element: BinderParcelable>(_ values: [Element]?) throws {
+        guard let values else {
+            append(Int32(-1))
+            return
+        }
+        append(Int32(values.count))
+        for value in values {
+            append(Int32(1))
+            try value.write(to: &self)
+        }
+    }
+
+    /// `1` and the value, or `0`.
+    mutating func appendPresent(_ value: (some BinderParcelable)?) throws {
+        guard let value else {
+            append(Int32(0))
+            return
+        }
+        append(Int32(1))
+        try value.write(to: &self)
+    }
+
     /// Append bytes as they are, zero-padded to four.
     mutating func appendRaw(_ bytes: [UInt8]) {
         var padded = bytes
@@ -84,6 +132,40 @@ extension Parcel.Reader {
     /// `createStringArray`.
     mutating func readStringArray() throws -> [String?]? {
         try readArray { try $0.readString() }
+    }
+
+    /// `createString8Array`.
+    mutating func readString8Array() throws -> [String?]? {
+        try readArray { try $0.readString8() }
+    }
+
+    /// `readFloat`.
+    mutating func readFloat() throws -> Float {
+        Float(bitPattern: try read(bitPattern: UInt32.self))
+    }
+
+    /// `readBundle`, where `-1` is null.
+    mutating func readBundle() throws -> Bundle? {
+        var peek = self
+        guard try peek.readInt32() != -1 else {
+            self = peek
+            return nil
+        }
+        return try Bundle(from: &self)
+    }
+
+    /// `createTypedArray` and `createTypedArrayList`, keeping only the
+    /// elements that are present.
+    mutating func readTypedArray<Element: BinderParcelable>(_ type: Element.Type) throws -> [Element]? {
+        let elements = try readArray { reader -> Element? in
+            try reader.readPresent(Element.self)
+        }
+        return elements?.compactMap { $0 }
+    }
+
+    /// A presence marker, then the value when it is `1`.
+    mutating func readPresent<Element: BinderParcelable>(_ type: Element.Type) throws -> Element? {
+        try readInt32() != 0 ? try Element(from: &self) : nil
     }
 
     /// A count (`-1` for null), then that many elements. Grown one element at

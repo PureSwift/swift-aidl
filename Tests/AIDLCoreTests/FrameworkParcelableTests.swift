@@ -205,6 +205,12 @@ private func decode<Value: BinderParcelable>(_ type: Value.Type, _ parcel: Parce
         "android.content.pm.ParceledListSlice": ParceledListSlice.self,
         "com.android.modules.utils.ParceledListSlice": ParceledListSlice.self,
         "com.android.internal.infra.AndroidFuture": AndroidFuture.self,
+        "android.content.IntentFilter": IntentFilter.self,
+        "android.content.pm.ActivityInfo": ActivityInfo.self,
+        "android.content.pm.ApplicationInfo": ApplicationInfo.self,
+        "android.content.pm.ProviderInfo": ProviderInfo.self,
+        "android.content.pm.ResolveInfo": ResolveInfo.self,
+        "android.content.pm.ServiceInfo": ServiceInfo.self,
         "android.os.ParcelUuid": ParcelUuid.self,
         "android.os.UserHandle": UserHandle.self,
     ]
