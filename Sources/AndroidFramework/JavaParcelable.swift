@@ -117,6 +117,18 @@ extension PrintJobInfo: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobInfo" }
 }
 
+extension NotificationChannel: JavaParcelable {
+    public static var javaClassName: String { "android.app.NotificationChannel" }
+}
+
+extension AudioAttributes: JavaParcelable {
+    public static var javaClassName: String { "android.media.AudioAttributes" }
+}
+
+extension VibrationEffect: JavaParcelable {
+    public static var javaClassName: String { "android.os.VibrationEffect" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
