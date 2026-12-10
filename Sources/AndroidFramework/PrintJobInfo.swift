@@ -56,8 +56,7 @@ public struct PrintJobInfo: BinderParcelable, Equatable, Sendable {
         tag = try reader.readString()
         creationTime = try reader.readInt64()
         copies = try reader.readInt32()
-        pageRanges = try reader.readArray { reader -> PageRange? in try reader.readParcelable(PageRange.self) }?
-            .compactMap { $0 }
+        pageRanges = try reader.readParcelableArray(PageRange.self)
         attributes = try reader.readParcelable(PrintAttributes.self)
         documentInfo = try reader.readParcelable(PrintDocumentInfo.self)
         progress = try reader.readFloat()
@@ -78,12 +77,7 @@ public struct PrintJobInfo: BinderParcelable, Equatable, Sendable {
         parcel.appendOptionalString(tag)
         parcel.append(creationTime)
         parcel.append(copies)
-        if let pageRanges {
-            parcel.append(Int32(pageRanges.count))
-            for range in pageRanges { try parcel.appendParcelable(range) }
-        } else {
-            parcel.append(Int32(-1))
-        }
+        try parcel.appendParcelableArray(pageRanges)
         try parcel.appendParcelable(attributes)
         try parcel.appendParcelable(documentInfo)
         parcel.appendFloat(progress)
