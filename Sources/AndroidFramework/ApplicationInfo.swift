@@ -1,0 +1,326 @@
+import Binder
+
+/// `android.content.pm.ApplicationInfo`: what the system knows about an
+/// installed application.
+///
+/// Matches `ApplicationInfo.writeToParcel` as of Android 16. The layout has
+/// changed in most releases, so it is not compatible with earlier ones.
+///
+/// An application is written behind a squashing marker: `0` and the fields,
+/// or the distance back to the same application written earlier in the
+/// parcel. Only `PackageInfo` turns squashing on, and a back-reference cannot
+/// be followed here, so reading one fails; written applications always carry
+/// their fields. Shared library details (`sharedLibraryInfos`) are not
+/// supported: reading an application that carries them fails.
+public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
+
+    /// The fields shared with other manifest items.
+    public var item: PackageItemInfo
+
+    public var taskAffinity: String?
+    public var permission: String?
+    public var processName: String?
+    public var className: String?
+    public var theme: Int32 = 0
+
+    /// `FLAG_*` bits.
+    public var flags: Int32 = 0
+
+    /// `PRIVATE_FLAG_*` bits.
+    public var privateFlags: Int32 = 0
+
+    /// `PRIVATE_FLAG_EXT_*` bits.
+    public var privateFlagsExt: Int32 = 0
+
+    public var requiresSmallestWidthDp: Int32 = 0
+    public var compatibleWidthLimitDp: Int32 = 0
+    public var largestWidthLimitDp: Int32 = 0
+
+    /// The storage volume the application is installed on.
+    public var storageUuid: ParcelUuid?
+
+    public var scanSourceDir: String?
+    public var scanPublicSourceDir: String?
+    public var sourceDir: String?
+    public var publicSourceDir: String?
+    public var splitNames: [String?]?
+    public var splitSourceDirs: [String?]?
+    public var splitPublicSourceDirs: [String?]?
+
+    /// The split dependencies, by split index: `SparseArray<int[]>` values as
+    /// `Parcel.writeValue` writes them.
+    public var splitDependencies: [Int32: Bundle.Value]?
+
+    public var nativeLibraryDir: String?
+    public var secondaryNativeLibraryDir: String?
+    public var nativeLibraryRootDir: String?
+    public var nativeLibraryRootRequiresIsa = false
+    public var primaryCpuAbi: String?
+    public var secondaryCpuAbi: String?
+    public var resourceDirs: [String?]?
+    public var overlayPaths: [String?]?
+    public var seInfo: String?
+    public var seInfoUser: String?
+    public var sharedLibraryFiles: [String?]?
+    public var dataDir: String?
+    public var deviceProtectedDataDir: String?
+    public var credentialProtectedDataDir: String?
+
+    /// The Linux user ID the application runs as.
+    public var uid: Int32 = 0
+
+    public var minSdkVersion: Int32 = 0
+    public var targetSdkVersion: Int32 = 0
+    public var longVersionCode: Int64 = 0
+    public var enabled = true
+
+    /// `COMPONENT_ENABLED_STATE_*`.
+    public var enabledSetting: Int32 = 0
+
+    public var installLocation: Int32 = -1
+    public var manageSpaceActivityName: String?
+    public var backupAgentName: String?
+    public var descriptionRes: Int32 = 0
+    public var uiOptions: Int32 = 0
+    public var fullBackupContent: Int32 = 0
+    public var dataExtractionRulesRes: Int32 = 0
+    public var crossProfile = false
+    public var networkSecurityConfigRes: Int32 = 0
+
+    /// `CATEGORY_*`, or `-1` for none.
+    public var category: Int32 = -1
+
+    public var targetSandboxVersion: Int32 = 0
+    public var classLoaderName: String?
+    public var splitClassLoaderNames: [String?]?
+    public var compileSdkVersion: Int32 = 0
+    public var compileSdkVersionCodename: String?
+    public var appComponentFactory: String?
+    public var iconRes: Int32 = 0
+    public var roundIconRes: Int32 = 0
+    public var hiddenApiPolicy: Int32 = -1
+    public var hiddenUntilInstalled = false
+    public var zygotePreloadName: String?
+    public var gwpAsanMode: Int32 = -1
+    public var memtagMode: Int32 = -1
+    public var nativeHeapZeroInitialized: Int32 = -1
+
+    /// `requestRawExternalStorageAccess`, or `nil` when not declared.
+    public var requestRawExternalStorageAccess: Bool?
+
+    public var createTimestamp: Int64 = 0
+
+    /// Application class names by process name.
+    public var appClassNamesByProcess: [String: String]?
+
+    public var localeConfigRes: Int32 = 0
+    public var allowCrossUidActivitySwitchFromBelow = true
+    public var pageSizeAppCompatFlags: Int32 = 0
+
+    /// Signing certificate digests allowed to embed the application's
+    /// activities.
+    public var knownActivityEmbeddingCerts: [String?]?
+
+    public init(_ item: PackageItemInfo = PackageItemInfo()) {
+        self.item = item
+    }
+
+    public init(from reader: inout Parcel.Reader) throws {
+        let squashed = try reader.readInt32()
+        guard squashed == 0 else { throw ParcelError.invalidLength(squashed) }
+        self.init(try PackageItemInfo(from: &reader))
+        taskAffinity = try reader.readString8()
+        permission = try reader.readString8()
+        processName = try reader.readString8()
+        className = try reader.readString8()
+        theme = try reader.readInt32()
+        flags = try reader.readInt32()
+        privateFlags = try reader.readInt32()
+        privateFlagsExt = try reader.readInt32()
+        requiresSmallestWidthDp = try reader.readInt32()
+        compatibleWidthLimitDp = try reader.readInt32()
+        largestWidthLimitDp = try reader.readInt32()
+        storageUuid = try reader.readPresent(ParcelUuid.self)
+        scanSourceDir = try reader.readString8()
+        scanPublicSourceDir = try reader.readString8()
+        sourceDir = try reader.readString8()
+        publicSourceDir = try reader.readString8()
+        splitNames = try reader.readString8Array()
+        splitSourceDirs = try reader.readString8Array()
+        splitPublicSourceDirs = try reader.readString8Array()
+        splitDependencies = try reader.readArray { reader in
+            (try reader.readInt32(), try Bundle.Value(from: &reader))
+        }.map { Dictionary($0, uniquingKeysWith: { _, last in last }) }
+        nativeLibraryDir = try reader.readString8()
+        secondaryNativeLibraryDir = try reader.readString8()
+        nativeLibraryRootDir = try reader.readString8()
+        nativeLibraryRootRequiresIsa = try reader.readBool()
+        primaryCpuAbi = try reader.readString8()
+        secondaryCpuAbi = try reader.readString8()
+        resourceDirs = try reader.readString8Array()
+        overlayPaths = try reader.readString8Array()
+        seInfo = try reader.readString8()
+        seInfoUser = try reader.readString8()
+        sharedLibraryFiles = try reader.readString8Array()
+        for _ in 0 ..< 2 {  // sharedLibraryInfos, optionalSharedLibraryInfos
+            let count = try reader.readInt32()
+            guard count <= 0 else { throw ParcelError.invalidLength(count) }
+        }
+        dataDir = try reader.readString8()
+        deviceProtectedDataDir = try reader.readString8()
+        credentialProtectedDataDir = try reader.readString8()
+        uid = try reader.readInt32()
+        minSdkVersion = try reader.readInt32()
+        targetSdkVersion = try reader.readInt32()
+        longVersionCode = try reader.readInt64()
+        enabled = try reader.readBool()
+        enabledSetting = try reader.readInt32()
+        installLocation = try reader.readInt32()
+        manageSpaceActivityName = try reader.readString8()
+        backupAgentName = try reader.readString8()
+        descriptionRes = try reader.readInt32()
+        uiOptions = try reader.readInt32()
+        fullBackupContent = try reader.readInt32()
+        dataExtractionRulesRes = try reader.readInt32()
+        crossProfile = try reader.readBool()
+        networkSecurityConfigRes = try reader.readInt32()
+        category = try reader.readInt32()
+        targetSandboxVersion = try reader.readInt32()
+        classLoaderName = try reader.readString8()
+        splitClassLoaderNames = try reader.readString8Array()
+        compileSdkVersion = try reader.readInt32()
+        compileSdkVersionCodename = try reader.readString8()
+        appComponentFactory = try reader.readString8()
+        iconRes = try reader.readInt32()
+        roundIconRes = try reader.readInt32()
+        hiddenApiPolicy = try reader.readInt32()
+        hiddenUntilInstalled = try reader.readBool()
+        zygotePreloadName = try reader.readString8()
+        gwpAsanMode = try reader.readInt32()
+        memtagMode = try reader.readInt32()
+        nativeHeapZeroInitialized = try reader.readInt32()
+        requestRawExternalStorageAccess = try Self.readOptionalBool(from: &reader)
+        createTimestamp = try reader.readInt64()
+        let classNameCount = try reader.readInt32()
+        if classNameCount > 0 {
+            var names: [String: String] = [:]
+            for _ in 0 ..< classNameCount {
+                guard let process = try reader.readString(), let name = try reader.readString() else {
+                    throw ParcelError.invalidLength(-1)
+                }
+                names[process] = name
+            }
+            appClassNamesByProcess = names
+        }
+        localeConfigRes = try reader.readInt32()
+        allowCrossUidActivitySwitchFromBelow = try reader.readBool()
+        pageSizeAppCompatFlags = try reader.readInt32()
+        knownActivityEmbeddingCerts = try reader.readStringArray()
+    }
+
+    public func write(to parcel: inout Parcel) throws {
+        parcel.append(Int32(0))  // not squashed
+        try item.write(to: &parcel)
+        parcel.appendString8(taskAffinity)
+        parcel.appendString8(permission)
+        parcel.appendString8(processName)
+        parcel.appendString8(className)
+        parcel.append(theme)
+        parcel.append(flags)
+        parcel.append(privateFlags)
+        parcel.append(privateFlagsExt)
+        parcel.append(requiresSmallestWidthDp)
+        parcel.append(compatibleWidthLimitDp)
+        parcel.append(largestWidthLimitDp)
+        try parcel.appendPresent(storageUuid)
+        parcel.appendString8(scanSourceDir)
+        parcel.appendString8(scanPublicSourceDir)
+        parcel.appendString8(sourceDir)
+        parcel.appendString8(publicSourceDir)
+        parcel.appendString8Array(splitNames)
+        parcel.appendString8Array(splitSourceDirs)
+        parcel.appendString8Array(splitPublicSourceDirs)
+        if let splitDependencies {
+            parcel.append(Int32(splitDependencies.count))
+            for key in splitDependencies.keys.sorted() {
+                parcel.append(key)
+                try splitDependencies[key]!.write(to: &parcel)
+            }
+        } else {
+            parcel.append(Int32(-1))
+        }
+        parcel.appendString8(nativeLibraryDir)
+        parcel.appendString8(secondaryNativeLibraryDir)
+        parcel.appendString8(nativeLibraryRootDir)
+        parcel.append(nativeLibraryRootRequiresIsa)
+        parcel.appendString8(primaryCpuAbi)
+        parcel.appendString8(secondaryCpuAbi)
+        parcel.appendString8Array(resourceDirs)
+        parcel.appendString8Array(overlayPaths)
+        parcel.appendString8(seInfo)
+        parcel.appendString8(seInfoUser)
+        parcel.appendString8Array(sharedLibraryFiles)
+        parcel.append(Int32(-1))  // sharedLibraryInfos
+        parcel.append(Int32(-1))  // optionalSharedLibraryInfos
+        parcel.appendString8(dataDir)
+        parcel.appendString8(deviceProtectedDataDir)
+        parcel.appendString8(credentialProtectedDataDir)
+        parcel.append(uid)
+        parcel.append(minSdkVersion)
+        parcel.append(targetSdkVersion)
+        parcel.append(longVersionCode)
+        parcel.append(enabled)
+        parcel.append(enabledSetting)
+        parcel.append(installLocation)
+        parcel.appendString8(manageSpaceActivityName)
+        parcel.appendString8(backupAgentName)
+        parcel.append(descriptionRes)
+        parcel.append(uiOptions)
+        parcel.append(fullBackupContent)
+        parcel.append(dataExtractionRulesRes)
+        parcel.append(crossProfile)
+        parcel.append(networkSecurityConfigRes)
+        parcel.append(category)
+        parcel.append(targetSandboxVersion)
+        parcel.appendString8(classLoaderName)
+        parcel.appendString8Array(splitClassLoaderNames)
+        parcel.append(compileSdkVersion)
+        parcel.appendString8(compileSdkVersionCodename)
+        parcel.appendString8(appComponentFactory)
+        parcel.append(iconRes)
+        parcel.append(roundIconRes)
+        parcel.append(hiddenApiPolicy)
+        parcel.append(hiddenUntilInstalled)
+        parcel.appendString8(zygotePreloadName)
+        parcel.append(gwpAsanMode)
+        parcel.append(memtagMode)
+        parcel.append(nativeHeapZeroInitialized)
+        Self.writeOptionalBool(requestRawExternalStorageAccess, to: &parcel)
+        parcel.append(createTimestamp)
+        let names = appClassNamesByProcess ?? [:]
+        parcel.append(Int32(names.count))
+        for process in names.keys.sorted() {
+            parcel.append(process)
+            parcel.append(names[process]!)
+        }
+        parcel.append(localeConfigRes)
+        parcel.append(allowCrossUidActivitySwitchFromBelow)
+        parcel.append(pageSizeAppCompatFlags)
+        parcel.appendStringArray(knownActivityEmbeddingCerts)
+    }
+
+    /// `Parcelling.BuiltIn.ForBoolean`: `1` for null, `0` for false, `-1` for
+    /// true.
+    static func readOptionalBool(from reader: inout Parcel.Reader) throws -> Bool? {
+        switch try reader.readInt32() {
+        case 1: return nil
+        case 0: return false
+        case -1: return true
+        case let other: throw ParcelError.invalidLength(other)
+        }
+    }
+
+    static func writeOptionalBool(_ value: Bool?, to parcel: inout Parcel) {
+        parcel.append(Int32(value.map { $0 ? -1 : 0 } ?? 1))
+    }
+}
