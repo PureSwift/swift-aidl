@@ -120,8 +120,11 @@ release before the first transaction, for example
   `Configuration` (with `WindowConfiguration` and `LocaleList`),
   `PictureInPictureParams` (with `RemoteAction` and `Rational`), `Icon` (with
   `ColorStateList`), `AppCompatTaskInfo`, `CameraCompatTaskInfo`, `LocusId`,
-  `Point` and `WindowContainerToken`. Bitmap icons cannot be read, since
-  Android passes their pixels in shared memory.
+  `Point` and `WindowContainerToken`.
+- `Bitmap`, with `Gainmap`, and bitmap `Icon`s. Pixels sent in place are
+  copied; pixels sent in shared memory stay as the received descriptor, which
+  `pixelData()` maps to read and `close()` closes. Bitmaps are written in
+  place, or pass a shared memory descriptor on.
 - `NotificationChannel`, with `AudioAttributes` and `VibrationEffect`, which
   are also usable on their own. A vibration effect's segments stay as the
   `Bundle.Value`s Java wrote.

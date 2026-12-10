@@ -50,6 +50,8 @@ public enum AIDLFrameworkParcelables {
         "android.content.pm.UserInfo",
         "android.content.res.ColorStateList",
         "android.content.res.Configuration",
+        "android.graphics.Bitmap",
+        "android.graphics.Gainmap",
         "android.graphics.Point",
         "android.graphics.Rect",
         "android.graphics.drawable.Icon",

@@ -265,10 +265,9 @@ import Testing
             #expect(try Icon(from: &reader).content == .resource(packageName: "android", id: 17_301_543))
         }
 
-        var bitmap = Parcel()
-        bitmap.append(Int32(1))
-        var reader = bitmap.reader()
-        #expect(throws: IconError.bitmapUnsupported) { try Icon(from: &reader) }
+        let bitmap = Bitmap(colorType: 4, width: 1, height: 1, rowBytes: 4, pixels: .bytes([0xFF, 0, 0, 0xFF]))
+        try roundTrip(Icon(.bitmap(bitmap)), .android16)
+        try roundTrip(Icon(.adaptiveBitmap(bitmap)), .android11)
     }
 
     @Test func pictureInPictureLayoutPerRelease() throws {
