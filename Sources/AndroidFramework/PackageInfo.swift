@@ -4,8 +4,9 @@ import Binder
 /// about an installed package, as `getPackageInfo` and
 /// `getInstalledPackages` return it.
 ///
-/// Matches `PackageInfo.writeToParcel` as of Android 16, which changed in most
-/// earlier releases.
+/// Matches `PackageInfo.writeToParcel` for ``AndroidRelease/current``:
+/// `attributions` is written from Android 12, `isActiveApex` from Android 14
+/// and the archive time and APEX package name from Android 15.
 ///
 /// `PackageInfo` turns on squashing while it is written: the application of
 /// each component is written as a back-reference to ``applicationInfo``, and
@@ -96,6 +97,7 @@ public struct PackageInfo: BinderParcelable, Equatable, Sendable {
     }
 
     private init(fieldsFrom reader: inout Parcel.Reader) throws {
+        let release = AndroidRelease.current
         self.init()
         packageName = try reader.readString8()
         splitNames = try reader.readString8Array()
@@ -122,7 +124,7 @@ public struct PackageInfo: BinderParcelable, Equatable, Sendable {
         configPreferences = try reader.readTypedArray(ConfigurationInfo.self)
         reqFeatures = try reader.readTypedArray(FeatureInfo.self)
         featureGroups = try reader.readTypedArray(FeatureGroupInfo.self)
-        attributions = try reader.readTypedArray(Attribution.self)
+        if release >= .android12 { attributions = try reader.readTypedArray(Attribution.self) }
         installLocation = try reader.readInt32()
         isStub = try reader.readBool()
         coreApp = try reader.readBool()
@@ -137,12 +139,15 @@ public struct PackageInfo: BinderParcelable, Equatable, Sendable {
         compileSdkVersionCodename = try reader.readString8()
         signingInfo = try reader.readPresent(SigningInfo.self)
         isApex = try reader.readBool()
-        isActiveApex = try reader.readBool()
-        archiveTimeMillis = try reader.readInt64()
-        if try reader.readInt32() != 0 { apexPackageName = try reader.readString8() }
+        if release >= .android14 { isActiveApex = try reader.readBool() }
+        if release >= .android15 {
+            archiveTimeMillis = try reader.readInt64()
+            if try reader.readInt32() != 0 { apexPackageName = try reader.readString8() }
+        }
     }
 
     private func writeFields(to parcel: inout Parcel) throws {
+        let release = AndroidRelease.current
         parcel.appendString8(packageName)
         parcel.appendString8Array(splitNames)
         parcel.append(versionCode)
@@ -168,7 +173,7 @@ public struct PackageInfo: BinderParcelable, Equatable, Sendable {
         try parcel.appendTypedArray(configPreferences)
         try parcel.appendTypedArray(reqFeatures)
         try parcel.appendTypedArray(featureGroups)
-        try parcel.appendTypedArray(attributions)
+        if release >= .android12 { try parcel.appendTypedArray(attributions) }
         parcel.append(installLocation)
         parcel.append(isStub)
         parcel.append(coreApp)
@@ -183,7 +188,8 @@ public struct PackageInfo: BinderParcelable, Equatable, Sendable {
         parcel.appendString8(compileSdkVersionCodename)
         try parcel.appendPresent(signingInfo)
         parcel.append(isApex)
-        parcel.append(isActiveApex)
+        if release >= .android14 { parcel.append(isActiveApex) }
+        guard release >= .android15 else { return }
         parcel.append(archiveTimeMillis)
         if let apexPackageName {
             parcel.append(Int32(1))

@@ -3,7 +3,8 @@ import Binder
 /// `android.content.pm.PackageItemInfo`: the fields every package manifest
 /// item shares, written first by ``ApplicationInfo`` and ``ComponentInfo``.
 ///
-/// Matches `PackageItemInfo.writeToParcel` as of Android 16.
+/// Matches `PackageItemInfo.writeToParcel` for ``AndroidRelease/current``:
+/// `isArchived` is written from Android 15.
 public struct PackageItemInfo: BinderParcelable, Equatable, Sendable {
 
     /// The item's name, such as a fully qualified class name.
@@ -42,6 +43,7 @@ public struct PackageItemInfo: BinderParcelable, Equatable, Sendable {
     }
 
     public init(from reader: inout Parcel.Reader) throws {
+        let release = AndroidRelease.current
         name = try reader.readString8()
         packageName = try reader.readString8()
         labelRes = try reader.readInt32()
@@ -51,10 +53,11 @@ public struct PackageItemInfo: BinderParcelable, Equatable, Sendable {
         metaData = try reader.readBundle()
         banner = try reader.readInt32()
         showUserIcon = try reader.readInt32()
-        isArchived = try reader.readBool()
+        if release >= .android15 { isArchived = try reader.readBool() }
     }
 
     public func write(to parcel: inout Parcel) throws {
+        let release = AndroidRelease.current
         parcel.appendString8(name)
         parcel.appendString8(packageName)
         parcel.append(labelRes)
@@ -64,6 +67,6 @@ public struct PackageItemInfo: BinderParcelable, Equatable, Sendable {
         try parcel.appendBundle(metaData)
         parcel.append(banner)
         parcel.append(showUserIcon)
-        parcel.append(isArchived)
+        if release >= .android15 { parcel.append(isArchived) }
     }
 }

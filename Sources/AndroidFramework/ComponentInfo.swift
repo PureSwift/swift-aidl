@@ -4,7 +4,8 @@ import Binder
 /// component (activity, service, provider or receiver) shares, written first
 /// by ``ActivityInfo``, ``ServiceInfo`` and ``ProviderInfo``.
 ///
-/// Matches `ComponentInfo.writeToParcel` as of Android 16.
+/// Matches `ComponentInfo.writeToParcel` for ``AndroidRelease/current``:
+/// `attributionTags` is written from Android 12.
 public struct ComponentInfo: BinderParcelable, Equatable, Sendable {
 
     /// The fields shared with other manifest items.
@@ -27,11 +28,12 @@ public struct ComponentInfo: BinderParcelable, Equatable, Sendable {
     }
 
     public init(from reader: inout Parcel.Reader) throws {
+        let release = AndroidRelease.current
         let item = try PackageItemInfo(from: &reader)
         self.init(item, applicationInfo: try ApplicationInfo(from: &reader))
         processName = try reader.readString8()
         splitName = try reader.readString8()
-        attributionTags = try reader.readString8Array()
+        if release >= .android12 { attributionTags = try reader.readString8Array() }
         descriptionRes = try reader.readInt32()
         enabled = try reader.readBool()
         exported = try reader.readBool()
@@ -39,11 +41,12 @@ public struct ComponentInfo: BinderParcelable, Equatable, Sendable {
     }
 
     public func write(to parcel: inout Parcel) throws {
+        let release = AndroidRelease.current
         try item.write(to: &parcel)
         try applicationInfo.write(to: &parcel)
         parcel.appendString8(processName)
         parcel.appendString8(splitName)
-        parcel.appendString8Array(attributionTags)
+        if release >= .android12 { parcel.appendString8Array(attributionTags) }
         parcel.append(descriptionRes)
         parcel.append(enabled)
         parcel.append(exported)

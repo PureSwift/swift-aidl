@@ -2,7 +2,8 @@ import Binder
 
 /// `android.content.pm.PermissionInfo`: a permission a package declares.
 ///
-/// Matches `PermissionInfo.writeToParcel` as of Android 16.
+/// Matches `PermissionInfo.writeToParcel` for ``AndroidRelease/current``:
+/// `knownCerts` is written from Android 12.
 public struct PermissionInfo: BinderParcelable, Equatable, Sendable {
 
     /// The fields shared with other manifest items.
@@ -29,6 +30,7 @@ public struct PermissionInfo: BinderParcelable, Equatable, Sendable {
     }
 
     public init(from reader: inout Parcel.Reader) throws {
+        let release = AndroidRelease.current
         self.init(try PackageItemInfo(from: &reader))
         protectionLevel = try reader.readInt32()
         flags = try reader.readInt32()
@@ -37,10 +39,11 @@ public struct PermissionInfo: BinderParcelable, Equatable, Sendable {
         descriptionRes = try reader.readInt32()
         requestRes = try reader.readInt32()
         nonLocalizedDescription = try reader.readCharSequence()
-        knownCerts = try reader.readStringArray()
+        if release >= .android12 { knownCerts = try reader.readStringArray() }
     }
 
     public func write(to parcel: inout Parcel) throws {
+        let release = AndroidRelease.current
         try item.write(to: &parcel)
         parcel.append(protectionLevel)
         parcel.append(flags)
@@ -49,6 +52,6 @@ public struct PermissionInfo: BinderParcelable, Equatable, Sendable {
         parcel.append(descriptionRes)
         parcel.append(requestRes)
         parcel.appendCharSequence(nonLocalizedDescription)
-        parcel.appendStringArray(knownCerts)
+        if release >= .android12 { parcel.appendStringArray(knownCerts) }
     }
 }

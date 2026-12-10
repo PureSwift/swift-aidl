@@ -2,8 +2,10 @@ import Binder
 
 /// `android.content.IntentFilter`: the intents a component accepts.
 ///
-/// Matches `IntentFilter.writeToParcel` as of Android 16, including the URI
-/// relative filter groups its release configuration enables.
+/// Matches `IntentFilter.writeToParcel` for ``AndroidRelease/current``:
+/// `extras` is written from Android 14 and the URI relative filter groups
+/// from Android 15. Their count is written whether or not the feature flag
+/// that uses them is on.
 public struct IntentFilter: BinderParcelable, Equatable, Sendable {
 
     public var actions: [String] = []
@@ -33,6 +35,7 @@ public struct IntentFilter: BinderParcelable, Equatable, Sendable {
     }
 
     public init(from reader: inout Parcel.Reader) throws {
+        let release = AndroidRelease.current
         self.init()
         actions = try Self.readStrings(from: &reader) ?? []
         categories = try Self.readPresentStrings(from: &reader)
@@ -49,11 +52,12 @@ public struct IntentFilter: BinderParcelable, Equatable, Sendable {
         autoVerify = try reader.readInt32() > 0
         instantAppVisibility = try reader.readInt32()
         order = try reader.readInt32()
-        extras = try reader.readPresent(PersistableBundle.self)
-        uriRelativeFilterGroups = try reader.readArray { try UriRelativeFilterGroup(from: &$0) } ?? []
+        if release >= .android14 { extras = try reader.readPresent(PersistableBundle.self) }
+        if release >= .android15 { uriRelativeFilterGroups = try reader.readArray { try UriRelativeFilterGroup(from: &$0) } ?? [] }
     }
 
     public func write(to parcel: inout Parcel) throws {
+        let release = AndroidRelease.current
         parcel.appendStringArray(actions)
         Self.writePresentStrings(categories, to: &parcel)
         Self.writePresentStrings(dataSchemes, to: &parcel)
@@ -69,8 +73,8 @@ public struct IntentFilter: BinderParcelable, Equatable, Sendable {
         parcel.append(autoVerify)
         parcel.append(instantAppVisibility)
         parcel.append(order)
-        try parcel.appendPresent(extras)
-        try Self.writeList(uriRelativeFilterGroups, to: &parcel)
+        if release >= .android14 { try parcel.appendPresent(extras) }
+        if release >= .android15 { try Self.writeList(uriRelativeFilterGroups, to: &parcel) }
     }
 }
 

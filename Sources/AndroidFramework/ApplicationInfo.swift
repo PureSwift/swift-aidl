@@ -3,8 +3,15 @@ import Binder
 /// `android.content.pm.ApplicationInfo`: what the system knows about an
 /// installed application.
 ///
-/// Matches `ApplicationInfo.writeToParcel` as of Android 16. The layout has
-/// changed in most releases, so it is not compatible with earlier ones.
+/// Matches `ApplicationInfo.writeToParcel` for ``AndroidRelease/current``. The
+/// fields added after Android 11 are written from:
+///
+/// | Release | Fields |
+/// |---|---|
+/// | Android 12 | `privateFlagsExt`, `overlayPaths`, `dataExtractionRulesRes`, `memtagMode`, `nativeHeapZeroInitialized`, `requestRawExternalStorageAccess` |
+/// | Android 13 | `createTimestamp`, `appClassNamesByProcess`, `localeConfigRes`, `knownActivityEmbeddingCerts` |
+/// | Android 15 | optional shared libraries (written as none), `allowCrossUidActivitySwitchFromBelow` |
+/// | Android 16 | `pageSizeAppCompatFlags` |
 ///
 /// An application is written behind a squashing marker: `0` and the fields,
 /// or the distance back to the same application written earlier in the
@@ -158,6 +165,7 @@ public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
     }
 
     private init(fieldsFrom reader: inout Parcel.Reader) throws {
+        let release = AndroidRelease.current
         self.init(try PackageItemInfo(from: &reader))
         taskAffinity = try reader.readString8()
         permission = try reader.readString8()
@@ -166,7 +174,7 @@ public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
         theme = try reader.readInt32()
         flags = try reader.readInt32()
         privateFlags = try reader.readInt32()
-        privateFlagsExt = try reader.readInt32()
+        if release >= .android12 { privateFlagsExt = try reader.readInt32() }
         requiresSmallestWidthDp = try reader.readInt32()
         compatibleWidthLimitDp = try reader.readInt32()
         largestWidthLimitDp = try reader.readInt32()
@@ -186,11 +194,12 @@ public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
         primaryCpuAbi = try reader.readString8()
         secondaryCpuAbi = try reader.readString8()
         resourceDirs = try reader.readString8Array()
-        overlayPaths = try reader.readString8Array()
+        if release >= .android12 { overlayPaths = try reader.readString8Array() }
         seInfo = try reader.readString8()
         seInfoUser = try reader.readString8()
         sharedLibraryFiles = try reader.readString8Array()
-        for _ in 0 ..< 2 {  // sharedLibraryInfos, optionalSharedLibraryInfos
+        // sharedLibraryInfos, and optionalSharedLibraryInfos from Android 15
+        for _ in 0 ..< (release >= .android15 ? 2 : 1) {
             let count = try reader.readInt32()
             guard count <= 0 else { throw ParcelError.invalidLength(count) }
         }
@@ -209,7 +218,7 @@ public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
         descriptionRes = try reader.readInt32()
         uiOptions = try reader.readInt32()
         fullBackupContent = try reader.readInt32()
-        dataExtractionRulesRes = try reader.readInt32()
+        if release >= .android12 { dataExtractionRulesRes = try reader.readInt32() }
         crossProfile = try reader.readBool()
         networkSecurityConfigRes = try reader.readInt32()
         category = try reader.readInt32()
@@ -225,11 +234,11 @@ public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
         hiddenUntilInstalled = try reader.readBool()
         zygotePreloadName = try reader.readString8()
         gwpAsanMode = try reader.readInt32()
-        memtagMode = try reader.readInt32()
-        nativeHeapZeroInitialized = try reader.readInt32()
-        requestRawExternalStorageAccess = try Self.readOptionalBool(from: &reader)
-        createTimestamp = try reader.readInt64()
-        let classNameCount = try reader.readInt32()
+        if release >= .android12 { memtagMode = try reader.readInt32() }
+        if release >= .android12 { nativeHeapZeroInitialized = try reader.readInt32() }
+        if release >= .android12 { requestRawExternalStorageAccess = try Self.readOptionalBool(from: &reader) }
+        if release >= .android13 { createTimestamp = try reader.readInt64() }
+        let classNameCount = release >= .android13 ? try reader.readInt32() : 0
         if classNameCount > 0 {
             var names: [String: String] = [:]
             for _ in 0 ..< classNameCount {
@@ -240,13 +249,14 @@ public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
             }
             appClassNamesByProcess = names
         }
-        localeConfigRes = try reader.readInt32()
-        allowCrossUidActivitySwitchFromBelow = try reader.readBool()
-        pageSizeAppCompatFlags = try reader.readInt32()
-        knownActivityEmbeddingCerts = try reader.readStringArray()
+        if release >= .android13 { localeConfigRes = try reader.readInt32() }
+        if release >= .android15 { allowCrossUidActivitySwitchFromBelow = try reader.readBool() }
+        if release >= .android16 { pageSizeAppCompatFlags = try reader.readInt32() }
+        if release >= .android13 { knownActivityEmbeddingCerts = try reader.readStringArray() }
     }
 
     private func writeFields(to parcel: inout Parcel) throws {
+        let release = AndroidRelease.current
         try item.write(to: &parcel)
         parcel.appendString8(taskAffinity)
         parcel.appendString8(permission)
@@ -255,7 +265,7 @@ public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
         parcel.append(theme)
         parcel.append(flags)
         parcel.append(privateFlags)
-        parcel.append(privateFlagsExt)
+        if release >= .android12 { parcel.append(privateFlagsExt) }
         parcel.append(requiresSmallestWidthDp)
         parcel.append(compatibleWidthLimitDp)
         parcel.append(largestWidthLimitDp)
@@ -275,12 +285,12 @@ public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
         parcel.appendString8(primaryCpuAbi)
         parcel.appendString8(secondaryCpuAbi)
         parcel.appendString8Array(resourceDirs)
-        parcel.appendString8Array(overlayPaths)
+        if release >= .android12 { parcel.appendString8Array(overlayPaths) }
         parcel.appendString8(seInfo)
         parcel.appendString8(seInfoUser)
         parcel.appendString8Array(sharedLibraryFiles)
         parcel.append(Int32(-1))  // sharedLibraryInfos
-        parcel.append(Int32(-1))  // optionalSharedLibraryInfos
+        if release >= .android15 { parcel.append(Int32(-1)) }  // optionalSharedLibraryInfos
         parcel.appendString8(dataDir)
         parcel.appendString8(deviceProtectedDataDir)
         parcel.appendString8(credentialProtectedDataDir)
@@ -296,7 +306,7 @@ public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
         parcel.append(descriptionRes)
         parcel.append(uiOptions)
         parcel.append(fullBackupContent)
-        parcel.append(dataExtractionRulesRes)
+        if release >= .android12 { parcel.append(dataExtractionRulesRes) }
         parcel.append(crossProfile)
         parcel.append(networkSecurityConfigRes)
         parcel.append(category)
@@ -312,20 +322,22 @@ public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
         parcel.append(hiddenUntilInstalled)
         parcel.appendString8(zygotePreloadName)
         parcel.append(gwpAsanMode)
-        parcel.append(memtagMode)
-        parcel.append(nativeHeapZeroInitialized)
-        Self.writeOptionalBool(requestRawExternalStorageAccess, to: &parcel)
-        parcel.append(createTimestamp)
-        let names = appClassNamesByProcess ?? [:]
-        parcel.append(Int32(names.count))
-        for process in names.keys.sorted() {
-            parcel.append(process)
-            parcel.append(names[process]!)
+        if release >= .android12 { parcel.append(memtagMode) }
+        if release >= .android12 { parcel.append(nativeHeapZeroInitialized) }
+        if release >= .android12 { Self.writeOptionalBool(requestRawExternalStorageAccess, to: &parcel) }
+        if release >= .android13 { parcel.append(createTimestamp) }
+        if release >= .android13 {
+            let names = appClassNamesByProcess ?? [:]
+            parcel.append(Int32(names.count))
+            for process in names.keys.sorted() {
+                parcel.append(process)
+                parcel.append(names[process]!)
+            }
         }
-        parcel.append(localeConfigRes)
-        parcel.append(allowCrossUidActivitySwitchFromBelow)
-        parcel.append(pageSizeAppCompatFlags)
-        parcel.appendStringArray(knownActivityEmbeddingCerts)
+        if release >= .android13 { parcel.append(localeConfigRes) }
+        if release >= .android15 { parcel.append(allowCrossUidActivitySwitchFromBelow) }
+        if release >= .android16 { parcel.append(pageSizeAppCompatFlags) }
+        if release >= .android13 { parcel.appendStringArray(knownActivityEmbeddingCerts) }
     }
 
     /// `Parcelling.BuiltIn.ForBoolean`: `1` for null, `0` for false, `-1` for

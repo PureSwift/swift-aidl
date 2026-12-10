@@ -87,7 +87,14 @@ type directly or in arrays and lists, including nullable collections and element
 
 The `AndroidFramework` library implements common Android framework
 parcelables whose layout AOSP defines only in Java. Each one writes what its
-Java `writeToParcel` writes:
+Java `writeToParcel` writes.
+
+Several of them, including `Intent` and the package manager types, have no
+length prefix and gained fields in most Android releases, so both sides must
+use the same release's layout. Set `AndroidRelease.current` to the device's
+release before the first transaction, for example
+`AndroidRelease.current = AndroidRelease(apiLevel: 34)!`. Android 11 through
+16 are supported, and the default is Android 16.
 
 - `Account`, `AppPredictionSessionId`, `AttributionSource`, `AutofillId`,
   `BluetoothDevice`, `ComponentName`, `ImeTracker.Token`,
@@ -96,12 +103,11 @@ Java `writeToParcel` writes:
   `Uri`, `UserHandle`, and `WorkSource`.
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
   `ServiceInfo`, `ProviderInfo`, `ApplicationInfo` and `IntentFilter`, which
-  are also usable on their own. These follow Android 16's layouts, which
-  changed in most earlier releases. An `ApplicationInfo` carrying shared
-  library details cannot be read.
+  are also usable on their own. An `ApplicationInfo` carrying shared library
+  details cannot be read.
 - `PackageInfo`, with `PermissionInfo`, `InstrumentationInfo`, `SigningInfo`,
   `Signature`, `FeatureInfo`, `FeatureGroupInfo`, `ConfigurationInfo` and
-  `Attribution`, also as of Android 16. Inside a `PackageInfo` the
+  `Attribution`. Inside a `PackageInfo` the
   components' applications are written as back-references to its own, as
   Java does, and are resolved when read; elsewhere a back-reference cannot be
   read. Signing public keys stay as the serialized `Bundle.Value`s Java
@@ -114,9 +120,7 @@ Java `writeToParcel` writes:
   exception arrives as `AndroidFuture.RemoteError`, except framework
   exceptions written as parcelables, which cannot be read.
 - `Intent`, without `ClipData`: an intent carrying one cannot be read. Its
-  layout changed between Android releases and has no length prefix, so set
-  `Intent.layout` (for example `Intent.Layout(apiLevel: 34)`) to match the
-  device before the first transaction; the default is Android 16's.
+  layout follows `AndroidRelease.current` unless `Intent.layout` is set.
 - `Map`, for AIDL's untyped `Map`: ordered entries whose keys and values
   are `Bundle.Value`s.
 - `ParceledListSlice`, typed or not. AIDL rarely names its element type, so a
