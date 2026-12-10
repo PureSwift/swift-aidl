@@ -101,6 +101,22 @@ extension PersistableBundle: JavaParcelable {
     public static var javaClassName: String { "android.os.PersistableBundle" }
 }
 
+extension PageRange: JavaParcelable {
+    public static var javaClassName: String { "android.print.PageRange" }
+}
+
+extension PrintAttributes: JavaParcelable {
+    public static var javaClassName: String { "android.print.PrintAttributes" }
+}
+
+extension PrintDocumentInfo: JavaParcelable {
+    public static var javaClassName: String { "android.print.PrintDocumentInfo" }
+}
+
+extension PrintJobInfo: JavaParcelable {
+    public static var javaClassName: String { "android.print.PrintJobInfo" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
@@ -135,6 +151,44 @@ extension UserHandle: JavaParcelable {
 
 extension WorkSource: JavaParcelable {
     public static var javaClassName: String { "android.os.WorkSource" }
+}
+
+// MARK: - Class-named parcelables
+
+extension Parcel {
+
+    /// `writeParcelable`: the Java class name as a `String16`, then the
+    /// fields; a null string for none.
+    mutating func appendParcelable(_ value: (some JavaParcelable)?) throws {
+        guard let value else {
+            appendNullString()
+            return
+        }
+        append(type(of: value).javaClassName)
+        try value.write(to: &self)
+    }
+
+    /// A `String16`, or a null string for `nil`.
+    mutating func appendOptionalString(_ string: String?) {
+        if let string { append(string) } else { appendNullString() }
+    }
+}
+
+extension Parcel.Reader {
+
+    /// `readParcelable` for one class: `nil` for a null class name, and an
+    /// error for another class, whose fields cannot be skipped.
+    mutating func readParcelable<Element: JavaParcelable>(_ type: Element.Type) throws -> Element? {
+        guard let name = try readString() else { return nil }
+        guard name == Element.javaClassName else { throw ParcelableClassError(expected: Element.javaClassName, actual: name) }
+        return try Element(from: &self)
+    }
+}
+
+/// A parcelable of another Java class than expected was read.
+public struct ParcelableClassError: Error, Equatable, Sendable {
+    public var expected: String
+    public var actual: String
 }
 
 // MARK: - Parcelable values
