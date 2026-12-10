@@ -72,3 +72,34 @@ extension UserHandle: JavaParcelable {
 extension WorkSource: JavaParcelable {
     public static var javaClassName: String { "android.os.WorkSource" }
 }
+
+// MARK: - Parcelable values
+
+public extension Bundle.Value {
+
+    /// `VAL_PARCELABLE`.
+    private static let parcelableType: Int32 = 4
+
+    /// A parcelable value, as `Parcel.writeValue` writes one: `VAL_PARCELABLE`,
+    /// then, length-prefixed, the Java class name and the fields.
+    ///
+    /// Binders and file descriptors inside the parcelable are not kept, as for
+    /// any length-prefixed value.
+    init(parcelable value: some JavaParcelable) throws {
+        var parcel = Parcel()
+        parcel.append(type(of: value).javaClassName)
+        try value.write(to: &parcel)
+        self = .lengthPrefixed(type: Self.parcelableType, bytes: parcel.bytes)
+    }
+
+    /// Decode a parcelable value as `Element`, or `nil` when the value is not
+    /// a parcelable of that Java class.
+    func parcelable<Element: JavaParcelable>(as type: Element.Type) throws -> Element? {
+        guard case let .lengthPrefixed(valueType, bytes) = self, valueType == Self.parcelableType else { return nil }
+        var parcel = Parcel()
+        parcel.appendRaw(bytes)
+        var reader = parcel.reader()
+        guard try reader.readString() == Element.javaClassName else { return nil }
+        return try Element(from: &reader)
+    }
+}
