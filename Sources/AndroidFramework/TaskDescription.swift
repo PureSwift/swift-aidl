@@ -14,8 +14,6 @@ extension ActivityManager {
     /// |---|---|
     /// | 12 | ``colorBackgroundFloating`` added at the end |
     /// | 15 | ``systemBarsAppearance`` and ``topOpaqueSystemBarsAppearance`` added after ``navigationBarColor`` |
-    ///
-    /// A bitmap icon cannot be read; see ``Icon``.
     public struct TaskDescription: BinderParcelable, Equatable, Sendable {
 
         public var label: String?
