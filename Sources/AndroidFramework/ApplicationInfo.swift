@@ -8,9 +8,9 @@ import Binder
 ///
 /// An application is written behind a squashing marker: `0` and the fields,
 /// or the distance back to the same application written earlier in the
-/// parcel. Only `PackageInfo` turns squashing on, and a back-reference cannot
-/// be followed here, so reading one fails; written applications always carry
-/// their fields. Shared library details (`sharedLibraryInfos`) are not
+/// parcel. ``PackageInfo`` turns squashing on, so the applications of its
+/// components refer back to its own; elsewhere an application is always
+/// written whole, and a back-reference cannot be read. Shared library details (`sharedLibraryInfos`) are not
 /// supported: reading an application that carries them fails.
 public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
 
@@ -125,9 +125,39 @@ public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
         self.item = item
     }
 
+    /// `Parcel.readSquashed`: `0` and the fields, or the distance back from
+    /// here to an application read earlier in the same ``PackageInfo``.
     public init(from reader: inout Parcel.Reader) throws {
-        let squashed = try reader.readInt32()
-        guard squashed == 0 else { throw ParcelError.invalidLength(squashed) }
+        let marker = try reader.readInt32()
+        let position = reader.offset
+        guard marker == 0 else {
+            guard let first = Squashing.reading?.applications[position - Int(marker)] else {
+                throw ParcelError.invalidLength(marker)
+            }
+            self = first
+            return
+        }
+        try self.init(fieldsFrom: &reader)
+        Squashing.reading?.applications[position] = self
+    }
+
+    /// `Parcel.maybeWriteSquashed`: inside a ``PackageInfo``, an application
+    /// equal to one already written is written as the distance back to it.
+    public func write(to parcel: inout Parcel) throws {
+        if let scope = Squashing.writing {
+            if let first = scope.applications.first(where: { $0.application == self }) {
+                parcel.append(Int32(parcel.bytes.count - first.position + 4))
+                return
+            }
+            parcel.append(Int32(0))
+            scope.applications.append((self, parcel.bytes.count))
+        } else {
+            parcel.append(Int32(0))
+        }
+        try writeFields(to: &parcel)
+    }
+
+    private init(fieldsFrom reader: inout Parcel.Reader) throws {
         self.init(try PackageItemInfo(from: &reader))
         taskAffinity = try reader.readString8()
         permission = try reader.readString8()
@@ -148,9 +178,7 @@ public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
         splitNames = try reader.readString8Array()
         splitSourceDirs = try reader.readString8Array()
         splitPublicSourceDirs = try reader.readString8Array()
-        splitDependencies = try reader.readArray { reader in
-            (try reader.readInt32(), try Bundle.Value(from: &reader))
-        }.map { Dictionary($0, uniquingKeysWith: { _, last in last }) }
+        splitDependencies = try reader.readSparseArray()
         nativeLibraryDir = try reader.readString8()
         secondaryNativeLibraryDir = try reader.readString8()
         nativeLibraryRootDir = try reader.readString8()
@@ -218,8 +246,7 @@ public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
         knownActivityEmbeddingCerts = try reader.readStringArray()
     }
 
-    public func write(to parcel: inout Parcel) throws {
-        parcel.append(Int32(0))  // not squashed
+    private func writeFields(to parcel: inout Parcel) throws {
         try item.write(to: &parcel)
         parcel.appendString8(taskAffinity)
         parcel.appendString8(permission)
@@ -240,15 +267,7 @@ public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
         parcel.appendString8Array(splitNames)
         parcel.appendString8Array(splitSourceDirs)
         parcel.appendString8Array(splitPublicSourceDirs)
-        if let splitDependencies {
-            parcel.append(Int32(splitDependencies.count))
-            for key in splitDependencies.keys.sorted() {
-                parcel.append(key)
-                try splitDependencies[key]!.write(to: &parcel)
-            }
-        } else {
-            parcel.append(Int32(-1))
-        }
+        try parcel.appendSparseArray(splitDependencies)
         parcel.appendString8(nativeLibraryDir)
         parcel.appendString8(secondaryNativeLibraryDir)
         parcel.appendString8(nativeLibraryRootDir)
@@ -323,4 +342,20 @@ public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
     static func writeOptionalBool(_ value: Bool?, to parcel: inout Parcel) {
         parcel.append(Int32(value.map { $0 ? -1 : 0 } ?? 1))
     }
+}
+
+/// The applications already read or written while squashing is on, as
+/// `Parcel` keeps them, by position.
+enum Squashing {
+
+    final class ReadScope: @unchecked Sendable {
+        var applications: [Int: ApplicationInfo] = [:]
+    }
+
+    final class WriteScope: @unchecked Sendable {
+        var applications: [(application: ApplicationInfo, position: Int)] = []
+    }
+
+    @TaskLocal static var reading: ReadScope?
+    @TaskLocal static var writing: WriteScope?
 }

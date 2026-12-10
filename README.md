@@ -97,9 +97,15 @@ Java `writeToParcel` writes:
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
   `ServiceInfo`, `ProviderInfo`, `ApplicationInfo` and `IntentFilter`, which
   are also usable on their own. These follow Android 16's layouts, which
-  changed in most earlier releases. An `ApplicationInfo` that refers back to
-  one written earlier in the parcel (which only `PackageInfo` does), or that
-  carries shared library details, cannot be read.
+  changed in most earlier releases. An `ApplicationInfo` carrying shared
+  library details cannot be read.
+- `PackageInfo`, with `PermissionInfo`, `InstrumentationInfo`, `SigningInfo`,
+  `Signature`, `FeatureInfo`, `FeatureGroupInfo`, `ConfigurationInfo` and
+  `Attribution`, also as of Android 16. Inside a `PackageInfo` the
+  components' applications are written as back-references to its own, as
+  Java does, and are resolved when read; elsewhere a back-reference cannot be
+  read. Signing public keys stay as the serialized `Bundle.Value`s Java
+  wrote.
 - `AndroidFuture`, typed or not, for results sent back through one-way calls.
   Create one with `AndroidFuture.pending()`, pass it, and await
   `completion.value`; answer one that arrived with `complete(_:)` or
