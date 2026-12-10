@@ -114,6 +114,9 @@ release before the first transaction, for example
   Java does, and are resolved when read; elsewhere a back-reference cannot be
   read. Signing public keys stay as the serialized `Bundle.Value`s Java
   wrote.
+- `NotificationChannel`, with `AudioAttributes` and `VibrationEffect`, which
+  are also usable on their own. A vibration effect's segments stay as the
+  `Bundle.Value`s Java wrote.
 - `AndroidFuture`, typed or not, for results sent back through one-way calls.
   Create one with `AndroidFuture.pending()`, pass it, and await
   `completion.value`; answer one that arrived with `complete(_:)` or
