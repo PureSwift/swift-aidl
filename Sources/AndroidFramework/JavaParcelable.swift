@@ -201,6 +201,14 @@ extension WindowContainerToken: JavaParcelable {
     public static var javaClassName: String { "android.window.WindowContainerToken" }
 }
 
+extension Bitmap: JavaParcelable {
+    public static var javaClassName: String { "android.graphics.Bitmap" }
+}
+
+extension Gainmap: JavaParcelable {
+    public static var javaClassName: String { "android.graphics.Gainmap" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
