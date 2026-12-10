@@ -82,6 +82,20 @@ extension Parcel {
         }
     }
 
+    /// `writeSparseArray`: a count (`-1` for null), then each key and its
+    /// value as `writeValue` writes it, in key order.
+    mutating func appendSparseArray(_ values: [Int32: Bundle.Value]?) throws {
+        guard let values else {
+            append(Int32(-1))
+            return
+        }
+        append(Int32(values.count))
+        for key in values.keys.sorted() {
+            append(key)
+            try values[key]!.write(to: &self)
+        }
+    }
+
     /// `1` and the value, or `0`.
     mutating func appendPresent(_ value: (some BinderParcelable)?) throws {
         guard let value else {
@@ -161,6 +175,12 @@ extension Parcel.Reader {
             try reader.readPresent(Element.self)
         }
         return elements?.compactMap { $0 }
+    }
+
+    /// `readSparseArray`.
+    mutating func readSparseArray() throws -> [Int32: Bundle.Value]? {
+        try readArray { reader in (try reader.readInt32(), try Bundle.Value(from: &reader)) }
+            .map { Dictionary($0, uniquingKeysWith: { _, last in last }) }
     }
 
     /// A presence marker, then the value when it is `1`.
