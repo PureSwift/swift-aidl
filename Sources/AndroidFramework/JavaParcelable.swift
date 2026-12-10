@@ -145,6 +145,62 @@ extension UsbEndpoint: JavaParcelable {
     public static var javaClassName: String { "android.hardware.usb.UsbEndpoint" }
 }
 
+extension ActivityManager.RunningTaskInfo: JavaParcelable {
+    public static var javaClassName: String { "android.app.ActivityManager$RunningTaskInfo" }
+}
+
+extension ActivityManager.TaskDescription: JavaParcelable {
+    public static var javaClassName: String { "android.app.ActivityManager$TaskDescription" }
+}
+
+extension AppCompatTaskInfo: JavaParcelable {
+    public static var javaClassName: String { "android.app.AppCompatTaskInfo" }
+}
+
+extension CameraCompatTaskInfo: JavaParcelable {
+    public static var javaClassName: String { "android.app.CameraCompatTaskInfo" }
+}
+
+extension ColorStateList: JavaParcelable {
+    public static var javaClassName: String { "android.content.res.ColorStateList" }
+}
+
+extension Configuration: JavaParcelable {
+    public static var javaClassName: String { "android.content.res.Configuration" }
+}
+
+extension Icon: JavaParcelable {
+    public static var javaClassName: String { "android.graphics.drawable.Icon" }
+}
+
+extension LocaleList: JavaParcelable {
+    public static var javaClassName: String { "android.os.LocaleList" }
+}
+
+extension LocusId: JavaParcelable {
+    public static var javaClassName: String { "android.content.LocusId" }
+}
+
+extension PictureInPictureParams: JavaParcelable {
+    public static var javaClassName: String { "android.app.PictureInPictureParams" }
+}
+
+extension Point: JavaParcelable {
+    public static var javaClassName: String { "android.graphics.Point" }
+}
+
+extension RemoteAction: JavaParcelable {
+    public static var javaClassName: String { "android.app.RemoteAction" }
+}
+
+extension WindowConfiguration: JavaParcelable {
+    public static var javaClassName: String { "android.app.WindowConfiguration" }
+}
+
+extension WindowContainerToken: JavaParcelable {
+    public static var javaClassName: String { "android.window.WindowContainerToken" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
