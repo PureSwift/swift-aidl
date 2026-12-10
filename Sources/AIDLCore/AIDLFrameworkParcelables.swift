@@ -35,6 +35,7 @@ public enum AIDLFrameworkParcelables {
         "android.view.autofill.AutofillId",
         "android.view.inputmethod.ImeTracker.Token",
         "com.android.ims.internal.uce.common.StatusCode",
+        "com.android.internal.infra.AndroidFuture",
         "com.android.internal.inputmethod.InputConnectionCommandHeader",
         "com.android.modules.utils.ParceledListSlice",
         "java.lang.CharSequence",
