@@ -33,6 +33,30 @@ extension ComponentName: JavaParcelable {
     public static var javaClassName: String { "android.content.ComponentName" }
 }
 
+extension ActivityInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.ActivityInfo" }
+}
+
+extension ApplicationInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.ApplicationInfo" }
+}
+
+extension IntentFilter: JavaParcelable {
+    public static var javaClassName: String { "android.content.IntentFilter" }
+}
+
+extension ProviderInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.ProviderInfo" }
+}
+
+extension ResolveInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.ResolveInfo" }
+}
+
+extension ServiceInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.ServiceInfo" }
+}
+
 extension Intent: JavaParcelable {
     public static var javaClassName: String { "android.content.Intent" }
 }
