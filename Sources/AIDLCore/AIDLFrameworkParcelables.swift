@@ -142,6 +142,7 @@ public enum AIDLFrameworkParcelables {
         "com.android.internal.inputmethod.InputConnectionCommandHeader",
         "com.android.modules.utils.ParceledListSlice",
         "java.lang.CharSequence",
+        "java.util.List",
         "java.util.Map",
     ]
 }

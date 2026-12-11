@@ -502,13 +502,16 @@ struct AIDLSwiftGenerator {
             if type.name == "IBinder" || type.name == "android.os.IBinder" {
                 return .binder(nil, qualifiedName: "android.os.IBinder", nullable: nullable)
             }
-            if type.name == "Map" || type.name == Self.untypedMap {
-                guard manualParcelables.contains(Self.untypedMap) else {
+            for (shortName, qualifiedName) in [("Map", Self.untypedMap), ("List", Self.untypedList)]
+            where type.name == shortName || type.name == qualifiedName {
+                guard manualParcelables.contains(qualifiedName) else {
                     throw failure(
-                        "untyped Map in \(context) needs framework parcelables, or a manual '\(Self.untypedMap)' implementation"
+                        "untyped \(shortName) in \(context) needs framework parcelables, or a manual '\(qualifiedName)' implementation"
                     )
                 }
-                return .untypedMap(try manualParcelableName(Self.untypedMap, context: context), nullable: nullable)
+                return .untyped(
+                    try manualParcelableName(qualifiedName, context: context), qualifiedName: qualifiedName, nullable: nullable
+                )
             }
             if let name = Self.builtinParcelables[type.name] {
                 return .manualParcelable(
@@ -617,6 +620,9 @@ struct AIDLSwiftGenerator {
     /// AIDL's untyped `Map`. Its values need a Java value codec, so it is
     /// generated only when a type implementing it is registered under this name.
     static let untypedMap = "java.util.Map"
+
+    /// AIDL's untyped `List`, generated like ``untypedMap``.
+    static let untypedList = "java.util.List"
 
     /// `ParceledListSlice`'s qualified names. Its elements are read only once
     /// the caller names their type, so it must be the last value read from its
@@ -1151,9 +1157,10 @@ struct AIDLSwiftGenerator {
         case enumeration(String, qualifiedName: String, backing: Scalar)
         /// A strong binder: `IBinder` when the interface is `nil`, otherwise an AIDL interface.
         case binder(String?, qualifiedName: String, nullable: Bool)
-        /// AIDL's untyped `Map`, written by `writeMap` with no presence marker.
-        /// The type reads and writes a nullable value itself.
-        case untypedMap(String, nullable: Bool)
+        /// AIDL's untyped `Map` or `List`, written by `writeMap` or `writeList`
+        /// with no presence marker. The type reads and writes a nullable value
+        /// itself.
+        case untyped(String, qualifiedName: String, nullable: Bool)
 
         var declarationIdentity: (String, String)? {
             switch self {
@@ -1165,8 +1172,8 @@ struct AIDLSwiftGenerator {
                 (name, qualifiedName)
             case let .stringMap(.parcelable(name, qualifiedName), _, _):
                 (name, qualifiedName)
-            case let .untypedMap(name, _):
-                (name, AIDLSwiftGenerator.untypedMap)
+            case let .untyped(name, qualifiedName, _):
+                (name, qualifiedName)
             default: nil
             }
         }
@@ -1176,7 +1183,7 @@ struct AIDLSwiftGenerator {
             case .reference(_, nullable: false), .scalarArray(_, _, nullable: false),
                  .stringCollection(_, nullable: false), .parcelableCollection(_, _, _, nullable: false, _),
                  .enumArray(_, _, _, _, nullable: false), .stringMap(_, _, nullable: false),
-                 .binder(_, _, nullable: false), .untypedMap(_, nullable: false): true
+                 .binder(_, _, nullable: false), .untyped(_, _, nullable: false): true
             default: false
             }
         }
@@ -1218,7 +1225,7 @@ struct AIDLSwiftGenerator {
             case let .enumeration(name, _, _): escaped(name)
             case let .binder(name, _, nullable):
                 nullable ? "(any \(name.map(escaped) ?? "IBinder"))?" : "any \(name.map(escaped) ?? "IBinder")"
-            case let .untypedMap(name, nullable): escaped(name) + (nullable ? "?" : "")
+            case let .untyped(name, _, nullable): escaped(name) + (nullable ? "?" : "")
             }
         }
 
@@ -1250,7 +1257,7 @@ struct AIDLSwiftGenerator {
                 "\(reader).readStrongBinder()"
             case let .binder(name?, _, _):
                 "\(reader).readStrongBinder().map(\(name)Proxy.interface(for:))"
-            case let .untypedMap(name, _):
+            case let .untyped(name, _, _):
                 "\(escaped(name)).read(from: &\(reader))"
             }
         }
@@ -1299,7 +1306,7 @@ struct AIDLSwiftGenerator {
             case .binder(nil, _, _): "\(parcel).appendStrongBinder(\(value))"
             case .binder(_?, _, nullable: false): "\(parcel).appendStrongBinder(\(value).asBinder())"
             case .binder(_?, _, nullable: true): "\(parcel).appendStrongBinder(\(value)?.asBinder())"
-            case let .untypedMap(name, _): "try \(escaped(name)).write(\(value), to: &\(parcel))"
+            case let .untyped(name, _, _): "try \(escaped(name)).write(\(value), to: &\(parcel))"
             }
         }
     }

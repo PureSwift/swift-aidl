@@ -57,8 +57,9 @@ encoding. Their nullable forms also preserve null collections and elements.
 unions map to Swift dictionaries in methods, parcelable fields, and union variants.
 The `@nullable` form allows a null map. Keys and values must be non-null.
 Java writes every generic map's keys as strings, so other key types are not
-supported. An untyped `Map` in a method generates `AndroidFramework.Map`: its
-entries are typed values, as in a `Bundle`, so it needs framework parcelables.
+supported. An untyped `Map` or `List` in a method generates
+`AndroidFramework.Map` or `AndroidFramework.List`: their entries are typed
+values, as in a `Bundle`, so they need framework parcelables.
 The generator emits `BinderParcelable` structs for
 structured parcelables with scalar, string, and primitive-array fields. It supports
 explicit defaults for integer and string expressions without named references,
@@ -157,6 +158,7 @@ release before the first transaction, for example
   exceptions written as parcelables, which cannot be read.
 - `Intent`, without `ClipData`: an intent carrying one cannot be read. Its
   layout follows `AndroidRelease.current` unless `Intent.layout` is set.
+- `List`, for AIDL's untyped `List`: elements that are `Bundle.Value`s.
 - `Map`, for AIDL's untyped `Map`: ordered entries whose keys and values
   are `Bundle.Value`s.
 - `ParceledListSlice`, typed or not. AIDL rarely names its element type, so a
