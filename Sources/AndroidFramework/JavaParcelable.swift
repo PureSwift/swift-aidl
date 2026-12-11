@@ -373,6 +373,26 @@ extension InsetsFrameProvider: JavaParcelable {
     public static var javaClassName: String { "android.view.InsetsFrameProvider" }
 }
 
+extension BluetoothLeBroadcastMetadata: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothLeBroadcastMetadata" }
+}
+
+extension BluetoothLeBroadcastSubgroup: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothLeBroadcastSubgroup" }
+}
+
+extension BluetoothLeBroadcastChannel: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothLeBroadcastChannel" }
+}
+
+extension BluetoothLeAudioCodecConfigMetadata: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothLeAudioCodecConfigMetadata" }
+}
+
+extension BluetoothLeAudioContentMetadata: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothLeAudioContentMetadata" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
