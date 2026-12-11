@@ -97,14 +97,16 @@ release before the first transaction, for example
 16 are supported, and the default is Android 16.
 
 - `Account`, `AppPredictionSessionId`, `AttributionSource`, `AutofillId`,
-  `BluetoothDevice`, `ComponentName`, `ImeTracker.Token`,
-  `InputConnectionCommandHeader`, `IntentSender`, `ParcelUuid`,
-  `PendingIntent`, `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`,
-  `PageRange` and `PrintDocumentInfo`), `PrinterId`, `Rect`, `RectF`,
-  `Region`, `SearchSessionId`, `SmartspaceSessionId`, `StatusCode` (IMS UCE),
-  `TextClassificationSessionId`, `Uri`, `UsbAccessory`, `UsbDevice` (with
-  `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`), `UserHandle`,
-  `UserInfo`, `VersionedPackage`, `WifiSsid`, and `WorkSource`.
+  `AutofillValue`, `BluetoothDevice`, `ComponentName`, `HdmiDeviceInfo`,
+  `ImeTracker.Token`, `InputConnectionCommandHeader`, `InputMethodSubtype`,
+  `IntentSender`, `MagnificationSpec`, `ParcelUuid`, `PendingIntent`,
+  `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`, `PageRange` and
+  `PrintDocumentInfo`), `PrinterId`, `Rect`, `RectF`, `Region`,
+  `SearchSessionId`, `SmartspaceSessionId`, `StatusCode` (IMS UCE),
+  `SyncableFlag`, `TextAttribute`, `TextClassificationSessionId`, `Uri`,
+  `UsbAccessory`, `UsbDevice` (with `UsbConfiguration`, `UsbInterface` and
+  `UsbEndpoint`), `UserHandle`, `UserInfo`, `VersionedPackage`,
+  `WallpaperColors`, `WifiSsid`, and `WorkSource`.
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
   `ServiceInfo`, `ProviderInfo`, `ApplicationInfo` and `IntentFilter`, which
   are also usable on their own. An `ApplicationInfo` carrying shared library
