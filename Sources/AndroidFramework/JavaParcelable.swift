@@ -289,6 +289,22 @@ extension DomainSet: JavaParcelable {
     public static var javaClassName: String { "android.content.pm.verify.domain.DomainSet" }
 }
 
+extension MacAddress: JavaParcelable {
+    public static var javaClassName: String { "android.net.MacAddress" }
+}
+
+extension BluetoothLeScanResult: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.le.ScanResult" }
+}
+
+extension WifiScanResult: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.ScanResult" }
+}
+
+extension MloLink: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.MloLink" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
