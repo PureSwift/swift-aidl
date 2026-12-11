@@ -70,6 +70,11 @@ extension Parcel {
         append(bitPattern: value.bitPattern)
     }
 
+    /// `writeDouble`: the IEEE 754 bits.
+    mutating func appendDouble(_ value: Double) {
+        append(bitPattern: value.bitPattern)
+    }
+
     /// `writeBundle`: the bundle, or `-1` for null.
     mutating func appendBundle(_ bundle: Bundle?) throws {
         guard let bundle else {
@@ -172,6 +177,11 @@ extension Parcel.Reader {
     /// `readFloat`.
     mutating func readFloat() throws -> Float {
         Float(bitPattern: try read(bitPattern: UInt32.self))
+    }
+
+    /// `readDouble`.
+    mutating func readDouble() throws -> Double {
+        Double(bitPattern: try read(bitPattern: UInt64.self))
     }
 
     /// `readBundle`, where `-1` is null.

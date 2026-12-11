@@ -46,7 +46,8 @@ public struct AIDLCompiler: Sendable {
             interfaceVersion: interfaceVersion, interfaceHash: interfaceHash,
             manualParcelables: manualParcelables.union(frameworkParcelables ? AIDLFrameworkParcelables.qualifiedNames : []),
             clientMethods: clientMethods,
-            imports: frameworkParcelables ? [AIDLFrameworkParcelables.module] : []
+            imports: frameworkParcelables ? [AIDLFrameworkParcelables.module] : [],
+            manualParcelableSwiftNames: frameworkParcelables ? AIDLFrameworkParcelables.swiftNames : [:]
         ).generate()
     }
 }

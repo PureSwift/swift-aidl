@@ -66,7 +66,8 @@ private struct GenerationCoverage {
             _ = try AIDLSwiftGenerator(
                 file: graph.files[0], resolver: resolver, integerConstants: graph.integerConstants,
                 interfaceVersion: nil, interfaceHash: nil,
-                manualParcelables: AIDLFrameworkParcelables.qualifiedNames, clientMethods: clientMethods
+                manualParcelables: AIDLFrameworkParcelables.qualifiedNames, clientMethods: clientMethods,
+                manualParcelableSwiftNames: AIDLFrameworkParcelables.swiftNames
             ).generate()
         }
 

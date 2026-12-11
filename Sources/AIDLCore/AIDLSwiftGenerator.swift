@@ -16,6 +16,9 @@ struct AIDLSwiftGenerator {
     let clientMethods: Set<String>
     /// Modules the bindings import besides `Binder`, such as one providing manual parcelables.
     var imports: [String] = []
+    /// Swift names for manual parcelables whose Java simple name another one
+    /// shares, keyed by qualified name.
+    var manualParcelableSwiftNames: [String: String] = [:]
 
     private var header: [String] {
         let modules = Set(imports).subtracting(["Binder"]).sorted()
@@ -669,12 +672,16 @@ struct AIDLSwiftGenerator {
     ///
     /// A parcelable declared as a nested Java class, such as
     /// `parcelable ImeTracker.Token;`, names the matching nested Swift type,
-    /// `ImeTracker.Token`; otherwise the type has the unqualified name.
+    /// `ImeTracker.Token`; otherwise the type has the unqualified name, unless
+    /// ``manualParcelableSwiftNames`` gives it another.
     private func manualParcelableName(
         _ qualifiedName: String, declaredName: String? = nil, context: String
     ) throws -> String {
         guard manualParcelables.contains(qualifiedName) else {
             throw failure("register opaque parcelable '\(qualifiedName)' with a manual BinderParcelable implementation")
+        }
+        if let swiftName = manualParcelableSwiftNames[qualifiedName] {
+            return try swiftDeclarationName(swiftName, qualifiedName: qualifiedName, context: context)
         }
         let shortName = qualifiedName.split(separator: ".").last.map(String.init) ?? qualifiedName
         let components = (declaredName ?? shortName).split(separator: ".").map(String.init)
