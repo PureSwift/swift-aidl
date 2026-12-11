@@ -313,6 +313,34 @@ extension OuiKeyedData: JavaParcelable {
     public static var javaClassName: String { "android.net.wifi.OuiKeyedData" }
 }
 
+extension LinkAddress: JavaParcelable {
+    public static var javaClassName: String { "android.net.LinkAddress" }
+}
+
+extension ProxyInfo: JavaParcelable {
+    public static var javaClassName: String { "android.net.ProxyInfo" }
+}
+
+extension StaticIpConfiguration: JavaParcelable {
+    public static var javaClassName: String { "android.net.StaticIpConfiguration" }
+}
+
+extension IpConfiguration: JavaParcelable {
+    public static var javaClassName: String { "android.net.IpConfiguration" }
+}
+
+extension SecurityParams: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.SecurityParams" }
+}
+
+extension WifiEnterpriseConfig: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.WifiEnterpriseConfig" }
+}
+
+extension WifiConfiguration: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.WifiConfiguration" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
@@ -375,6 +403,17 @@ extension Parcel {
         for value in values { try appendParcelable(value) }
     }
 
+    /// `writeList` of parcelables: a count (`-1` for null), then each
+    /// element as `writeValue` writes it, a length-prefixed `VAL_PARCELABLE`.
+    mutating func appendParcelableList<Element: JavaParcelable>(_ values: [Element]?) throws {
+        guard let values else {
+            append(Int32(-1))
+            return
+        }
+        append(Int32(values.count))
+        for value in values { try Bundle.Value(parcelable: value).write(to: &self) }
+    }
+
     /// A `String16`, or a null string for `nil`.
     mutating func appendOptionalString(_ string: String?) {
         if let string { append(string) } else { appendNullString() }
@@ -395,6 +434,19 @@ extension Parcel.Reader {
     /// are dropped.
     mutating func readParcelableArray<Element: JavaParcelable>(_ type: Element.Type) throws -> [Element]? {
         try readArray { try $0.readParcelable(Element.self) }?.compactMap { $0 }
+    }
+
+    /// `readList` of parcelables of one class. Null elements are dropped,
+    /// and any other value throws.
+    mutating func readParcelableList<Element: JavaParcelable>(_ type: Element.Type) throws -> [Element]? {
+        try readArray { reader -> Element? in
+            let value = try Bundle.Value(from: &reader)
+            if case .null = value { return nil }
+            guard let element = try value.parcelable(as: Element.self) else {
+                throw ParcelableClassError(expected: Element.javaClassName, actual: "\(value)")
+            }
+            return element
+        }?.compactMap { $0 }
     }
 }
 
