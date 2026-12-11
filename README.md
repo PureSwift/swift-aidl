@@ -96,17 +96,20 @@ release before the first transaction, for example
 `AndroidRelease.current = AndroidRelease(apiLevel: 34)!`. Android 11 through
 16 are supported, and the default is Android 16.
 
-- `Account`, `AppPredictionSessionId`, `AttributionSource`, `AutofillId`,
-  `AutofillValue`, `BluetoothDevice`, `ComponentName`, `HdmiDeviceInfo`,
+- `Account`, `AmbientContextEventRequest`, `AppPredictionSessionId`,
+  `AttributionSource`, `AutofillId`, `AutofillValue`,
+  `BluetoothDevice`, `BluetoothHapPresetInfo`, `ComponentName`, `DomainSet`,
+  `HdmiDeviceInfo`, `HubEndpointInfo` (with `HubServiceInfo`),
   `ImeTracker.Token`, `InputConnectionCommandHeader`, `InputMethodSubtype`,
-  `IntentSender`, `MagnificationSpec`, `ParcelUuid`, `PendingIntent`,
-  `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`, `PageRange` and
-  `PrintDocumentInfo`), `PrinterId`, `Rect`, `RectF`, `Region`,
-  `SearchSessionId`, `SmartspaceSessionId`, `StatusCode` (IMS UCE),
-  `SyncableFlag`, `TextAttribute`, `TextClassificationSessionId`, `Uri`,
-  `UsbAccessory`, `UsbDevice` (with `UsbConfiguration`, `UsbInterface` and
-  `UsbEndpoint`), `UserHandle`, `UserInfo`, `VersionedPackage`,
-  `WallpaperColors`, `WifiSsid`, and `WorkSource`.
+  `IntentSender`, `KeySet`, `MagnificationSpec`, `ParcelUuid`,
+  `PendingIntent`, `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`,
+  `PageRange` and `PrintDocumentInfo`), `PrinterId`, `Query` (search),
+  `Rect`, `RectF`, `Region`, `SearchSessionId`, `SmartspaceSessionId`,
+  `StatusCode` (IMS UCE), `SyncableFlag`, `TextAttribute`,
+  `TextClassificationSessionId`, `Uri`, `UsbAccessory`, `UsbDevice` (with
+  `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`), `UserHandle`,
+  `UserInfo`, `VersionedPackage`, `WallpaperColors`, `WifiSsid`, and
+  `WorkSource`.
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
   `ServiceInfo`, `ProviderInfo`, `ApplicationInfo` and `IntentFilter`, which
   are also usable on their own. An `ApplicationInfo` carrying shared library
