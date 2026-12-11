@@ -100,10 +100,11 @@ release before the first transaction, for example
   `BluetoothDevice`, `ComponentName`, `ImeTracker.Token`,
   `InputConnectionCommandHeader`, `IntentSender`, `ParcelUuid`,
   `PendingIntent`, `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`,
-  `PageRange` and `PrintDocumentInfo`), `PrinterId`, `Rect`, `SearchSessionId`,
-  `SmartspaceSessionId`, `StatusCode` (IMS UCE), `Uri`, `UsbAccessory`,
-  `UsbDevice` (with `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`),
-  `UserHandle`, `UserInfo`, and `WorkSource`.
+  `PageRange` and `PrintDocumentInfo`), `PrinterId`, `Rect`, `RectF`,
+  `SearchSessionId`, `SmartspaceSessionId`, `StatusCode` (IMS UCE),
+  `TextClassificationSessionId`, `Uri`, `UsbAccessory`, `UsbDevice` (with
+  `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`), `UserHandle`,
+  `UserInfo`, `VersionedPackage`, `WifiSsid`, and `WorkSource`.
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
   `ServiceInfo`, `ProviderInfo`, `ApplicationInfo` and `IntentFilter`, which
   are also usable on their own. An `ApplicationInfo` carrying shared library

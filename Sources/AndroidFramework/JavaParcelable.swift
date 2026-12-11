@@ -209,6 +209,22 @@ extension Gainmap: JavaParcelable {
     public static var javaClassName: String { "android.graphics.Gainmap" }
 }
 
+extension RectF: JavaParcelable {
+    public static var javaClassName: String { "android.graphics.RectF" }
+}
+
+extension VersionedPackage: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.VersionedPackage" }
+}
+
+extension TextClassificationSessionId: JavaParcelable {
+    public static var javaClassName: String { "android.view.textclassifier.TextClassificationSessionId" }
+}
+
+extension WifiSsid: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.WifiSsid" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
