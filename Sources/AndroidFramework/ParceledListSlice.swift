@@ -21,6 +21,10 @@ import Binder
 /// retriever is asked for the elements that did not fit. A slice therefore has
 /// to be the last value read from its parcel; the generator enforces that.
 ///
+/// A parcelable that holds a slice among its fields knows the element type,
+/// and reads it with ``init(from:elementType:)`` instead, which decodes the
+/// elements in place so the fields after it can be read.
+///
 /// `com.android.modules.utils.ParceledListSlice` has the same layout and maps
 /// to this type too.
 public struct ParceledListSlice: BinderParcelable, Sendable {
@@ -57,12 +61,11 @@ public struct ParceledListSlice: BinderParcelable, Sendable {
         }
         switch storage {
         case let .elements(elements):
-            return try elements.map {
-                guard let element = $0 as? Element else {
-                    throw ParceledListSliceError.wrongElementType(expected: Element.javaClassName, actual: elementClassName)
-                }
-                return element
-            }
+            return try Self.cast(elements, to: Element.self)
+        case let .partial(inline, retriever):
+            var elements = try Self.cast(inline, to: Element.self)
+            try await Self.retrieve(into: &elements, count: count, from: retriever)
+            return elements
         case var .received(reader):
             var elements: [Element] = []
             try Self.readElements(into: &elements, count: count, from: &reader)
@@ -70,21 +73,63 @@ public struct ParceledListSlice: BinderParcelable, Sendable {
             guard let retriever = try reader.readStrongBinder() else {
                 throw ParceledListSliceError.missingRetriever
             }
-            while elements.count < count {
-                var request = Parcel()
-                request.append(Int32(elements.count))
-                let reply = try await retriever.transact(
-                    code: Self.retrieveTransaction, data: request, flags: []
-                )
-                var replyReader = reply.reader()
-                try replyReader.readException()
-                let before = elements.count
-                try Self.readElements(into: &elements, count: count, from: &replyReader)
-                guard elements.count > before else {
-                    throw ParceledListSliceError.incomplete(received: elements.count, expected: count)
-                }
-            }
+            try await Self.retrieve(into: &elements, count: count, from: retriever)
             return elements
+        }
+    }
+
+    /// The elements read in place, without asking the retriever: all of them
+    /// when ``isComplete``, otherwise those that fit in the parcel.
+    ///
+    /// Empty for a slice read with ``init(from:)``, whose elements are not
+    /// decoded until ``elements(as:)``.
+    public func inlineElements<Element: JavaParcelable>(as type: Element.Type) throws -> [Element] {
+        switch storage {
+        case let .elements(elements), let .partial(elements, _):
+            return try Self.cast(elements, to: Element.self)
+        case .received:
+            return []
+        }
+    }
+
+    /// Whether every element is held here, so none has to be asked of the
+    /// sender's retriever. A slice read with ``init(from:)`` is not.
+    public var isComplete: Bool {
+        if case .elements = storage { true } else { false }
+    }
+
+    /// Read a slice of `Element` in place, as `BaseParceledListSlice`'s
+    /// constructor does, leaving `reader` after it.
+    ///
+    /// Elements that fit in the parcel are decoded now. For the rest, the
+    /// sender's retriever is kept, and ``elements(as:)`` asks it for them. A
+    /// slice read whole can be written again.
+    ///
+    /// Throws ``ParceledListSliceError/wrongElementType(expected:actual:)``
+    /// when the slice holds another class, whose elements cannot be skipped.
+    public init<Element: JavaParcelable>(from reader: inout Parcel.Reader, elementType: Element.Type) throws {
+        let count = try reader.readInt32()
+        guard count > 0 else {
+            self.count = 0
+            self.elementClassName = nil
+            self.storage = .elements([Element]())
+            return
+        }
+        let name = try reader.readString()
+        guard name == Element.javaClassName else {
+            throw ParceledListSliceError.wrongElementType(expected: Element.javaClassName, actual: name)
+        }
+        var elements: [Element] = []
+        try Self.readElements(into: &elements, count: Int(count), from: &reader)
+        self.count = Int(count)
+        self.elementClassName = name
+        if elements.count < count {
+            guard let retriever = try reader.readStrongBinder() else {
+                throw ParceledListSliceError.missingRetriever
+            }
+            self.storage = .partial(elements, retriever: retriever)
+        } else {
+            self.storage = .elements(elements)
         }
     }
 
@@ -136,6 +181,10 @@ public struct ParceledListSlice: BinderParcelable, Sendable {
 
         /// A received slice, positioned at its first element's marker.
         case received(Parcel.Reader)
+
+        /// A slice read in place whose remaining elements are with the
+        /// sender's retriever.
+        case partial([any JavaParcelable], retriever: any IBinder)
     }
 }
 
@@ -156,6 +205,36 @@ public enum ParceledListSliceError: Error, Equatable, Sendable {
 }
 
 private extension ParceledListSlice {
+
+    static func cast<Element: JavaParcelable>(_ elements: [any JavaParcelable], to _: Element.Type) throws -> [Element] {
+        try elements.map {
+            guard let element = $0 as? Element else {
+                throw ParceledListSliceError.wrongElementType(
+                    expected: Element.javaClassName, actual: type(of: $0).javaClassName
+                )
+            }
+            return element
+        }
+    }
+
+    /// Ask `retriever` for elements from the next index until there are
+    /// `count`.
+    static func retrieve<Element: JavaParcelable>(
+        into elements: inout [Element], count: Int, from retriever: any IBinder
+    ) async throws {
+        while elements.count < count {
+            var request = Parcel()
+            request.append(Int32(elements.count))
+            let reply = try await retriever.transact(code: retrieveTransaction, data: request, flags: [])
+            var replyReader = reply.reader()
+            try replyReader.readException()
+            let before = elements.count
+            try readElements(into: &elements, count: count, from: &replyReader)
+            guard elements.count > before else {
+                throw ParceledListSliceError.incomplete(received: elements.count, expected: count)
+            }
+        }
+    }
 
     /// Read `1`-prefixed elements until a `0` or the count.
     static func readElements<Element: JavaParcelable>(
