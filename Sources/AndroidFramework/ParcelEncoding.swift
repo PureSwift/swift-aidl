@@ -1,4 +1,5 @@
 import Binder
+import SystemPackage
 
 /// Encodings Java's `Parcel` uses that `Binder` does not provide directly.
 extension Parcel {
@@ -196,6 +197,24 @@ extension Parcel.Reader {
     mutating func readSparseArray() throws -> [Int32: Bundle.Value]? {
         try readArray { reader in (try reader.readInt32(), try Bundle.Value(from: &reader)) }
             .map { Dictionary($0, uniquingKeysWith: { _, last in last }) }
+    }
+
+    /// `readBlob`: the length, then the native blob, in place or in shared
+    /// memory, which is copied and closed.
+    mutating func readBlob() throws -> [UInt8] {
+        let count = try readInt32()
+        guard count >= 0 else { throw ParcelError.invalidLength(count) }
+        let type = try readInt32()
+        switch type {
+        case Bitmap.inPlace:
+            return Array(try read(count: Int(count)))
+        case Bitmap.sharedMemory, Bitmap.mutableSharedMemory:
+            guard let descriptor = try readFileDescriptor() else { throw ParcelError.invalidLength(-1) }
+            defer { try? descriptor.close() }
+            return try SharedMemory.copy(descriptor, count: Int(count))
+        default:
+            throw ParcelError.invalidLength(type)
+        }
     }
 
     /// A presence marker, then the value when it is `1`.
