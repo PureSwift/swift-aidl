@@ -98,13 +98,16 @@ release before the first transaction, for example
 
 - `Account`, `AmbientContextEventRequest`, `AppPredictionSessionId`,
   `AttributionSource`, `AutofillId`, `AutofillValue`, `BluetoothDevice`,
-  `BluetoothHapPresetInfo`, `BluetoothLeScanResult`, `ComponentName`,
-  `DomainSet`, `HdmiDeviceInfo`, `HubEndpointInfo` (with `HubServiceInfo`),
-  `ImeTracker.Token`, `InputConnectionCommandHeader`, `InputMethodSubtype`,
-  `Insets`, `IntentSender`, `IpConfiguration` (with `StaticIpConfiguration`,
-  `LinkAddress` and `ProxyInfo`), `KeyguardState`, `KeySet`, `MacAddress`,
-  `MagnificationSpec`, `ParcelUuid`, `PendingIntent`, `PrintJobId`,
-  `PrintJobInfo` (with `PrintAttributes`, `PageRange` and
+  `BluetoothHapPresetInfo`, `BluetoothLeBroadcastMetadata` (with
+  `BluetoothLeBroadcastSubgroup`, `BluetoothLeBroadcastChannel`,
+  `BluetoothLeAudioCodecConfigMetadata` and
+  `BluetoothLeAudioContentMetadata`), `BluetoothLeScanResult`,
+  `ComponentName`, `DomainSet`, `HdmiDeviceInfo`, `HubEndpointInfo` (with
+  `HubServiceInfo`), `ImeTracker.Token`, `InputConnectionCommandHeader`,
+  `InputMethodSubtype`, `Insets`, `IntentSender`, `IpConfiguration` (with
+  `StaticIpConfiguration`, `LinkAddress` and `ProxyInfo`), `KeyguardState`,
+  `KeySet`, `MacAddress`, `MagnificationSpec`, `ParcelUuid`, `PendingIntent`,
+  `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`, `PageRange` and
   `PrintDocumentInfo`), `PrinterId`, `Query` (search), `Rect`, `RectF`,
   `Region`, `SearchSessionId`, `SmartspaceSessionId`, `SoftApConfiguration`,
   `StatusCode` (IMS UCE), `SyncableFlag`, `TaskFragmentOperation` (with
