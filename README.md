@@ -108,19 +108,19 @@ release before the first transaction, for example
   `InputMethodSubtype`, `Insets`, `IntentSender`, `IpConfiguration` (with
   `StaticIpConfiguration`, `LinkAddress` and `ProxyInfo`), `KeyguardState`,
   `KeySet`, `MacAddress`, `MagnificationSpec`, `ParcelUuid`, `PendingIntent`,
-  `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`, `PageRange` and
-  `PrintDocumentInfo`), `PrinterId`, `Query` (search), `Rect`, `RectF`,
-  `Region`, `SearchSessionId`, `SmartspaceSessionId`, `SoftApConfiguration`,
-  `StatusCode` (IMS UCE), `SyncableFlag`, `TaskFragmentOperation` (with
-  `TaskFragmentCreationParams`, `TaskFragmentAnimationParams` and
-  `TaskFragmentOrganizerToken`), `TextAttribute`,
-  `TextClassificationSessionId`, `Uri`, `UsbAccessory`, `UsbDevice` (with
-  `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`), `UserHandle`,
-  `UserInfo`, `VersionedPackage`, `WallpaperColors`, `WifiConfiguration` (with
-  `WifiEnterpriseConfig` and `SecurityParams`), `WifiScanResult` (with
-  `MloLink`), `WifiSsid`, `WindowContainerTransaction` (with
-  `InsetsFrameProvider`), and `WorkSource`. The two `ScanResult`s are named
-  for their package, since Java gives both the same name.
+  `Person`, `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`, `PageRange`
+  and `PrintDocumentInfo`), `PrinterId`, `Query` (search), `Rect`, `RectF`,
+  `Region`, `SearchSessionId`, `ShortcutInfo`, `SmartspaceSessionId`,
+  `SoftApConfiguration`, `StatusCode` (IMS UCE), `SyncableFlag`,
+  `TaskFragmentOperation` (with `TaskFragmentCreationParams`,
+  `TaskFragmentAnimationParams` and `TaskFragmentOrganizerToken`),
+  `TextAttribute`, `TextClassificationSessionId`, `Uri`, `UsbAccessory`,
+  `UsbDevice` (with `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`),
+  `UserHandle`, `UserInfo`, `VersionedPackage`, `WallpaperColors`,
+  `WifiConfiguration` (with `WifiEnterpriseConfig` and `SecurityParams`),
+  `WifiScanResult` (with `MloLink`), `WifiSsid`, `WindowContainerTransaction`
+  (with `InsetsFrameProvider`), and `WorkSource`. The two `ScanResult`s are
+  named for their package, since Java gives both the same name.
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
   `ServiceInfo`, `ProviderInfo`, `ApplicationInfo` and `IntentFilter`, which
   are also usable on their own. An `ApplicationInfo` carrying shared library

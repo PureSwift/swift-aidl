@@ -241,19 +241,18 @@ import Testing
         }
     }
 
-    @Test func readingAShortcutThrows() throws {
-        try AndroidRelease.$scoped.withValue(.android13) {
+    @Test(arguments: AndroidRelease.allCases.filter { $0 >= .android13 })
+    func hierarchyOpCarriesAShortcut(release: AndroidRelease) throws {
+        try AndroidRelease.$scoped.withValue(release) {
+            var op = WindowContainerTransaction.HierarchyOp(type: 7)
+            var shortcut = ShortcutInfo(userId: 0, id: "compose", packageName: "com.example")
+            shortcut.flags = ShortcutInfo.keyFieldsOnlyFlag
+            op.shortcutInfo = shortcut
             var parcel = Parcel()
-            parcel.append(Int32(0)); parcel.appendStrongBinder(nil); parcel.appendStrongBinder(nil)
-            parcel.append(Int32(-1)); parcel.append(Int32(0))  // insets types, frame
-            for _ in 0 ..< 3 { parcel.append(false) }
-            parcel.append(Int32(-1)); parcel.append(Int32(-1)); parcel.append(Int32(-1))  // modes, types, options
-            for _ in 0 ..< 3 { parcel.append(Int32(0)) }  // intent, creation params, pending intent
-            parcel.append(Int32(1))  // a shortcut
+            try op.write(to: &parcel)
             var reader = parcel.reader()
-            #expect(throws: WindowContainerTransactionError.shortcutInfo) {
-                try WindowContainerTransaction.HierarchyOp(from: &reader)
-            }
+            #expect(try WindowContainerTransaction.HierarchyOp(from: &reader) == op)
+            #expect(reader.isAtEnd)
         }
     }
 

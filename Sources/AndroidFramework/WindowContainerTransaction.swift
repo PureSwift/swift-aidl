@@ -14,10 +14,9 @@ import Binder
 /// `VAL_PARCELABLE` with its Java class name; since Android 13 a change's is
 /// length-prefixed.
 ///
-/// Two things inside a transaction are not supported: a change's
-/// bounds-change `SurfaceControl.Transaction`, and an operation's
-/// `ShortcutInfo`. Neither can be represented, so neither is written, and
-/// reading either throws a ``WindowContainerTransactionError``.
+/// A change's bounds-change `SurfaceControl.Transaction` is not supported. It
+/// is native data that cannot be represented, so it is never written, and
+/// reading one throws ``WindowContainerTransactionError/surfaceTransaction``.
 public struct WindowContainerTransaction: BinderParcelable, Equatable, Sendable {
 
     /// A container and the change to it.
@@ -218,8 +217,9 @@ public struct WindowContainerTransaction: BinderParcelable, Equatable, Sendable 
         /// Android 16 added it.
         public var keyguardState: KeyguardState?
 
-        /// Android 13 added it.
+        /// Android 13 added it, as it did the next.
         public var pendingIntent: PendingIntent?
+        public var shortcutInfo: ShortcutInfo?
 
         /// Android 14 added it, as it did the next.
         public var isAlwaysOnTop: Bool = false
@@ -275,7 +275,7 @@ public struct WindowContainerTransaction: BinderParcelable, Equatable, Sendable 
             }
             if release >= .android16 { keyguardState = try reader.readPresent(KeyguardState.self) }
             pendingIntent = try reader.readPresent(PendingIntent.self)
-            guard try reader.readInt32() == 0 else { throw WindowContainerTransactionError.shortcutInfo }
+            shortcutInfo = try reader.readPresent(ShortcutInfo.self)
             guard release >= .android14 else { return }
             isAlwaysOnTop = try reader.readBool()
             reparentsLeafTaskIfRelaunch = try reader.readBool()
@@ -331,7 +331,7 @@ public struct WindowContainerTransaction: BinderParcelable, Equatable, Sendable 
             }
             if release >= .android16 { try parcel.appendPresent(keyguardState) }
             try parcel.appendPresent(pendingIntent)
-            parcel.append(Int32(0))  // no shortcut
+            try parcel.appendPresent(shortcutInfo)
             guard release >= .android14 else { return }
             parcel.append(isAlwaysOnTop)
             parcel.append(reparentsLeafTaskIfRelaunch)
@@ -446,9 +446,6 @@ public enum WindowContainerTransactionError: Error, Equatable, Sendable {
     /// A `SurfaceControl.Transaction`, which is native data this library
     /// cannot read, is present.
     case surfaceTransaction
-
-    /// A `ShortcutInfo`, which this library cannot read, is present.
-    case shortcutInfo
 
     /// A change map key or value, or a pre-Android 13 operation, has this
     /// `VAL_*` type where a binder or parcelable was expected.
