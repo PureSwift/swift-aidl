@@ -405,6 +405,14 @@ extension DeviceId: JavaParcelable {
     public static var javaClassName: String { "android.companion.DeviceId" }
 }
 
+extension ShortcutInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.ShortcutInfo" }
+}
+
+extension Person: JavaParcelable {
+    public static var javaClassName: String { "android.app.Person" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
