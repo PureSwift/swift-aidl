@@ -97,6 +97,7 @@ release before the first transaction, for example
 16 are supported, and the default is Android 16.
 
 - `Account`, `AmbientContextEventRequest`, `AppPredictionSessionId`,
+  `AssociationInfo` (with `AssociatedDevice` and `DeviceId`),
   `AttributionSource`, `AutofillId`, `AutofillValue`, `BluetoothDevice`,
   `BluetoothHapPresetInfo`, `BluetoothLeBroadcastMetadata` (with
   `BluetoothLeBroadcastSubgroup`, `BluetoothLeBroadcastChannel`,
