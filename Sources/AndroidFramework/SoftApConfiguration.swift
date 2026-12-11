@@ -110,14 +110,7 @@ public struct SoftApConfiguration: BinderParcelable, Equatable, Sendable {
         allowedAcsChannels6g = try Self.readIntSet(&reader)
         maxChannelBandwidth = try reader.readInt32()
         if release >= .android15 {
-            // `readList` of `OuiKeyedData`, each a `writeValue` parcelable.
-            vendorData = try (reader.readArray { try Bundle.Value(from: &$0) } ?? []).compactMap { value in
-                if case .null = value { return nil }
-                guard let data = try value.parcelable(as: OuiKeyedData.self) else {
-                    throw ParcelableClassError(expected: OuiKeyedData.javaClassName, actual: "\(value)")
-                }
-                return data
-            }
+            vendorData = try reader.readParcelableList(OuiKeyedData.self) ?? []
         }
         if release >= .android16 { isClientIsolationEnabled = try reader.readBool() }
     }
@@ -166,8 +159,7 @@ public struct SoftApConfiguration: BinderParcelable, Equatable, Sendable {
         Self.writeIntSet(allowedAcsChannels6g, to: &parcel)
         parcel.append(maxChannelBandwidth)
         if release >= .android15 {
-            parcel.append(Int32(vendorData.count))
-            for data in vendorData { try Bundle.Value(parcelable: data).write(to: &parcel) }
+            try parcel.appendParcelableList(vendorData)
         }
         if release >= .android16 { parcel.append(isClientIsolationEnabled) }
     }
