@@ -56,6 +56,7 @@ public enum AIDLFrameworkParcelables {
         "android.graphics.Point",
         "android.graphics.Rect",
         "android.graphics.RectF",
+        "android.graphics.Region",
         "android.graphics.drawable.Icon",
         "android.hardware.usb.UsbAccessory",
         "android.hardware.usb.UsbConfiguration",

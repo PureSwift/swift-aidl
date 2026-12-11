@@ -101,7 +101,7 @@ release before the first transaction, for example
   `InputConnectionCommandHeader`, `IntentSender`, `ParcelUuid`,
   `PendingIntent`, `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`,
   `PageRange` and `PrintDocumentInfo`), `PrinterId`, `Rect`, `RectF`,
-  `SearchSessionId`, `SmartspaceSessionId`, `StatusCode` (IMS UCE),
+  `Region`, `SearchSessionId`, `SmartspaceSessionId`, `StatusCode` (IMS UCE),
   `TextClassificationSessionId`, `Uri`, `UsbAccessory`, `UsbDevice` (with
   `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`), `UserHandle`,
   `UserInfo`, `VersionedPackage`, `WifiSsid`, and `WorkSource`.
