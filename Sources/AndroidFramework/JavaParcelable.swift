@@ -229,6 +229,34 @@ extension Region: JavaParcelable {
     public static var javaClassName: String { "android.graphics.Region" }
 }
 
+extension MagnificationSpec: JavaParcelable {
+    public static var javaClassName: String { "android.view.MagnificationSpec" }
+}
+
+extension SyncableFlag: JavaParcelable {
+    public static var javaClassName: String { "android.flags.SyncableFlag" }
+}
+
+extension TextAttribute: JavaParcelable {
+    public static var javaClassName: String { "android.view.inputmethod.TextAttribute" }
+}
+
+extension AutofillValue: JavaParcelable {
+    public static var javaClassName: String { "android.view.autofill.AutofillValue" }
+}
+
+extension WallpaperColors: JavaParcelable {
+    public static var javaClassName: String { "android.app.WallpaperColors" }
+}
+
+extension HdmiDeviceInfo: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.hdmi.HdmiDeviceInfo" }
+}
+
+extension InputMethodSubtype: JavaParcelable {
+    public static var javaClassName: String { "android.view.inputmethod.InputMethodSubtype" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
