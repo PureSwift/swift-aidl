@@ -211,6 +211,7 @@ private func decode<Value: BinderParcelable>(_ type: Value.Type, _ parcel: Parce
         "android.content.pm.ProviderInfo": ProviderInfo.self,
         "android.content.pm.ResolveInfo": ResolveInfo.self,
         "android.content.pm.ServiceInfo": ServiceInfo.self,
+        "android.net.wifi.SoftApConfiguration": SoftApConfiguration.self,
         "android.net.MacAddress": MacAddress.self,
         "android.bluetooth.le.ScanResult": BluetoothLeScanResult.self,
         "android.net.wifi.ScanResult": WifiScanResult.self,
