@@ -211,6 +211,9 @@ private func decode<Value: BinderParcelable>(_ type: Value.Type, _ parcel: Parce
         "android.content.pm.ProviderInfo": ProviderInfo.self,
         "android.content.pm.ResolveInfo": ResolveInfo.self,
         "android.content.pm.ServiceInfo": ServiceInfo.self,
+        "android.net.MacAddress": MacAddress.self,
+        "android.bluetooth.le.ScanResult": BluetoothLeScanResult.self,
+        "android.net.wifi.ScanResult": WifiScanResult.self,
         "android.content.pm.KeySet": KeySet.self,
         "android.app.search.Query": Query.self,
         "android.bluetooth.BluetoothHapPresetInfo": BluetoothHapPresetInfo.self,
@@ -277,8 +280,13 @@ private func decode<Value: BinderParcelable>(_ type: Value.Type, _ parcel: Parce
     ]
     #expect(Set(implemented.keys) == AIDLFrameworkParcelables.qualifiedNames)
     for (qualifiedName, type) in implemented {
-        #expect(qualifiedName.hasSuffix("." + String(describing: type)))
+        if let swiftName = AIDLFrameworkParcelables.swiftNames[qualifiedName] {
+            #expect(swiftName == String(describing: type))
+        } else {
+            #expect(qualifiedName.hasSuffix("." + String(describing: type)))
+        }
     }
+    #expect(Set(AIDLFrameworkParcelables.swiftNames.keys).isSubset(of: AIDLFrameworkParcelables.qualifiedNames))
     #expect(AIDLFrameworkParcelables.module == "AndroidFramework")
 }
 
