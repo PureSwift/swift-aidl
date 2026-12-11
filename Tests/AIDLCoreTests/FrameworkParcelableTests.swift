@@ -211,6 +211,7 @@ private func decode<Value: BinderParcelable>(_ type: Value.Type, _ parcel: Parce
         "android.content.pm.ProviderInfo": ProviderInfo.self,
         "android.content.pm.ResolveInfo": ResolveInfo.self,
         "android.content.pm.ServiceInfo": ServiceInfo.self,
+        "android.app.NotificationChannelGroup": NotificationChannelGroup.self,
         "android.view.MagnificationSpec": MagnificationSpec.self,
         "android.flags.SyncableFlag": SyncableFlag.self,
         "android.view.inputmethod.TextAttribute": TextAttribute.self,

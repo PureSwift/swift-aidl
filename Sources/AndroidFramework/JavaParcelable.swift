@@ -257,6 +257,10 @@ extension InputMethodSubtype: JavaParcelable {
     public static var javaClassName: String { "android.view.inputmethod.InputMethodSubtype" }
 }
 
+extension NotificationChannelGroup: JavaParcelable {
+    public static var javaClassName: String { "android.app.NotificationChannelGroup" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }

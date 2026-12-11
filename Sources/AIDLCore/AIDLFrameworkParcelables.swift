@@ -18,6 +18,7 @@ public enum AIDLFrameworkParcelables {
         "android.app.AppCompatTaskInfo",
         "android.app.CameraCompatTaskInfo",
         "android.app.NotificationChannel",
+        "android.app.NotificationChannelGroup",
         "android.app.PendingIntent",
         "android.app.PictureInPictureParams",
         "android.app.RemoteAction",

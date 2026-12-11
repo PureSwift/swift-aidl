@@ -131,6 +131,9 @@ release before the first transaction, for example
 - `NotificationChannel`, with `AudioAttributes` and `VibrationEffect`, which
   are also usable on their own. A vibration effect's segments stay as the
   `Bundle.Value`s Java wrote.
+- `NotificationChannelGroup`. From Android 14 its channels travel in a
+  `ParceledListSlice`; when some did not fit, `channels` holds those that did
+  and `try await group.allChannels()` fetches the rest from the sender.
 - `AndroidFuture`, typed or not, for results sent back through one-way calls.
   Create one with `AndroidFuture.pending()`, pass it, and await
   `completion.value`; answer one that arrived with `complete(_:)` or
@@ -150,7 +153,9 @@ release before the first transaction, for example
   parcelables here already do. Create one to send with
   `ParceledListSlice(elements)`. A slice must be the last value read from its
   parcel, so a stub cannot be generated for a method taking one before other
-  arguments, though a client can.
+  arguments, though a client can. A parcelable holding a slice among its
+  fields knows the element type and reads it in place with
+  `ParceledListSlice(from: &reader, elementType:)`.
 - `ResultReceiver`, which can be created from a closure to receive result
   codes and data, or used to send them with `send(_:_:)`.
 - `RemoteCallback`, which can also be created from a closure to receive a

@@ -164,7 +164,7 @@ public struct NotificationChannel: BinderParcelable, Equatable, Sendable {
     }
 }
 
-private extension Parcel {
+extension Parcel {
 
     /// A `1` byte then a `String16`, or a `0` byte for null.
     mutating func appendByteMarkedString(_ string: String?) {
@@ -177,8 +177,9 @@ private extension Parcel {
     }
 }
 
-private extension Parcel.Reader {
+extension Parcel.Reader {
 
+    /// A `1` byte then a `String16`, or `nil` after a `0` byte.
     mutating func readByteMarkedString() throws -> String? {
         try readInt32() != 0 ? try readString() : nil
     }
