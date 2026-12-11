@@ -10,6 +10,13 @@ public enum AIDLFrameworkParcelables {
     /// The Swift module that implements these types.
     public static let module = "AndroidFramework"
 
+    /// Swift names that differ from the Java simple name, for types that share
+    /// one: both scan results are `ScanResult` in Java.
+    public static let swiftNames: [String: String] = [
+        "android.bluetooth.le.ScanResult": "BluetoothLeScanResult",
+        "android.net.wifi.ScanResult": "WifiScanResult",
+    ]
+
     /// The fully qualified AIDL names implemented in ``module``.
     public static let qualifiedNames: Set<String> = [
         "android.accounts.Account",
@@ -31,6 +38,7 @@ public enum AIDLFrameworkParcelables {
         "android.app.smartspace.SmartspaceSessionId",
         "android.bluetooth.BluetoothDevice",
         "android.bluetooth.BluetoothHapPresetInfo",
+        "android.bluetooth.le.ScanResult",
         "android.content.AttributionSource",
         "android.content.ComponentName",
         "android.content.Intent",
@@ -75,7 +83,9 @@ public enum AIDLFrameworkParcelables {
         "android.hardware.usb.UsbEndpoint",
         "android.hardware.usb.UsbInterface",
         "android.media.AudioAttributes",
+        "android.net.MacAddress",
         "android.net.Uri",
+        "android.net.wifi.ScanResult",
         "android.net.wifi.WifiSsid",
         "android.os.Bundle",
         "android.os.LocaleList",
