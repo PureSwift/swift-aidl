@@ -261,6 +261,34 @@ extension NotificationChannelGroup: JavaParcelable {
     public static var javaClassName: String { "android.app.NotificationChannelGroup" }
 }
 
+extension KeySet: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.KeySet" }
+}
+
+extension Query: JavaParcelable {
+    public static var javaClassName: String { "android.app.search.Query" }
+}
+
+extension BluetoothHapPresetInfo: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothHapPresetInfo" }
+}
+
+extension HubEndpointInfo: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.contexthub.HubEndpointInfo" }
+}
+
+extension HubServiceInfo: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.contexthub.HubServiceInfo" }
+}
+
+extension AmbientContextEventRequest: JavaParcelable {
+    public static var javaClassName: String { "android.app.ambientcontext.AmbientContextEventRequest" }
+}
+
+extension DomainSet: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.verify.domain.DomainSet" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
