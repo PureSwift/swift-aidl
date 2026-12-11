@@ -17,7 +17,10 @@ import Binder
 public struct WifiScanResult: BinderParcelable, Hashable, Sendable {
 
     /// An information element from the beacon or probe response.
-    public struct InformationElement: Hashable, Sendable {
+    ///
+    /// As a parcelable, it matches `InformationElement.writeToParcel` from
+    /// Android 12: the ID, the extension ID, then the bytes as a byte array.
+    public struct InformationElement: BinderParcelable, Hashable, Sendable {
         public var id: Int32
 
         /// The extension ID, for elements with ID `255`.
@@ -28,6 +31,16 @@ public struct WifiScanResult: BinderParcelable, Hashable, Sendable {
             self.id = id
             self.idExt = idExt
             self.bytes = bytes
+        }
+
+        public init(from reader: inout Parcel.Reader) throws {
+            self.init(id: try reader.readInt32(), idExt: try reader.readInt32(), bytes: try reader.readBytes() ?? [])
+        }
+
+        public func write(to parcel: inout Parcel) throws {
+            parcel.append(id)
+            parcel.append(idExt)
+            parcel.append(bytes: bytes)
         }
     }
 
@@ -146,13 +159,7 @@ public struct WifiScanResult: BinderParcelable, Hashable, Sendable {
         operatorFriendlyName = try reader.readString() ?? ""
         flags = try reader.readInt64()
         if release >= .android12 {
-            informationElements = try reader.readArray { reader in
-                guard try reader.readInt32() != 0 else { return nil }
-                return InformationElement(
-                    id: try reader.readInt32(), idExt: try reader.readInt32(),
-                    bytes: try reader.readBytes() ?? []
-                )
-            }?.compactMap { $0 } ?? []
+            informationElements = try reader.readTypedArray(InformationElement.self) ?? []
         } else {
             informationElements = try Self.readCounted(&reader) { reader in
                 let id = try reader.readInt32()
@@ -205,13 +212,16 @@ public struct WifiScanResult: BinderParcelable, Hashable, Sendable {
         parcel.append(venueName)
         parcel.append(operatorFriendlyName)
         parcel.append(flags)
-        parcel.append(Int32(informationElements.count))
-        for element in informationElements {
-            if release >= .android12 { parcel.append(Int32(1)) }  // typed array presence
-            parcel.append(element.id)
-            parcel.append(element.idExt)
-            if release < .android12 { parcel.append(Int32(element.bytes.count)) }
-            parcel.append(bytes: element.bytes)
+        if release >= .android12 {
+            try parcel.appendTypedArray(informationElements)
+        } else {
+            parcel.append(Int32(informationElements.count))
+            for element in informationElements {
+                parcel.append(element.id)
+                parcel.append(element.idExt)
+                parcel.append(Int32(element.bytes.count))
+                parcel.append(bytes: element.bytes)
+            }
         }
         parcel.append(Int32(anqpLines.count))
         for line in anqpLines { parcel.appendOptionalString(line) }

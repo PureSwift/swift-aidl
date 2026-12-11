@@ -104,13 +104,14 @@ release before the first transaction, for example
   `IntentSender`, `KeySet`, `MacAddress`, `MagnificationSpec`, `ParcelUuid`,
   `PendingIntent`, `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`,
   `PageRange` and `PrintDocumentInfo`), `PrinterId`, `Query` (search), `Rect`,
-  `RectF`, `Region`, `SearchSessionId`, `SmartspaceSessionId`, `StatusCode`
-  (IMS UCE), `SyncableFlag`, `TextAttribute`, `TextClassificationSessionId`,
-  `Uri`, `UsbAccessory`, `UsbDevice` (with `UsbConfiguration`, `UsbInterface`
-  and `UsbEndpoint`), `UserHandle`, `UserInfo`, `VersionedPackage`,
-  `WallpaperColors`, `WifiScanResult` (with `MloLink`), `WifiSsid`, and
-  `WorkSource`. The two `ScanResult`s are named for their package, since Java
-  gives both the same name.
+  `RectF`, `Region`, `SearchSessionId`, `SmartspaceSessionId`,
+  `SoftApConfiguration`, `StatusCode` (IMS UCE), `SyncableFlag`,
+  `TextAttribute`, `TextClassificationSessionId`, `Uri`, `UsbAccessory`,
+  `UsbDevice` (with `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`),
+  `UserHandle`, `UserInfo`, `VersionedPackage`, `WallpaperColors`,
+  `WifiScanResult` (with `MloLink`), `WifiSsid`, and `WorkSource`. The two
+  `ScanResult`s are named for their package, since Java gives both the same
+  name.
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
   `ServiceInfo`, `ProviderInfo`, `ApplicationInfo` and `IntentFilter`, which
   are also usable on their own. An `ApplicationInfo` carrying shared library

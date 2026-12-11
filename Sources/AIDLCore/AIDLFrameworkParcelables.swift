@@ -86,6 +86,7 @@ public enum AIDLFrameworkParcelables {
         "android.net.MacAddress",
         "android.net.Uri",
         "android.net.wifi.ScanResult",
+        "android.net.wifi.SoftApConfiguration",
         "android.net.wifi.WifiSsid",
         "android.os.Bundle",
         "android.os.LocaleList",

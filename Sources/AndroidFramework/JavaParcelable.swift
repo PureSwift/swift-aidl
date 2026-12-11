@@ -305,6 +305,14 @@ extension MloLink: JavaParcelable {
     public static var javaClassName: String { "android.net.wifi.MloLink" }
 }
 
+extension SoftApConfiguration: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.SoftApConfiguration" }
+}
+
+extension OuiKeyedData: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.OuiKeyedData" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
