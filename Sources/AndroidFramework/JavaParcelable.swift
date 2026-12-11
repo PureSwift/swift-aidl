@@ -225,6 +225,10 @@ extension WifiSsid: JavaParcelable {
     public static var javaClassName: String { "android.net.wifi.WifiSsid" }
 }
 
+extension Region: JavaParcelable {
+    public static var javaClassName: String { "android.graphics.Region" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
