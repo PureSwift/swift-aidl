@@ -341,6 +341,38 @@ extension WifiConfiguration: JavaParcelable {
     public static var javaClassName: String { "android.net.wifi.WifiConfiguration" }
 }
 
+extension WindowContainerTransaction: JavaParcelable {
+    public static var javaClassName: String { "android.window.WindowContainerTransaction" }
+}
+
+extension Insets: JavaParcelable {
+    public static var javaClassName: String { "android.graphics.Insets" }
+}
+
+extension KeyguardState: JavaParcelable {
+    public static var javaClassName: String { "android.window.KeyguardState" }
+}
+
+extension TaskFragmentAnimationParams: JavaParcelable {
+    public static var javaClassName: String { "android.window.TaskFragmentAnimationParams" }
+}
+
+extension TaskFragmentOrganizerToken: JavaParcelable {
+    public static var javaClassName: String { "android.window.TaskFragmentOrganizerToken" }
+}
+
+extension TaskFragmentCreationParams: JavaParcelable {
+    public static var javaClassName: String { "android.window.TaskFragmentCreationParams" }
+}
+
+extension TaskFragmentOperation: JavaParcelable {
+    public static var javaClassName: String { "android.window.TaskFragmentOperation" }
+}
+
+extension InsetsFrameProvider: JavaParcelable {
+    public static var javaClassName: String { "android.view.InsetsFrameProvider" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
