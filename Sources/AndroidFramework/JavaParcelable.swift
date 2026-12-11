@@ -393,6 +393,18 @@ extension BluetoothLeAudioContentMetadata: JavaParcelable {
     public static var javaClassName: String { "android.bluetooth.BluetoothLeAudioContentMetadata" }
 }
 
+extension AssociationInfo: JavaParcelable {
+    public static var javaClassName: String { "android.companion.AssociationInfo" }
+}
+
+extension AssociatedDevice: JavaParcelable {
+    public static var javaClassName: String { "android.companion.AssociatedDevice" }
+}
+
+extension DeviceId: JavaParcelable {
+    public static var javaClassName: String { "android.companion.DeviceId" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
