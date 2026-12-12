@@ -112,11 +112,12 @@ release before the first transaction, for example
   `MagnificationSpec`, `ParcelUuid`, `PendingIntent`, `Person`, `PrintJobId`,
   `PrintJobInfo` (with `PrintAttributes`, `PageRange` and
   `PrintDocumentInfo`), `PrinterId`, `Query` (search), `Rect`, `RectF`,
-  `Region`, `SearchSessionId`, `ShortcutInfo`, `SmartspaceSessionId`,
+  `Region`, `SearchSessionId`, `SensorPropertiesInternal` (with
+  `ComponentInfoInternal`), `ShortcutInfo`, `SmartspaceSessionId`,
   `SoftApConfiguration`, `StatusCode` (IMS UCE), `SyncableFlag`,
   `TaskFragmentOperation` (with `TaskFragmentCreationParams`,
   `TaskFragmentAnimationParams` and `TaskFragmentOrganizerToken`),
-  `TextAttribute`, `TextClassificationSessionId`, `TextLinks`, `Uri`,
+  `TextAttribute`, `TextClassificationSessionId`, `TextLinks`, `Time`, `Uri`,
   `UsageEvents`, `UsageEventsQuery`, `UsbAccessory`, `UsbDevice` (with
   `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`), `UserHandle`,
   `UserInfo`, `VersionedPackage`, `VoiceInteractor.PickOptionRequest.Option`,
