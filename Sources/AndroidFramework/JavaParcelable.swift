@@ -433,6 +433,14 @@ extension TextLinks: JavaParcelable {
     public static var javaClassName: String { "android.view.textclassifier.TextLinks" }
 }
 
+extension VoiceInteractor.Prompt: JavaParcelable {
+    public static var javaClassName: String { "android.app.VoiceInteractor$Prompt" }
+}
+
+extension VoiceInteractor.PickOptionRequest.Option: JavaParcelable {
+    public static var javaClassName: String { "android.app.VoiceInteractor$PickOptionRequest$Option" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
