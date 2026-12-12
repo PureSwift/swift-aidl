@@ -26,8 +26,8 @@ import Synchronization
 /// | `originalIntent` | `1` and an `Intent`, or `0` | Android 13 |
 /// | `creatorToken` | `1`, a binder and nested keys, or `0` | Android 16 |
 ///
-/// `ClipData` is not supported: an intent written here never carries it, and
-/// reading one that does fails, since it cannot be skipped.
+/// The clip data follows ``AndroidRelease/current`` rather than ``layout``;
+/// see ``ClipData``.
 public struct Intent: BinderParcelable, Sendable, Equatable {
 
     /// The general action, such as `"android.intent.action.VIEW"`.
@@ -60,6 +60,9 @@ public struct Intent: BinderParcelable, Sendable, Equatable {
     /// `CATEGORY_*` names, in the order they are written.
     public var categories: [String]
 
+    /// Content the intent grants access to, such as shared files.
+    public var clipData: ClipData?
+
     /// The user whose content URIs the intent refers to; `-2`, the default, is
     /// the current user.
     public var contentUserHint: Int32
@@ -86,6 +89,7 @@ public struct Intent: BinderParcelable, Sendable, Equatable {
         sourceBounds: Rect? = nil,
         categories: [String] = [],
         selector: Intent? = nil,
+        clipData: ClipData? = nil,
         contentUserHint: Int32 = -2,
         extras: Bundle? = nil,
         originalIntent: Intent? = nil,
@@ -101,6 +105,7 @@ public struct Intent: BinderParcelable, Sendable, Equatable {
         self.component = component
         self.sourceBounds = sourceBounds
         self.categories = categories
+        self.clipData = clipData
         self.contentUserHint = contentUserHint
         self.extras = extras
         self.creatorToken = creatorToken
@@ -138,8 +143,7 @@ public struct Intent: BinderParcelable, Sendable, Equatable {
             categories.append(category)
         }
         if try reader.readInt32() != 0 { selector = try Intent(from: &reader) }
-        let clipData = try reader.readInt32()
-        guard clipData == 0 else { throw ParcelError.invalidLength(clipData) }
+        if try reader.readInt32() != 0 { clipData = try ClipData(from: &reader) }
         contentUserHint = try reader.readInt32()
         extras = try Self.readBundle(from: &reader)
         if layout >= .android13, try reader.readInt32() != 0 { originalIntent = try Intent(from: &reader) }
@@ -160,7 +164,7 @@ public struct Intent: BinderParcelable, Sendable, Equatable {
         parcel.append(Int32(categories.count))
         for category in categories { parcel.appendString8(category) }
         try Self.writePresent(selector, to: &parcel)
-        parcel.append(Int32(0))  // no ClipData
+        try Self.writePresent(clipData, to: &parcel)
         parcel.append(contentUserHint)
         if let extras { try extras.write(to: &parcel) } else { parcel.append(Int32(-1)) }
         if layout >= .android13 { try Self.writePresent(originalIntent, to: &parcel) }
