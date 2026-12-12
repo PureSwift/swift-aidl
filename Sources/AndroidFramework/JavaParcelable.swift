@@ -421,6 +421,18 @@ extension UsageEventsQuery: JavaParcelable {
     public static var javaClassName: String { "android.app.usage.UsageEventsQuery" }
 }
 
+extension ClipData: JavaParcelable {
+    public static var javaClassName: String { "android.content.ClipData" }
+}
+
+extension ClipDescription: JavaParcelable {
+    public static var javaClassName: String { "android.content.ClipDescription" }
+}
+
+extension TextLinks: JavaParcelable {
+    public static var javaClassName: String { "android.view.textclassifier.TextLinks" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
