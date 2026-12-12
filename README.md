@@ -119,7 +119,8 @@ release before the first transaction, for example
   `TextAttribute`, `TextClassificationSessionId`, `TextLinks`, `Uri`,
   `UsageEvents`, `UsageEventsQuery`, `UsbAccessory`, `UsbDevice` (with
   `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`), `UserHandle`,
-  `UserInfo`, `VersionedPackage`, `WallpaperColors`, `WifiConfiguration` (with
+  `UserInfo`, `VersionedPackage`, `VoiceInteractor.PickOptionRequest.Option`,
+  `VoiceInteractor.Prompt`, `WallpaperColors`, `WifiConfiguration` (with
   `WifiEnterpriseConfig` and `SecurityParams`), `WifiScanResult` (with
   `MloLink`), `WifiSsid`, `WindowContainerTransaction` (with
   `InsetsFrameProvider`), and `WorkSource`. The two `ScanResult`s are named
