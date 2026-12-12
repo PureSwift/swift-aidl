@@ -37,6 +37,8 @@ public enum AIDLFrameworkParcelables {
         "android.app.search.Query",
         "android.app.search.SearchSessionId",
         "android.app.smartspace.SmartspaceSessionId",
+        "android.app.usage.UsageEvents",
+        "android.app.usage.UsageEventsQuery",
         "android.bluetooth.BluetoothDevice",
         "android.bluetooth.BluetoothHapPresetInfo",
         "android.bluetooth.BluetoothLeAudioCodecConfigMetadata",
