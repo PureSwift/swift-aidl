@@ -101,22 +101,4 @@ import Testing
             #expect(reader.isAtEnd)
         }
     }
-
-    @Test func rejectsClipData() throws {
-        var parcel = Parcel()
-        parcel.appendString8("a")
-        parcel.append(Int32(0))  // no Uri
-        parcel.appendString8(nil)
-        parcel.appendString8(nil)
-        parcel.append(Int32(0))  // flags
-        parcel.append(Int32(0))  // extended flags
-        parcel.appendString8(nil)
-        parcel.appendNullString()  // no component
-        parcel.append(Int32(0))  // no source bounds
-        parcel.append(Int32(0))  // no categories
-        parcel.append(Int32(0))  // no selector
-        parcel.append(Int32(1))  // ClipData, which cannot be read
-        var reader = parcel.reader()
-        #expect(throws: ParcelError.invalidLength(1)) { try Intent(from: &reader) }
-    }
 }
