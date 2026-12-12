@@ -441,6 +441,18 @@ extension VoiceInteractor.PickOptionRequest.Option: JavaParcelable {
     public static var javaClassName: String { "android.app.VoiceInteractor$PickOptionRequest$Option" }
 }
 
+extension Time: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.display.Time" }
+}
+
+extension SensorPropertiesInternal: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.biometrics.SensorPropertiesInternal" }
+}
+
+extension ComponentInfoInternal: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.biometrics.ComponentInfoInternal" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
@@ -504,14 +516,23 @@ extension Parcel {
     }
 
     /// `writeList` of parcelables: a count (`-1` for null), then each
-    /// element as `writeValue` writes it, a length-prefixed `VAL_PARCELABLE`.
+    /// element as `writeValue` writes it for ``AndroidRelease/current``: a
+    /// `VAL_PARCELABLE`, then, from Android 13, the length of the rest, then
+    /// the Java class name and the element.
     mutating func appendParcelableList<Element: JavaParcelable>(_ values: [Element]?) throws {
         guard let values else {
             append(Int32(-1))
             return
         }
         append(Int32(values.count))
-        for value in values { try Bundle.Value(parcelable: value).write(to: &self) }
+        for value in values {
+            if AndroidRelease.current >= .android13 {
+                try Bundle.Value(parcelable: value).write(to: &self)
+            } else {
+                append(Bundle.Value.parcelableType)
+                try appendParcelable(value)
+            }
+        }
     }
 
     /// A `String16`, or a null string for `nil`.
@@ -536,10 +557,20 @@ extension Parcel.Reader {
         try readArray { try $0.readParcelable(Element.self) }?.compactMap { $0 }
     }
 
-    /// `readList` of parcelables of one class. Null elements are dropped,
-    /// and any other value throws.
+    /// `readList` of parcelables of one class, as ``Parcel/appendParcelableList(_:)``
+    /// writes it. Null elements are dropped, and any other value throws.
     mutating func readParcelableList<Element: JavaParcelable>(_ type: Element.Type) throws -> [Element]? {
-        try readArray { reader -> Element? in
+        guard AndroidRelease.current >= .android13 else {
+            return try readArray { reader -> Element? in
+                let valueType = try reader.readInt32()
+                if valueType == Bundle.Value.nullType { return nil }
+                guard valueType == Bundle.Value.parcelableType else {
+                    throw ParcelableClassError(expected: Element.javaClassName, actual: "VAL \(valueType)")
+                }
+                return try reader.readParcelable(Element.self)
+            }?.compactMap { $0 }
+        }
+        return try readArray { reader -> Element? in
             let value = try Bundle.Value(from: &reader)
             if case .null = value { return nil }
             guard let element = try value.parcelable(as: Element.self) else {
@@ -561,7 +592,10 @@ public struct ParcelableClassError: Error, Equatable, Sendable {
 public extension Bundle.Value {
 
     /// `VAL_PARCELABLE`.
-    private static let parcelableType: Int32 = 4
+    internal static let parcelableType: Int32 = 4
+
+    /// `VAL_NULL`.
+    internal static let nullType: Int32 = -1
 
     /// A parcelable value, as `Parcel.writeValue` writes one: `VAL_PARCELABLE`,
     /// then, length-prefixed, the Java class name and the fields.
