@@ -103,22 +103,23 @@ release before the first transaction, for example
   `BluetoothHapPresetInfo`, `BluetoothLeBroadcastMetadata` (with
   `BluetoothLeBroadcastSubgroup`, `BluetoothLeBroadcastChannel`,
   `BluetoothLeAudioCodecConfigMetadata` and
-  `BluetoothLeAudioContentMetadata`), `BluetoothLeScanResult`,
-  `ComponentName`, `DomainSet`, `HdmiDeviceInfo`, `HubEndpointInfo` (with
-  `HubServiceInfo`), `ImeTracker.Token`, `InputConnectionCommandHeader`,
-  `InputMethodSubtype`, `Insets`, `IntentSender`, `IpConfiguration` (with
-  `StaticIpConfiguration`, `LinkAddress` and `ProxyInfo`), `KeyguardState`,
-  `KeySet`, `MacAddress`, `MagnificationSpec`, `ParcelUuid`, `PendingIntent`,
-  `Person`, `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`, `PageRange`
-  and `PrintDocumentInfo`), `PrinterId`, `Query` (search), `Rect`, `RectF`,
+  `BluetoothLeAudioContentMetadata`), `BluetoothLeScanResult`, `ClipData`
+  (with `ClipDescription`), `ComponentName`, `DomainSet`, `HdmiDeviceInfo`,
+  `HubEndpointInfo` (with `HubServiceInfo`), `ImeTracker.Token`,
+  `InputConnectionCommandHeader`, `InputMethodSubtype`, `Insets`,
+  `IntentSender`, `IpConfiguration` (with `StaticIpConfiguration`,
+  `LinkAddress` and `ProxyInfo`), `KeyguardState`, `KeySet`, `MacAddress`,
+  `MagnificationSpec`, `ParcelUuid`, `PendingIntent`, `Person`, `PrintJobId`,
+  `PrintJobInfo` (with `PrintAttributes`, `PageRange` and
+  `PrintDocumentInfo`), `PrinterId`, `Query` (search), `Rect`, `RectF`,
   `Region`, `SearchSessionId`, `ShortcutInfo`, `SmartspaceSessionId`,
   `SoftApConfiguration`, `StatusCode` (IMS UCE), `SyncableFlag`,
   `TaskFragmentOperation` (with `TaskFragmentCreationParams`,
   `TaskFragmentAnimationParams` and `TaskFragmentOrganizerToken`),
-  `TextAttribute`, `TextClassificationSessionId`, `Uri`, `UsageEvents`,
-  `UsageEventsQuery`, `UsbAccessory`, `UsbDevice` (with `UsbConfiguration`,
-  `UsbInterface` and `UsbEndpoint`), `UserHandle`, `UserInfo`,
-  `VersionedPackage`, `WallpaperColors`, `WifiConfiguration` (with
+  `TextAttribute`, `TextClassificationSessionId`, `TextLinks`, `Uri`,
+  `UsageEvents`, `UsageEventsQuery`, `UsbAccessory`, `UsbDevice` (with
+  `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`), `UserHandle`,
+  `UserInfo`, `VersionedPackage`, `WallpaperColors`, `WifiConfiguration` (with
   `WifiEnterpriseConfig` and `SecurityParams`), `WifiScanResult` (with
   `MloLink`), `WifiSsid`, `WindowContainerTransaction` (with
   `InsetsFrameProvider`), and `WorkSource`. The two `ScanResult`s are named
@@ -157,8 +158,9 @@ release before the first transaction, for example
   type argument; decode a parcelable one with `value.parcelable(as:)`. A Java
   exception arrives as `AndroidFuture.RemoteError`, except framework
   exceptions written as parcelables, which cannot be read.
-- `Intent`, without `ClipData`: an intent carrying one cannot be read. Its
-  layout follows `AndroidRelease.current` unless `Intent.layout` is set.
+- `Intent`. Its layout follows `AndroidRelease.current` unless
+  `Intent.layout` is set; its `ClipData` always follows
+  `AndroidRelease.current`.
 - `List`, for AIDL's untyped `List`: elements that are `Bundle.Value`s.
 - `Map`, for AIDL's untyped `Map`: ordered entries whose keys and values
   are `Bundle.Value`s.
