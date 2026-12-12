@@ -212,6 +212,8 @@ private func decode<Value: BinderParcelable>(_ type: Value.Type, _ parcel: Parce
         "android.content.pm.ProviderInfo": ProviderInfo.self,
         "android.content.pm.ResolveInfo": ResolveInfo.self,
         "android.content.pm.ServiceInfo": ServiceInfo.self,
+        "android.app.VoiceInteractor.Prompt": VoiceInteractor.Prompt.self,
+        "android.app.VoiceInteractor.PickOptionRequest.Option": VoiceInteractor.PickOptionRequest.Option.self,
         "android.content.ClipData": ClipData.self,
         "android.content.ClipDescription": ClipDescription.self,
         "android.view.textclassifier.TextLinks": TextLinks.self,
