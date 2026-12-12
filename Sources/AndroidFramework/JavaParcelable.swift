@@ -413,6 +413,14 @@ extension Person: JavaParcelable {
     public static var javaClassName: String { "android.app.Person" }
 }
 
+extension UsageEvents: JavaParcelable {
+    public static var javaClassName: String { "android.app.usage.UsageEvents" }
+}
+
+extension UsageEventsQuery: JavaParcelable {
+    public static var javaClassName: String { "android.app.usage.UsageEventsQuery" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
