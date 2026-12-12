@@ -30,6 +30,8 @@ public enum AIDLFrameworkParcelables {
         "android.app.Person",
         "android.app.PictureInPictureParams",
         "android.app.RemoteAction",
+        "android.app.VoiceInteractor.PickOptionRequest.Option",
+        "android.app.VoiceInteractor.Prompt",
         "android.app.WallpaperColors",
         "android.app.WindowConfiguration",
         "android.app.ambientcontext.AmbientContextEventRequest",
