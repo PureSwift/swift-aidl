@@ -106,11 +106,12 @@ release before the first transaction, for example
 - `Account`, `Adjustment`, `AmbientContextEventRequest`,
   `AppPredictionSessionId`, `AssociationInfo` (with `AssociatedDevice` and
   `DeviceId`), `AttributionSource`, `AutofillId`, `AutofillValue`,
-  `BluetoothDevice`, `BluetoothHapPresetInfo`, `BluetoothLeBroadcastMetadata`
-  (with `BluetoothLeBroadcastSubgroup`, `BluetoothLeBroadcastChannel`,
-  `BluetoothLeAudioCodecConfigMetadata` and
+  `BluetoothDevice`, `BluetoothHapPresetInfo`, `BluetoothHeadsetClientCall`,
+  `BluetoothLeBroadcastMetadata` (with `BluetoothLeBroadcastSubgroup`,
+  `BluetoothLeBroadcastChannel`, `BluetoothLeAudioCodecConfigMetadata` and
   `BluetoothLeAudioContentMetadata`), `BluetoothLeScanResult`, `ClipData`
-  (with `ClipDescription`), `ComponentName`, `Condition`, `DomainSet`, `Face`,
+  (with `ClipDescription`), `ComponentName`, `Condition`,
+  `ContentCaptureOptions`, `DomainSet`, `Face`, `FaceAuthenticateOptions`,
   `FaceSensorPropertiesInternal`, `Fingerprint`, `HdmiDeviceInfo`,
   `HotwordRejectedResult`, `HubEndpointInfo` (with `HubServiceInfo`),
   `ImeTracker.Token`, `InputConnectionCommandHeader`, `InputMethodSubtype`,
