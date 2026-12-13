@@ -307,19 +307,3 @@ private final class GainmapBox: Sendable {
     let value: Gainmap
     init(_ value: Gainmap) { self.value = value }
 }
-
-/// Reading pixels out of a shared memory descriptor.
-enum SharedMemory {
-
-    static func copy(_ fileDescriptor: FileDescriptor, count: Int) throws -> [UInt8] {
-        guard count > 0 else { return [] }
-        // `mmap` returns an optional pointer on Darwin and a non-optional one on
-        // Android, and `MAP_FAILED`, `(void *)-1`, is not imported everywhere.
-        let mapped: UnsafeMutableRawPointer? = mmap(nil, count, PROT_READ, MAP_SHARED, fileDescriptor.rawValue, 0)
-        guard let address = mapped, Int(bitPattern: address) != -1 else {
-            throw Errno(rawValue: errno)
-        }
-        defer { munmap(address, count) }
-        return Array(UnsafeRawBufferPointer(start: address, count: count))
-    }
-}
