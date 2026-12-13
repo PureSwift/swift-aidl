@@ -38,12 +38,11 @@ struct AIDLSwiftGenerator {
         switch declaration {
         case let .interface(interface):
             lines = try generateInterface(interface)
-        case let .parcelable(parcelable):
-            lines = try generateParcelable(parcelable)
+        case .parcelable, .union:
+            let generated = try generateDeclaration(declaration, path: [declaration.name])
+            lines = generated.type + generated.support
         case let .enumeration(enumeration):
-            lines = try generateEnum(enumeration)
-        case let .union(union):
-            lines = try generateUnion(union)
+            lines = try generateEnum(enumeration, path: [enumeration.name])
         }
         return (header + lines + [""]).joined(separator: "\n")
     }
@@ -536,7 +535,7 @@ struct AIDLSwiftGenerator {
                         swiftName, qualifiedName: name, codec: file.declarations[0].name + "ManualParcelableCodec", nullable: nullable
                     )
                 }
-                let swiftName = try swiftDeclarationName(declaration.name, qualifiedName: name, context: context)
+                let swiftName = try structuredSwiftName(symbol, context: context)
                 if try validateTypedObject(symbol) {
                     return .parcelable(swiftName, qualifiedName: name, nullable: nullable)
                 }
@@ -556,19 +555,21 @@ struct AIDLSwiftGenerator {
         if type.name == "Map", type.arrayDimensions == 0, type.typeArguments.count == 2,
            type.typeArguments[0].name == "String", type.typeArguments.allSatisfy(isPlain) {
             let valueType = type.typeArguments[1]
-            let codec = owner + "MapCodec"
+            let codec = Self.codecPrefix(owner) + "MapCodec"
             if valueType.name == "String" {
                 return .stringMap(.string, codec: codec, nullable: nullable)
             }
-            if let name = try? resolver.resolveName(valueType.name, in: file, scope: [owner]),
+            if let name = try? resolver.resolveName(valueType.name, in: file, scope: Self.scope(owner)),
                let symbol = resolver.symbols[name], try validateTypedObject(symbol, ancestors: ancestors ?? []) {
-                let swiftName = try collectionDeclarationName(symbol, owner: owner, context: context, ancestors: ancestors)
+                let swiftName = try collectionDeclarationName(
+                    symbol, owner: owner, in: file, context: context, ancestors: ancestors
+                )
                 return .stringMap(.parcelable(swiftName, name), codec: codec, nullable: nullable)
             }
             return nil
         }
         guard let elementName = collectionElementName(type) else { return nil }
-        let codec = owner + "ArrayCodec"
+        let codec = Self.codecPrefix(owner) + "ArrayCodec"
         if elementName == "String" {
             return .stringCollection(codec: codec, nullable: nullable)
         }
@@ -581,7 +582,7 @@ struct AIDLSwiftGenerator {
                 nullable: nullable, manualCodec: owner + "ManualParcelableCodec"
             )
         }
-        guard let name = try? resolver.resolveName(elementName, in: file, scope: [owner]),
+        guard let name = try? resolver.resolveName(elementName, in: file, scope: Self.scope(owner)),
               let symbol = resolver.symbols[name] else { return nil }
         if ancestors == nil, case let .parcelable(parcelable) = symbol.declaration, parcelable.isOpaqueForwardDecl {
             let swiftName = try manualParcelableName(name, declaredName: Self.nestedName(symbol), context: context)
@@ -598,7 +599,7 @@ struct AIDLSwiftGenerator {
             backing = nil
         }
 
-        let swiftName = try collectionDeclarationName(symbol, owner: owner, context: context, ancestors: ancestors)
+        let swiftName = try collectionDeclarationName(symbol, owner: owner, in: file, context: context, ancestors: ancestors)
         if let backing {
             return .enumArray(swiftName, qualifiedName: name, backing: backing, codec: codec, nullable: nullable)
         }
@@ -606,12 +607,12 @@ struct AIDLSwiftGenerator {
     }
 
     private func collectionDeclarationName(
-        _ symbol: AIDLSymbol, owner: String, context: String, ancestors: Set<String>?
+        _ symbol: AIDLSymbol, owner: String, in file: AIDLFile, context: String, ancestors: Set<String>?
     ) throws -> String {
         if ancestors != nil {
-            return try inlineDeclarationName(symbol, owner: owner, context: context)
+            return try inlineDeclarationName(symbol, owner: owner, in: file, context: context)
         }
-        return try swiftDeclarationName(symbol.declaration.name, qualifiedName: symbol.qualifiedName, context: context)
+        return try structuredSwiftName(symbol, context: context)
     }
 
     /// AIDL built-in types whose layout lives in Java, by the names AIDL
@@ -718,13 +719,128 @@ struct AIDLSwiftGenerator {
     private func validateTypedObject(_ symbol: AIDLSymbol, ancestors: Set<String> = []) throws -> Bool {
         switch symbol.declaration {
         case let .parcelable(parcelable):
-            _ = try parcelableFields(parcelable, declaredIn: symbol.sourceFile, ancestors: ancestors)
+            _ = try parcelableFields(
+                parcelable, declaredIn: symbol.sourceFile, path: Self.declarationPath(symbol), ancestors: ancestors
+            )
         case let .union(union):
-            _ = try unionFields(union, declaredIn: symbol.sourceFile, ancestors: ancestors)
+            _ = try unionFields(union, declaredIn: symbol.sourceFile, path: Self.declarationPath(symbol), ancestors: ancestors)
         default:
             return false
         }
         return true
+    }
+
+    // MARK: Nested declarations
+
+    /// A declaration's path within its package, such as
+    /// `["AidlInputGestureData", "Trigger"]`.
+    static func declarationPath(_ symbol: AIDLSymbol) -> [String] {
+        let package = symbol.sourceFile.packageName
+        let parts = symbol.qualifiedName.split(separator: ".").map(String.init)
+        guard !package.isEmpty, parts.starts(with: package) else { return parts }
+        return Array(parts.dropFirst(package.count))
+    }
+
+    /// The scope names in a declaration resolve in: its path.
+    static func scope(_ owner: String) -> [String] {
+        owner.split(separator: ".").map(String.init)
+    }
+
+    /// The prefix of a declaration's file-private codecs, such as
+    /// `AidlInputGestureDataTrigger`.
+    static func codecPrefix(_ owner: String) -> String {
+        owner.split(separator: ".").joined()
+    }
+
+    /// Whether `symbol` is nested only in structured parcelables and unions,
+    /// whose Swift types it is generated inside.
+    private func isNestedInStructuredTypes(_ symbol: AIDLSymbol) -> Bool {
+        let package = symbol.sourceFile.packageName
+        let path = Self.declarationPath(symbol)
+        guard !package.isEmpty, path.count > 1 else { return false }
+        return (1 ..< path.count).allSatisfy { depth in
+            switch resolver.symbols[(package + path.prefix(depth)).joined(separator: ".")]?.declaration {
+            case let .parcelable(parcelable)?: !parcelable.isOpaqueForwardDecl
+            case .union?: true
+            default: false
+            }
+        }
+    }
+
+    /// The Swift name of a generated declaration a method refers to: its
+    /// path, such as `AidlInputGestureData.Trigger`, when it is nested in
+    /// structured types, otherwise its own name.
+    private func structuredSwiftName(_ symbol: AIDLSymbol, context: String) throws -> String {
+        guard isNestedInStructuredTypes(symbol) else {
+            return try swiftDeclarationName(symbol.declaration.name, qualifiedName: symbol.qualifiedName, context: context)
+        }
+        let path = Self.declarationPath(symbol)
+        let outer = try swiftDeclarationName(path[0], qualifiedName: symbol.qualifiedName, context: context)
+        return try ([outer] + path.dropFirst().map(identifier)).joined(separator: ".")
+    }
+
+    /// The simple names of the declarations nested, at any depth, in the
+    /// top-level declaration `owner` is part of. Inside its Swift type they
+    /// shadow top-level types of the same name.
+    private func nestedNames(of owner: String, in file: AIDLFile) -> Set<String> {
+        guard let root = Self.scope(owner).first,
+              let symbol = resolver.symbols[(file.packageName + [root]).joined(separator: ".")] else { return [] }
+        var names = Set<String>()
+        func collect(_ declarations: [AIDLDeclaration]) {
+            for declaration in declarations {
+                names.insert(declaration.name)
+                collect(declaration.nestedDeclarations)
+            }
+        }
+        collect(symbol.declaration.nestedDeclarations)
+        return names
+    }
+
+    /// Check the declarations nested in a parcelable or union: each must be a
+    /// structured parcelable, union or enum, whose fields are checked too.
+    private func validateNested(
+        _ declarations: [AIDLDeclaration], in file: AIDLFile, path: [String], ancestors: Set<String>
+    ) throws {
+        for declaration in declarations {
+            let nestedPath = path + [declaration.name]
+            let context = "nested declaration '\(nestedPath.joined(separator: "."))'"
+            _ = try identifier(declaration.name)
+            switch declaration {
+            case let .parcelable(parcelable):
+                _ = try parcelableFields(parcelable, declaredIn: file, path: nestedPath, ancestors: ancestors)
+            case let .union(union):
+                _ = try unionFields(union, declaredIn: file, path: nestedPath, ancestors: ancestors)
+            case let .enumeration(enumeration):
+                _ = try enumBacking(enumeration)
+            case .interface:
+                throw failure("Swift generation does not support the \(context)")
+            }
+        }
+    }
+
+    /// Generate a parcelable or union with the declarations nested in it as
+    /// nested Swift types, and the file-private codecs they all use.
+    private func generateDeclaration(_ declaration: AIDLDeclaration, path: [String]) throws -> (type: [String], support: [String]) {
+        var generated: (type: [String], support: [String])
+        switch declaration {
+        case let .parcelable(parcelable):
+            generated = try generateParcelable(parcelable, path: path)
+        case let .union(union):
+            generated = try generateUnion(union, path: path)
+        case let .enumeration(enumeration):
+            return (try generateEnum(enumeration, path: path), [])
+        case .interface:
+            throw failure("Swift generation does not support the nested interface '\(path.joined(separator: "."))'")
+        }
+        var nestedLines: [String] = []
+        for nested in declaration.nestedDeclarations {
+            let child = try generateDeclaration(nested, path: path + [nested.name])
+            nestedLines += [""] + child.type.map { $0.isEmpty ? $0 : "    " + $0 }
+            generated.support += child.support
+        }
+        // Before the closing brace of the type.
+        generated.type.insert(contentsOf: nestedLines, at: generated.type.count - 1)
+        return generated
     }
 
     private func enumBacking(_ enumeration: AIDLEnum) throws -> Scalar {
@@ -738,9 +854,9 @@ struct AIDLSwiftGenerator {
         }
     }
 
-    private func generateEnum(_ enumeration: AIDLEnum) throws -> [String] {
+    private func generateEnum(_ enumeration: AIDLEnum, path: [String]) throws -> [String] {
         let name = escaped(try identifier(enumeration.name))
-        let qualifiedName = (file.packageName + [enumeration.name]).joined(separator: ".")
+        let qualifiedName = (file.packageName + path).joined(separator: ".")
         let backing = try enumBacking(enumeration)
         var lines = [
             "public struct \(name): RawRepresentable, Hashable, Sendable {",
@@ -793,15 +909,16 @@ struct AIDLSwiftGenerator {
     }
 
     private func parcelableFields(
-        _ parcelable: AIDLParcelable, declaredIn file: AIDLFile, ancestors: Set<String> = []
+        _ parcelable: AIDLParcelable, declaredIn file: AIDLFile, path: [String]? = nil, ancestors: Set<String> = []
     ) throws -> [(name: String, field: ParcelableField, initialValue: String)] {
-        let name = parcelable.name
+        let path = path ?? [parcelable.name]
+        let name = path.joined(separator: ".")
         guard !parcelable.isOpaqueForwardDecl, wireAnnotations(parcelable.annotations).isEmpty,
-              parcelable.typeParameters.isEmpty, parcelable.constants.isEmpty,
-              parcelable.nestedDeclarations.isEmpty else {
+              parcelable.typeParameters.isEmpty, parcelable.constants.isEmpty else {
             throw failure("Swift generation requires a plain structured parcelable for '\(name)'")
         }
-        let ancestry = try fieldAncestry(for: name, in: file, ancestors: ancestors)
+        let ancestry = try fieldAncestry(for: path, in: file, ancestors: ancestors)
+        try validateNested(parcelable.nestedDeclarations, in: file, path: path, ancestors: ancestry)
         let fields = try fields(parcelable.fields, in: name) { field, context in
             let wire = try inlineField(field.type, in: file, owner: name, context: context, ancestors: ancestry)
             let initialValue = try field.defaultValue.map { tokens in
@@ -809,7 +926,7 @@ struct AIDLSwiftGenerator {
             } ?? wire.initialValue
             return (wire, initialValue)
         }
-        try validateSwiftTypeNames(fields.map { $0.field.0.wireType })
+        try validateSwiftTypeNames(fields.map { $0.field.0.wireType }, owner: name, in: file)
         return fields.map { ($0.name, $0.field.0, $0.field.1) }
     }
 
@@ -828,19 +945,21 @@ struct AIDLSwiftGenerator {
             return .collection(collection, nullable: nullable)
         }
         if type.arrayDimensions == 0, type.typeArguments.isEmpty, annotations.isEmpty || nullable,
-           let qualifiedName = try? resolver.resolveName(type.name, in: file, scope: [owner]),
+           let qualifiedName = try? resolver.resolveName(type.name, in: file, scope: Self.scope(owner)),
            let symbol = resolver.symbols[qualifiedName] {
             switch symbol.declaration {
             case let .enumeration(enumeration) where !nullable:
-                let name = try inlineDeclarationName(symbol, owner: owner, context: context)
+                let name = try inlineDeclarationName(symbol, owner: owner, in: file, context: context)
                 return .enumeration(name, qualifiedName: qualifiedName, backing: try enumBacking(enumeration))
             case let .parcelable(parcelable):
-                _ = try parcelableFields(parcelable, declaredIn: symbol.sourceFile, ancestors: ancestors)
-                let name = try inlineDeclarationName(symbol, owner: owner, context: context)
+                _ = try parcelableFields(
+                    parcelable, declaredIn: symbol.sourceFile, path: Self.declarationPath(symbol), ancestors: ancestors
+                )
+                let name = try inlineDeclarationName(symbol, owner: owner, in: file, context: context)
                 return .parcelable(name, qualifiedName: qualifiedName, nullable: nullable)
             case let .union(union):
-                _ = try unionFields(union, declaredIn: symbol.sourceFile, ancestors: ancestors)
-                let name = try inlineDeclarationName(symbol, owner: owner, context: context)
+                _ = try unionFields(union, declaredIn: symbol.sourceFile, path: Self.declarationPath(symbol), ancestors: ancestors)
+                let name = try inlineDeclarationName(symbol, owner: owner, in: file, context: context)
                 return .parcelable(name, qualifiedName: qualifiedName, nullable: nullable)
             default:
                 break
@@ -849,13 +968,27 @@ struct AIDLSwiftGenerator {
         return .scalar(try scalar(type, context: context))
     }
 
-    private func inlineDeclarationName(_ symbol: AIDLSymbol, owner: String, context: String) throws -> String {
-        let name = try identifier(symbol.declaration.name)
-        guard name != owner, name != owner + "ArrayCodec", name != owner + "MapCodec",
-              symbol.qualifiedName == (symbol.sourceFile.packageName + [name]).joined(separator: ".") else {
+    /// The Swift name a field of `owner`, declared in `file`, uses for
+    /// `symbol`: its own name when it is top-level, or its path when it is
+    /// nested in structured types.
+    ///
+    /// A top-level type cannot share the name of the type the field is
+    /// generated in, or of a type nested in it, which would shadow it.
+    private func inlineDeclarationName(
+        _ symbol: AIDLSymbol, owner: String, in file: AIDLFile, context: String
+    ) throws -> String {
+        let path = Self.declarationPath(symbol)
+        let names = try path.map(identifier)
+        let root = Self.scope(owner)[0]
+        let sameRoot = (symbol.sourceFile.packageName + [path[0]]) == (file.packageName + [root])
+        let isTopLevel = path.count == 1 && symbol.qualifiedName == (symbol.sourceFile.packageName + path).joined(separator: ".")
+        guard isTopLevel || isNestedInStructuredTypes(symbol),
+              names[0] != root || sameRoot,
+              !names[0].hasSuffix("ArrayCodec"), !names[0].hasSuffix("MapCodec"),
+              !isTopLevel || sameRoot || !nestedNames(of: owner, in: file).contains(names[0]) else {
             throw failure("unsupported Swift field type '\(symbol.qualifiedName)' in \(context)")
         }
-        return name
+        return names.joined(separator: ".")
     }
 
     private func parcelableDefault(
@@ -886,7 +1019,7 @@ struct AIDLSwiftGenerator {
                 throw failure("expected a qualified enum member default for \(context)")
             }
             let enumName = tokens.dropLast(2).map(\.text).joined()
-            guard (try? resolver.resolveName(enumName, in: file, scope: [owner])) == qualifiedName,
+            guard (try? resolver.resolveName(enumName, in: file, scope: Self.scope(owner))) == qualifiedName,
                   integerConstants[qualifiedName + "." + member] != nil else {
                 throw failure("default for \(context) must reference a member of '\(qualifiedName)'")
             }
@@ -898,25 +1031,27 @@ struct AIDLSwiftGenerator {
     }
 
     private func unionFields(
-        _ union: AIDLUnion, declaredIn file: AIDLFile, ancestors: Set<String> = []
+        _ union: AIDLUnion, declaredIn file: AIDLFile, path: [String]? = nil, ancestors: Set<String> = []
     ) throws -> [(name: String, field: ParcelableField)] {
-        guard wireAnnotations(union.annotations).isEmpty, union.constants.isEmpty,
-              union.nestedDeclarations.isEmpty, !union.fields.isEmpty else {
-            throw failure("Swift generation requires a plain union with at least one field for '\(union.name)'")
+        let path = path ?? [union.name]
+        let name = path.joined(separator: ".")
+        guard wireAnnotations(union.annotations).isEmpty, union.constants.isEmpty, !union.fields.isEmpty else {
+            throw failure("Swift generation requires a plain union with at least one field for '\(name)'")
         }
-        let ancestry = try fieldAncestry(for: union.name, in: file, ancestors: ancestors)
-        let fields = try fields(union.fields, in: union.name) { field, context in
+        let ancestry = try fieldAncestry(for: path, in: file, ancestors: ancestors)
+        try validateNested(union.nestedDeclarations, in: file, path: path, ancestors: ancestry)
+        let fields = try fields(union.fields, in: name) { field, context in
             guard field.defaultValue == nil else {
                 throw failure("Swift generation does not support an explicit default for \(context)")
             }
-            return try inlineField(field.type, in: file, owner: union.name, context: context, ancestors: ancestry)
+            return try inlineField(field.type, in: file, owner: name, context: context, ancestors: ancestry)
         }
-        try validateSwiftTypeNames(fields.map(\.field.wireType))
+        try validateSwiftTypeNames(fields.map(\.field.wireType), owner: name, in: file)
         return fields
     }
 
-    private func fieldAncestry(for name: String, in file: AIDLFile, ancestors: Set<String>) throws -> Set<String> {
-        let qualifiedName = (file.packageName + [name]).joined(separator: ".")
+    private func fieldAncestry(for path: [String], in file: AIDLFile, ancestors: Set<String>) throws -> Set<String> {
+        let qualifiedName = (file.packageName + path).joined(separator: ".")
         var ancestry = ancestors
         guard ancestry.insert(qualifiedName).inserted else {
             throw failure("recursive Swift typed-object field involving '\(qualifiedName)'")
@@ -924,10 +1059,18 @@ struct AIDLSwiftGenerator {
         return ancestry
     }
 
-    private func validateSwiftTypeNames(_ types: [WireType]) throws {
+    /// Check that no two types share a Swift name and, for the fields of a
+    /// parcelable or union `owner`, that none is hidden inside its top-level
+    /// type by a nested type of the same name.
+    private func validateSwiftTypeNames(_ types: [WireType], owner: String? = nil, in file: AIDLFile? = nil) throws {
         var names: [String: String] = [:]
+        let nested = owner.flatMap { owner in file.map { nestedNames(of: owner, in: $0) } } ?? []
+        let root = owner.flatMap { Self.scope($0).first }
         for type in types {
             guard let (name, qualifiedName) = type.declarationIdentity else { continue }
+            if let root, let first = Self.scope(name).first, first != root, nested.contains(first) {
+                throw failure("'\(qualifiedName)' is hidden by the nested type '\(first)' in '\(root)'")
+            }
             if let existing = names.updateValue(qualifiedName, forKey: name), existing != qualifiedName {
                 throw failure("'\(existing)' and '\(qualifiedName)' share the Swift name '\(name)'")
             }
@@ -949,9 +1092,9 @@ struct AIDLSwiftGenerator {
         }
     }
 
-    private func generateUnion(_ union: AIDLUnion) throws -> [String] {
+    private func generateUnion(_ union: AIDLUnion, path: [String]) throws -> (type: [String], support: [String]) {
         let name = escaped(try identifier(union.name))
-        let fields = try unionFields(union, declaredIn: file)
+        let fields = try unionFields(union, declaredIn: file, path: path)
         guard let first = fields.first else { throw failure("union '\(union.name)' has no variants") }
         var lines = ["public enum \(name): BinderParcelable {"]
         lines += fields.map { "    case \($0.name)(\($0.field.wireType.swiftType))" }
@@ -991,13 +1134,15 @@ struct AIDLSwiftGenerator {
             ]
         }
         lines += ["        }", "    }"]
-        return lines + Self.typedObjectMethods + ["}"]
-            + collectionCodecs(for: fields.map(\.field.wireType), owner: union.name)
+        return (
+            lines + Self.typedObjectMethods + ["}"],
+            collectionCodecs(for: fields.map(\.field.wireType), owner: Self.codecPrefix(path.joined(separator: ".")))
+        )
     }
 
-    private func generateParcelable(_ parcelable: AIDLParcelable) throws -> [String] {
+    private func generateParcelable(_ parcelable: AIDLParcelable, path: [String]) throws -> (type: [String], support: [String]) {
         let name = escaped(try identifier(parcelable.name))
-        let fields = try parcelableFields(parcelable, declaredIn: file)
+        let fields = try parcelableFields(parcelable, declaredIn: file, path: path)
         let size = fields.reduce(4) { $0 + $1.field.fixedWireSize }
         guard let wireSize = Int32(exactly: size) else {
             throw failure("parcelable '\(parcelable.name)' exceeds the size of a Binder parcel")
@@ -1055,8 +1200,10 @@ struct AIDLSwiftGenerator {
                 "        }",
                 "    }",
             ]
-            return lines + Self.typedObjectMethods + ["}"]
-                + collectionCodecs(for: fields.map(\.field.wireType), owner: parcelable.name)
+            return (
+                lines + Self.typedObjectMethods + ["}"],
+                collectionCodecs(for: fields.map(\.field.wireType), owner: Self.codecPrefix(path.joined(separator: ".")))
+            )
         }
         let payloadSizes = fields.compactMap { $0.field.variablePayloadSize(of: "self." + $0.name) }
         if payloadSizes.isEmpty {
@@ -1071,7 +1218,7 @@ struct AIDLSwiftGenerator {
         }
         lines += fields.map { "        \($0.field.wireType.write("self." + $0.name, to: "parcel"))" }
         lines.append("    }")
-        return lines + Self.typedObjectMethods + ["}"]
+        return (lines + Self.typedObjectMethods + ["}"], [])
     }
 
     private static let typedObjectMethods = [

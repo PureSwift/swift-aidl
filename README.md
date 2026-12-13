@@ -77,6 +77,12 @@ each referenced type separately. Recursive typed-object fields are unsupported.
 Parcelables and unions also support string collections, enum arrays, and typed-object
 collections as fields or variants, with the same encoding as interface methods.
 
+Parcelables, unions and enums declared inside a parcelable or union are
+generated with it, as Swift types nested in its type, and are referred to by
+their path, such as `AidlInputGestureData.Trigger`. A nested interface is not
+supported, nor is a field whose top-level type a nested type of the same name
+would hide.
+
 For an opaque parcelable used by an interface method, supply a Swift
 type with the same unqualified name that conforms to `BinderParcelable`. One
 declared as a nested Java class, such as `parcelable ImeTracker.Token;`, is
