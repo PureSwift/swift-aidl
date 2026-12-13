@@ -110,26 +110,28 @@ release before the first transaction, for example
   `BluetoothLeBroadcastSubgroup`, `BluetoothLeBroadcastChannel`,
   `BluetoothLeAudioCodecConfigMetadata` and
   `BluetoothLeAudioContentMetadata`), `BluetoothLeScanResult`, `ClipData`
-  (with `ClipDescription`), `ComponentName`, `DomainSet`, `Face`,
-  `HdmiDeviceInfo`, `HubEndpointInfo` (with `HubServiceInfo`),
+  (with `ClipDescription`), `ComponentName`, `Condition`, `DomainSet`, `Face`,
+  `FaceSensorPropertiesInternal`, `Fingerprint`, `HdmiDeviceInfo`,
+  `HotwordRejectedResult`, `HubEndpointInfo` (with `HubServiceInfo`),
   `ImeTracker.Token`, `InputConnectionCommandHeader`, `InputMethodSubtype`,
   `Insets`, `IntentSender`, `IpConfiguration` (with `StaticIpConfiguration`,
-  `LinkAddress` and `ProxyInfo`), `KeyEvent`, `KeyguardState`, `LightState`,
-  `LockscreenCredential`, `KeySet`, `MacAddress`, `MagnificationSpec`,
-  `Network`, `ParcelUuid`, `PendingIntent`, `Person`, `PrintJobId`,
-  `PrintJobInfo` (with `PrintAttributes`, `PageRange` and
-  `PrintDocumentInfo`), `PrinterId`, `Query` (search),
-  `RadioManager.BandConfig`, `Rect`, `RectF`, `Region`, `SearchSessionId`,
-  `SensorPropertiesInternal` (with `ComponentInfoInternal`), `SharedMemory`,
-  `ShortcutInfo`, `SmartspaceSessionId`, `SoftApConfiguration`,
-  `SoundTrigger.GenericSoundModel`, `StatusCode` (IMS UCE), `SubscriptionPlan`
-  (with `RecurrenceRule`), `SyncableFlag`, `TaskFragmentOperation` (with
-  `TaskFragmentCreationParams`, `TaskFragmentAnimationParams` and
-  `TaskFragmentOrganizerToken`), `TextAttribute`,
-  `TextClassificationSessionId`, `TextLinks`, `Time`, `Uri`, `UsageEvents`,
-  `UsageEventsQuery`, `UsbAccessory`, `UsbDevice` (with `UsbConfiguration`,
-  `UsbInterface` and `UsbEndpoint`), `UserHandle`, `UserInfo`,
-  `VerifyCredentialResponse`, `VersionedPackage`,
+  `LinkAddress` and `ProxyInfo`), `KeyboardLayout`, `KeyEvent`,
+  `KeyguardState`, `LightState`, `LockscreenCredential`, `KeySet`,
+  `MacAddress`, `MagnificationSpec`, `NanoAppMessage`, `Network`,
+  `ParcelUuid`, `PendingIntent`, `Person`, `PrintJobId`, `PrintJobInfo` (with
+  `PrintAttributes`, `PageRange` and `PrintDocumentInfo`), `PrinterId`,
+  `Query` (search), `RadioManager.BandConfig`, `Rect`, `RectF`, `Region`,
+  `ResolverTarget`, `SearchSessionId`, `SensorPropertiesInternal` (with
+  `ComponentInfoInternal`), `SharedMemory`, `ShortcutInfo`,
+  `SmartspaceSessionId`, `SoftApConfiguration`,
+  `SoundTrigger.GenericSoundModel`, `StatusCode` (IMS UCE), `StorageStats`,
+  `SubscriptionPlan` (with `RecurrenceRule`), `SyncableFlag`,
+  `TaskFragmentOperation` (with `TaskFragmentCreationParams`,
+  `TaskFragmentAnimationParams` and `TaskFragmentOrganizerToken`),
+  `Temperature`, `TextAttribute`, `TextClassificationSessionId`, `TextLinks`,
+  `Time`, `Uri`, `UsageEvents`, `UsageEventsQuery`, `UsbAccessory`,
+  `UsbDevice` (with `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`),
+  `UserHandle`, `UserInfo`, `VerifyCredentialResponse`, `VersionedPackage`,
   `VoiceInteractor.PickOptionRequest.Option`, `VoiceInteractor.Prompt`,
   `WallpaperColors`, `WifiConfiguration` (with `WifiEnterpriseConfig` and
   `SecurityParams`), `WifiP2pInfo`, `WifiP2pGroup` (with `WifiP2pDevice` and
