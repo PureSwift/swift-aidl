@@ -511,6 +511,42 @@ extension WifiP2pDevice: JavaParcelable {
     public static var javaClassName: String { "android.net.wifi.p2p.WifiP2pDevice" }
 }
 
+extension Fingerprint: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.fingerprint.Fingerprint" }
+}
+
+extension Temperature: JavaParcelable {
+    public static var javaClassName: String { "android.os.Temperature" }
+}
+
+extension ResolverTarget: JavaParcelable {
+    public static var javaClassName: String { "android.service.resolver.ResolverTarget" }
+}
+
+extension HotwordRejectedResult: JavaParcelable {
+    public static var javaClassName: String { "android.service.voice.HotwordRejectedResult" }
+}
+
+extension FaceSensorPropertiesInternal: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.face.FaceSensorPropertiesInternal" }
+}
+
+extension NanoAppMessage: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.location.NanoAppMessage" }
+}
+
+extension KeyboardLayout: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.KeyboardLayout" }
+}
+
+extension StorageStats: JavaParcelable {
+    public static var javaClassName: String { "android.app.usage.StorageStats" }
+}
+
+extension Condition: JavaParcelable {
+    public static var javaClassName: String { "android.service.notification.Condition" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
