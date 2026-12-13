@@ -103,11 +103,11 @@ release before the first transaction, for example
 `AndroidRelease.current = AndroidRelease(apiLevel: 34)!`. Android 11 through
 16 are supported, and the default is Android 16.
 
-- `Account`, `AmbientContextEventRequest`, `AppPredictionSessionId`,
-  `AssociationInfo` (with `AssociatedDevice` and `DeviceId`),
-  `AttributionSource`, `AutofillId`, `AutofillValue`, `BluetoothDevice`,
-  `BluetoothHapPresetInfo`, `BluetoothLeBroadcastMetadata` (with
-  `BluetoothLeBroadcastSubgroup`, `BluetoothLeBroadcastChannel`,
+- `Account`, `Adjustment`, `AmbientContextEventRequest`,
+  `AppPredictionSessionId`, `AssociationInfo` (with `AssociatedDevice` and
+  `DeviceId`), `AttributionSource`, `AutofillId`, `AutofillValue`,
+  `BluetoothDevice`, `BluetoothHapPresetInfo`, `BluetoothLeBroadcastMetadata`
+  (with `BluetoothLeBroadcastSubgroup`, `BluetoothLeBroadcastChannel`,
   `BluetoothLeAudioCodecConfigMetadata` and
   `BluetoothLeAudioContentMetadata`), `BluetoothLeScanResult`, `ClipData`
   (with `ClipDescription`), `ComponentName`, `Condition`, `DomainSet`, `Face`,
@@ -118,27 +118,28 @@ release before the first transaction, for example
   `LinkAddress` and `ProxyInfo`), `KeyboardLayout`, `KeyEvent`,
   `KeyguardState`, `LightState`, `LockscreenCredential`, `KeySet`,
   `MacAddress`, `MagnificationSpec`, `NanoAppMessage`, `Network`,
-  `ParcelUuid`, `PendingIntent`, `Person`, `PrintJobId`, `PrintJobInfo` (with
-  `PrintAttributes`, `PageRange` and `PrintDocumentInfo`), `PrinterId`,
-  `Query` (search), `RadioManager.BandConfig`, `Rect`, `RectF`, `Region`,
-  `ResolverTarget`, `SearchSessionId`, `SensorPropertiesInternal` (with
+  `OverlayInfo` (with `OverlayConstraint`), `ParcelUuid`, `PendingIntent`,
+  `Person`, `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`, `PageRange`
+  and `PrintDocumentInfo`), `PrinterId`, `Query` (search),
+  `RadioManager.BandConfig`, `Rect`, `RectF`, `Region`, `ResolverTarget`,
+  `SearchSessionId`, `SensorPropertiesInternal` (with
   `ComponentInfoInternal`), `SharedMemory`, `ShortcutInfo`,
   `SmartspaceSessionId`, `SoftApConfiguration`,
   `SoundTrigger.GenericSoundModel`, `StatusCode` (IMS UCE), `StorageStats`,
-  `SubscriptionPlan` (with `RecurrenceRule`), `SyncableFlag`,
-  `TaskFragmentOperation` (with `TaskFragmentCreationParams`,
+  `SubscriptionPlan` (with `RecurrenceRule`), `Suggestion`, `SyncableFlag`,
+  `SyncRequest`, `TaskFragmentOperation` (with `TaskFragmentCreationParams`,
   `TaskFragmentAnimationParams` and `TaskFragmentOrganizerToken`),
   `Temperature`, `TextAttribute`, `TextClassificationSessionId`, `TextLinks`,
   `Time`, `Uri`, `UsageEvents`, `UsageEventsQuery`, `UsbAccessory`,
   `UsbDevice` (with `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`),
   `UserHandle`, `UserInfo`, `VerifyCredentialResponse`, `VersionedPackage`,
   `VoiceInteractor.PickOptionRequest.Option`, `VoiceInteractor.Prompt`,
-  `WallpaperColors`, `WifiConfiguration` (with `WifiEnterpriseConfig` and
-  `SecurityParams`), `WifiP2pInfo`, `WifiP2pGroup` (with `WifiP2pDevice` and
-  `WifiP2pWfdInfo`), `WifiScanResult` (with `MloLink`), `WifiSsid`,
-  `WindowContainerTransaction` (with `InsetsFrameProvider`), and `WorkSource`.
-  The two `ScanResult`s are named for their package, since Java gives both the
-  same name.
+  `WallpaperColors`, `WallpaperInfo`, `WebViewProviderInfo`,
+  `WifiConfiguration` (with `WifiEnterpriseConfig` and `SecurityParams`),
+  `WifiP2pInfo`, `WifiP2pGroup` (with `WifiP2pDevice` and `WifiP2pWfdInfo`),
+  `WifiScanResult` (with `MloLink`), `WifiSsid`, `WindowContainerTransaction`
+  (with `InsetsFrameProvider`), and `WorkSource`. The two `ScanResult`s are
+  named for their package, since Java gives both the same name.
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
   `ServiceInfo`, `ProviderInfo`, `ApplicationInfo` and `IntentFilter`, which
   are also usable on their own. An `ApplicationInfo` carrying shared library
