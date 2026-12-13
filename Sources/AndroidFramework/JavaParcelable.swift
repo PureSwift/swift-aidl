@@ -475,6 +475,30 @@ extension SoundTrigger.GenericSoundModel: JavaParcelable {
     public static var javaClassName: String { "android.hardware.soundtrigger.SoundTrigger$GenericSoundModel" }
 }
 
+extension WifiP2pInfo: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.p2p.WifiP2pInfo" }
+}
+
+extension SharedMemory: JavaParcelable {
+    public static var javaClassName: String { "android.os.SharedMemory" }
+}
+
+extension SubscriptionPlan: JavaParcelable {
+    public static var javaClassName: String { "android.telephony.SubscriptionPlan" }
+}
+
+extension KeyEvent: JavaParcelable {
+    public static var javaClassName: String { "android.view.KeyEvent" }
+}
+
+extension VerifyCredentialResponse: JavaParcelable {
+    public static var javaClassName: String { "com.android.internal.widget.VerifyCredentialResponse" }
+}
+
+extension RecurrenceRule: JavaParcelable {
+    public static var javaClassName: String { "android.util.RecurrenceRule" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
