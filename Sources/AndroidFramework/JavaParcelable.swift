@@ -453,6 +453,20 @@ extension ComponentInfoInternal: JavaParcelable {
     public static var javaClassName: String { "android.hardware.biometrics.ComponentInfoInternal" }
 }
 
+extension Face: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.face.Face" }
+}
+
+extension LightState: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.lights.LightState" }
+}
+
+/// Java writes the subclass, `RadioManager$FmBandConfig` or
+/// `RadioManager$AmBandConfig`; `BandConfig`'s creator reads either.
+extension RadioManager.BandConfig: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.radio.RadioManager$BandConfig" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
