@@ -110,18 +110,18 @@ release before the first transaction, for example
   `BluetoothLeBroadcastSubgroup`, `BluetoothLeBroadcastChannel`,
   `BluetoothLeAudioCodecConfigMetadata` and
   `BluetoothLeAudioContentMetadata`), `BluetoothLeScanResult`, `ClipData`
-  (with `ClipDescription`), `ComponentName`, `DomainSet`, `HdmiDeviceInfo`,
-  `HubEndpointInfo` (with `HubServiceInfo`), `ImeTracker.Token`,
-  `InputConnectionCommandHeader`, `InputMethodSubtype`, `Insets`,
-  `IntentSender`, `IpConfiguration` (with `StaticIpConfiguration`,
-  `LinkAddress` and `ProxyInfo`), `KeyguardState`, `KeySet`, `MacAddress`,
-  `MagnificationSpec`, `ParcelUuid`, `PendingIntent`, `Person`, `PrintJobId`,
-  `PrintJobInfo` (with `PrintAttributes`, `PageRange` and
-  `PrintDocumentInfo`), `PrinterId`, `Query` (search), `Rect`, `RectF`,
-  `Region`, `SearchSessionId`, `SensorPropertiesInternal` (with
-  `ComponentInfoInternal`), `ShortcutInfo`, `SmartspaceSessionId`,
-  `SoftApConfiguration`, `StatusCode` (IMS UCE), `SyncableFlag`,
-  `TaskFragmentOperation` (with `TaskFragmentCreationParams`,
+  (with `ClipDescription`), `ComponentName`, `DomainSet`, `Face`,
+  `HdmiDeviceInfo`, `HubEndpointInfo` (with `HubServiceInfo`),
+  `ImeTracker.Token`, `InputConnectionCommandHeader`, `InputMethodSubtype`,
+  `Insets`, `IntentSender`, `IpConfiguration` (with `StaticIpConfiguration`,
+  `LinkAddress` and `ProxyInfo`), `KeyguardState`, `LightState`, `KeySet`,
+  `MacAddress`, `MagnificationSpec`, `ParcelUuid`, `PendingIntent`, `Person`,
+  `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`, `PageRange` and
+  `PrintDocumentInfo`), `PrinterId`, `Query` (search),
+  `RadioManager.BandConfig`, `Rect`, `RectF`, `Region`, `SearchSessionId`,
+  `SensorPropertiesInternal` (with `ComponentInfoInternal`), `ShortcutInfo`,
+  `SmartspaceSessionId`, `SoftApConfiguration`, `StatusCode` (IMS UCE),
+  `SyncableFlag`, `TaskFragmentOperation` (with `TaskFragmentCreationParams`,
   `TaskFragmentAnimationParams` and `TaskFragmentOrganizerToken`),
   `TextAttribute`, `TextClassificationSessionId`, `TextLinks`, `Time`, `Uri`,
   `UsageEvents`, `UsageEventsQuery`, `UsbAccessory`, `UsbDevice` (with
