@@ -115,13 +115,13 @@ release before the first transaction, for example
   `ImeTracker.Token`, `InputConnectionCommandHeader`, `InputMethodSubtype`,
   `Insets`, `IntentSender`, `IpConfiguration` (with `StaticIpConfiguration`,
   `LinkAddress` and `ProxyInfo`), `KeyEvent`, `KeyguardState`, `LightState`,
-  `KeySet`, `MacAddress`, `MagnificationSpec`, `Network`, `ParcelUuid`,
-  `PendingIntent`, `Person`, `PrintJobId`, `PrintJobInfo` (with
-  `PrintAttributes`, `PageRange` and `PrintDocumentInfo`), `PrinterId`,
-  `Query` (search), `RadioManager.BandConfig`, `Rect`, `RectF`, `Region`,
-  `SearchSessionId`, `SensorPropertiesInternal` (with
-  `ComponentInfoInternal`), `SharedMemory`, `ShortcutInfo`,
-  `SmartspaceSessionId`, `SoftApConfiguration`,
+  `LockscreenCredential`, `KeySet`, `MacAddress`, `MagnificationSpec`,
+  `Network`, `ParcelUuid`, `PendingIntent`, `Person`, `PrintJobId`,
+  `PrintJobInfo` (with `PrintAttributes`, `PageRange` and
+  `PrintDocumentInfo`), `PrinterId`, `Query` (search),
+  `RadioManager.BandConfig`, `Rect`, `RectF`, `Region`, `SearchSessionId`,
+  `SensorPropertiesInternal` (with `ComponentInfoInternal`), `SharedMemory`,
+  `ShortcutInfo`, `SmartspaceSessionId`, `SoftApConfiguration`,
   `SoundTrigger.GenericSoundModel`, `StatusCode` (IMS UCE), `SubscriptionPlan`
   (with `RecurrenceRule`), `SyncableFlag`, `TaskFragmentOperation` (with
   `TaskFragmentCreationParams`, `TaskFragmentAnimationParams` and
@@ -132,10 +132,11 @@ release before the first transaction, for example
   `VerifyCredentialResponse`, `VersionedPackage`,
   `VoiceInteractor.PickOptionRequest.Option`, `VoiceInteractor.Prompt`,
   `WallpaperColors`, `WifiConfiguration` (with `WifiEnterpriseConfig` and
-  `SecurityParams`), `WifiP2pInfo`, `WifiScanResult` (with `MloLink`),
-  `WifiSsid`, `WindowContainerTransaction` (with `InsetsFrameProvider`), and
-  `WorkSource`. The two `ScanResult`s are named for their package, since Java
-  gives both the same name.
+  `SecurityParams`), `WifiP2pInfo`, `WifiP2pGroup` (with `WifiP2pDevice` and
+  `WifiP2pWfdInfo`), `WifiScanResult` (with `MloLink`), `WifiSsid`,
+  `WindowContainerTransaction` (with `InsetsFrameProvider`), and `WorkSource`.
+  The two `ScanResult`s are named for their package, since Java gives both the
+  same name.
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
   `ServiceInfo`, `ProviderInfo`, `ApplicationInfo` and `IntentFilter`, which
   are also usable on their own. An `ApplicationInfo` carrying shared library
