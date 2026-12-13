@@ -114,25 +114,28 @@ release before the first transaction, for example
   `HdmiDeviceInfo`, `HubEndpointInfo` (with `HubServiceInfo`),
   `ImeTracker.Token`, `InputConnectionCommandHeader`, `InputMethodSubtype`,
   `Insets`, `IntentSender`, `IpConfiguration` (with `StaticIpConfiguration`,
-  `LinkAddress` and `ProxyInfo`), `KeyguardState`, `LightState`, `KeySet`,
-  `MacAddress`, `MagnificationSpec`, `Network`, `ParcelUuid`, `PendingIntent`,
-  `Person`, `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`, `PageRange`
-  and `PrintDocumentInfo`), `PrinterId`, `Query` (search),
-  `RadioManager.BandConfig`, `Rect`, `RectF`, `Region`, `SearchSessionId`,
-  `SensorPropertiesInternal` (with `ComponentInfoInternal`), `ShortcutInfo`,
+  `LinkAddress` and `ProxyInfo`), `KeyEvent`, `KeyguardState`, `LightState`,
+  `KeySet`, `MacAddress`, `MagnificationSpec`, `Network`, `ParcelUuid`,
+  `PendingIntent`, `Person`, `PrintJobId`, `PrintJobInfo` (with
+  `PrintAttributes`, `PageRange` and `PrintDocumentInfo`), `PrinterId`,
+  `Query` (search), `RadioManager.BandConfig`, `Rect`, `RectF`, `Region`,
+  `SearchSessionId`, `SensorPropertiesInternal` (with
+  `ComponentInfoInternal`), `SharedMemory`, `ShortcutInfo`,
   `SmartspaceSessionId`, `SoftApConfiguration`,
-  `SoundTrigger.GenericSoundModel`, `StatusCode` (IMS UCE), `SyncableFlag`,
-  `TaskFragmentOperation` (with `TaskFragmentCreationParams`,
-  `TaskFragmentAnimationParams` and `TaskFragmentOrganizerToken`),
-  `TextAttribute`, `TextClassificationSessionId`, `TextLinks`, `Time`, `Uri`,
-  `UsageEvents`, `UsageEventsQuery`, `UsbAccessory`, `UsbDevice` (with
-  `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`), `UserHandle`,
-  `UserInfo`, `VersionedPackage`, `VoiceInteractor.PickOptionRequest.Option`,
-  `VoiceInteractor.Prompt`, `WallpaperColors`, `WifiConfiguration` (with
-  `WifiEnterpriseConfig` and `SecurityParams`), `WifiScanResult` (with
-  `MloLink`), `WifiSsid`, `WindowContainerTransaction` (with
-  `InsetsFrameProvider`), and `WorkSource`. The two `ScanResult`s are named
-  for their package, since Java gives both the same name.
+  `SoundTrigger.GenericSoundModel`, `StatusCode` (IMS UCE), `SubscriptionPlan`
+  (with `RecurrenceRule`), `SyncableFlag`, `TaskFragmentOperation` (with
+  `TaskFragmentCreationParams`, `TaskFragmentAnimationParams` and
+  `TaskFragmentOrganizerToken`), `TextAttribute`,
+  `TextClassificationSessionId`, `TextLinks`, `Time`, `Uri`, `UsageEvents`,
+  `UsageEventsQuery`, `UsbAccessory`, `UsbDevice` (with `UsbConfiguration`,
+  `UsbInterface` and `UsbEndpoint`), `UserHandle`, `UserInfo`,
+  `VerifyCredentialResponse`, `VersionedPackage`,
+  `VoiceInteractor.PickOptionRequest.Option`, `VoiceInteractor.Prompt`,
+  `WallpaperColors`, `WifiConfiguration` (with `WifiEnterpriseConfig` and
+  `SecurityParams`), `WifiP2pInfo`, `WifiScanResult` (with `MloLink`),
+  `WifiSsid`, `WindowContainerTransaction` (with `InsetsFrameProvider`), and
+  `WorkSource`. The two `ScanResult`s are named for their package, since Java
+  gives both the same name.
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
   `ServiceInfo`, `ProviderInfo`, `ApplicationInfo` and `IntentFilter`, which
   are also usable on their own. An `ApplicationInfo` carrying shared library
