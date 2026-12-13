@@ -115,13 +115,14 @@ release before the first transaction, for example
   `ImeTracker.Token`, `InputConnectionCommandHeader`, `InputMethodSubtype`,
   `Insets`, `IntentSender`, `IpConfiguration` (with `StaticIpConfiguration`,
   `LinkAddress` and `ProxyInfo`), `KeyguardState`, `LightState`, `KeySet`,
-  `MacAddress`, `MagnificationSpec`, `ParcelUuid`, `PendingIntent`, `Person`,
-  `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`, `PageRange` and
-  `PrintDocumentInfo`), `PrinterId`, `Query` (search),
+  `MacAddress`, `MagnificationSpec`, `Network`, `ParcelUuid`, `PendingIntent`,
+  `Person`, `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`, `PageRange`
+  and `PrintDocumentInfo`), `PrinterId`, `Query` (search),
   `RadioManager.BandConfig`, `Rect`, `RectF`, `Region`, `SearchSessionId`,
   `SensorPropertiesInternal` (with `ComponentInfoInternal`), `ShortcutInfo`,
-  `SmartspaceSessionId`, `SoftApConfiguration`, `StatusCode` (IMS UCE),
-  `SyncableFlag`, `TaskFragmentOperation` (with `TaskFragmentCreationParams`,
+  `SmartspaceSessionId`, `SoftApConfiguration`,
+  `SoundTrigger.GenericSoundModel`, `StatusCode` (IMS UCE), `SyncableFlag`,
+  `TaskFragmentOperation` (with `TaskFragmentCreationParams`,
   `TaskFragmentAnimationParams` and `TaskFragmentOrganizerToken`),
   `TextAttribute`, `TextClassificationSessionId`, `TextLinks`, `Time`, `Uri`,
   `UsageEvents`, `UsageEventsQuery`, `UsbAccessory`, `UsbDevice` (with
