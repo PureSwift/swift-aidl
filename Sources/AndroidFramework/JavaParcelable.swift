@@ -499,6 +499,18 @@ extension RecurrenceRule: JavaParcelable {
     public static var javaClassName: String { "android.util.RecurrenceRule" }
 }
 
+extension LockscreenCredential: JavaParcelable {
+    public static var javaClassName: String { "com.android.internal.widget.LockscreenCredential" }
+}
+
+extension WifiP2pGroup: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.p2p.WifiP2pGroup" }
+}
+
+extension WifiP2pDevice: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.p2p.WifiP2pDevice" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
