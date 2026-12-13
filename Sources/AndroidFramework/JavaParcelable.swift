@@ -467,6 +467,14 @@ extension RadioManager.BandConfig: JavaParcelable {
     public static var javaClassName: String { "android.hardware.radio.RadioManager$BandConfig" }
 }
 
+extension Network: JavaParcelable {
+    public static var javaClassName: String { "android.net.Network" }
+}
+
+extension SoundTrigger.GenericSoundModel: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.soundtrigger.SoundTrigger$GenericSoundModel" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }

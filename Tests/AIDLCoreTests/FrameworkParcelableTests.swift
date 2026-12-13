@@ -215,6 +215,8 @@ private func decode<Value: BinderParcelable>(_ type: Value.Type, _ parcel: Parce
         "android.hardware.face.Face": Face.self,
         "android.hardware.lights.LightState": LightState.self,
         "android.hardware.radio.RadioManager.BandConfig": RadioManager.BandConfig.self,
+        "android.net.Network": Network.self,
+        "android.hardware.soundtrigger.SoundTrigger.GenericSoundModel": SoundTrigger.GenericSoundModel.self,
         "android.hardware.display.Time": Time.self,
         "android.hardware.biometrics.SensorPropertiesInternal": SensorPropertiesInternal.self,
         "android.hardware.biometrics.ComponentInfoInternal": ComponentInfoInternal.self,
