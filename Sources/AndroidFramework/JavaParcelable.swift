@@ -547,6 +547,30 @@ extension Condition: JavaParcelable {
     public static var javaClassName: String { "android.service.notification.Condition" }
 }
 
+extension WebViewProviderInfo: JavaParcelable {
+    public static var javaClassName: String { "android.webkit.WebViewProviderInfo" }
+}
+
+extension Suggestion: JavaParcelable {
+    public static var javaClassName: String { "android.service.settings.suggestions.Suggestion" }
+}
+
+extension Adjustment: JavaParcelable {
+    public static var javaClassName: String { "android.service.notification.Adjustment" }
+}
+
+extension WallpaperInfo: JavaParcelable {
+    public static var javaClassName: String { "android.app.WallpaperInfo" }
+}
+
+extension OverlayInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.om.OverlayInfo" }
+}
+
+extension SyncRequest: JavaParcelable {
+    public static var javaClassName: String { "android.content.SyncRequest" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
