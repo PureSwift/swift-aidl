@@ -104,17 +104,22 @@ release before the first transaction, for example
 16 are supported, and the default is Android 16.
 
 - `Account`, `Adjustment`, `AdvertiseData` (with `TransportDiscoveryData` and
-  `TransportBlock`), `AmbientContextEventRequest`, `AppPredictionContext`,
-  `AppPredictionSessionId`, `AssociationInfo` (with `AssociatedDevice` and
-  `DeviceId`), `AttributionSource`, `AutofillId`, `AutofillValue`,
-  `AutomaticZenRule` (with `ZenPolicy` and `ZenDeviceEffects`),
-  `BatterySaverPolicyConfig`, `BiometricSourceType`, `BluetoothDevice`,
-  `BluetoothGattService` (with its characteristics, descriptors and included
-  services), `BluetoothHapPresetInfo`, `BluetoothHeadsetClientCall`,
+  `TransportBlock`), `AdvertisingSetParameters`, `AmbientContextEventRequest`,
+  `AppPredictionContext`, `AppPredictionSessionId`, `AssociationInfo` (with
+  `AssociatedDevice` and `DeviceId`), `AttributionSource`, `AutofillId`,
+  `AutofillValue`, `AutomaticZenRule` (with `ZenPolicy` and
+  `ZenDeviceEffects`), `AwarePairingConfig`, `BatterySaverPolicyConfig`,
+  `BiometricSourceType`, `BluetoothActivityEnergyInfo` (with `UidTraffic`),
+  `BluetoothAvrcpPlayerSettings`, `BluetoothDevice`, `BluetoothGattService`
+  (with its characteristics, descriptors and included services),
+  `BluetoothHapPresetInfo`, `BluetoothHeadsetClientCall`,
+  `BluetoothLeAudioCodecConfig`, `BluetoothLeAudioCodecStatus`,
   `BluetoothLeBroadcastMetadata` (with `BluetoothLeBroadcastSubgroup`,
   `BluetoothLeBroadcastChannel`, `BluetoothLeAudioCodecConfigMetadata` and
-  `BluetoothLeAudioContentMetadata`), `BluetoothLeScanResult`, `ClipData`
-  (with `ClipDescription`), `CompletionInfo`, `ComponentName`, `Condition`,
+  `BluetoothLeAudioContentMetadata`), `BluetoothLeBroadcastReceiveState`,
+  `BluetoothLeBroadcastSettings`, `BluetoothLeCall`, `BluetoothLeScanResult`,
+  `BluetoothLeScanSettings`, `ClipData` (with `ClipDescription`),
+  `CoexUnsafeChannel`, `CompletionInfo`, `ComponentName`, `Condition`,
   `ContentCaptureOptions`, `ContextHubInfo` (with `MemoryRegion`),
   `ContextHubMessage`, `CoolingDevice`, `CursorAnchorInfo` (with
   `SparseRectFArray`, `EditorBoundsInfo` and `TextAppearanceInfo`),
@@ -136,31 +141,34 @@ release before the first transaction, for example
   `OverlayInfo` (with `OverlayConstraint`), `ParcelDuration`, `ParcelUuid`,
   `PendingIntent`, `Person`, `PrintJobId`, `PrintJobInfo` (with
   `PrintAttributes`, `PageRange` and `PrintDocumentInfo`), `PrinterId`,
-  `Query` (search), `RadioManager.BandConfig`, `Rect`, `RectF`, `Region`,
+  `PublishConfig` (with `WifiAwareDataPathSecurityConfig`), `Query` (search),
+  `RadioManager.BandConfig`, `Rect`, `RectF`, `Region`,
   `RemoteLockscreenValidationResult`, `ResolverTarget`, `SearchContext`,
   `SearchSessionId`, `SearchTargetEvent`, `SelectionsRequest`,
   `SensorPropertiesInternal` (with `ComponentInfoInternal`), `SharedMemory`,
   `ShortcutInfo`, `SliceSpec`, `SmartspaceConfig`, `SmartspaceSessionId`,
   `SoftApConfiguration`, `SoundTrigger.GenericSoundModel`, `StatusCode` (IMS
-  UCE), `StorageStats`, `SubscriptionPlan` (with `RecurrenceRule`),
-  `Suggestion`, `SyncableFlag`, `SyncAdapterType`, `SyncInfo`, `SyncRequest`,
-  `TaskFragmentOperation` (with `TaskFragmentCreationParams`,
-  `TaskFragmentAnimationParams` and `TaskFragmentOrganizerToken`),
-  `Temperature`, `TextAttribute`, `TextClassificationSessionId`, `TextInfo`,
-  `TextLinks`, `Time`, `TouchCalibration`, `UnixEpochTime`, `Uri`,
-  `UsageEvents`, `UsageEventsQuery`, `UsbAccessory`, `UsbDevice` (with
-  `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`), `UserHandle`,
-  `UserInfo`, `VerifyCredentialResponse`, `VersionedPackage`,
-  `VirtualKeyEvent`, `VisualQueryAttentionResult`,
-  `VisualQueryDetectedResult`, `VisualQueryDetectionServiceFailure`,
+  UCE), `StorageStats`, `SubscribeConfig`, `SubscriptionPlan` (with
+  `RecurrenceRule`), `Suggestion`, `SyncableFlag`, `SyncAdapterType`,
+  `SyncInfo`, `SyncRequest`, `TaskFragmentOperation` (with
+  `TaskFragmentCreationParams`, `TaskFragmentAnimationParams` and
+  `TaskFragmentOrganizerToken`), `Temperature`, `TextAttribute`,
+  `TextClassificationSessionId`, `TextInfo`, `TextLinks`, `Time`,
+  `TouchCalibration`, `UnixEpochTime`, `Uri`, `UsageEvents`,
+  `UsageEventsQuery`, `UsbAccessory`, `UsbDevice` (with `UsbConfiguration`,
+  `UsbInterface` and `UsbEndpoint`), `UserHandle`, `UserInfo`,
+  `VerifyCredentialResponse`, `VersionedPackage`, `VirtualKeyEvent`,
+  `VisualQueryAttentionResult`, `VisualQueryDetectedResult`,
+  `VisualQueryDetectionServiceFailure`,
   `VoiceInteractor.PickOptionRequest.Option`, `VoiceInteractor.Prompt`,
   `WalletServiceEventListenerRequest`, `WallpaperColors`, `WallpaperInfo`,
   `WebViewProviderInfo`, `WifiConfiguration` (with `WifiEnterpriseConfig` and
-  `SecurityParams`), `WifiP2pInfo`, `WifiP2pGroup` (with `WifiP2pDevice` and
-  `WifiP2pWfdInfo`), `WifiScanner.ScanSettings`, `WifiScanResult` (with
-  `MloLink`), `WifiSsid`, `WindowContainerTransaction` (with
-  `InsetsFrameProvider`), and `WorkSource`. The two `ScanResult`s are named
-  for their package, since Java gives both the same name.
+  `SecurityParams`), `WifiNetworkSelectionConfig`, `WifiP2pInfo`,
+  `WifiP2pGroup` (with `WifiP2pDevice` and `WifiP2pWfdInfo`),
+  `WifiScanner.ScanSettings`, `WifiScanResult` (with `MloLink`), `WifiSsid`,
+  `WindowContainerTransaction` (with `InsetsFrameProvider`), and `WorkSource`.
+  The two `ScanResult`s and Bluetooth's `ScanSettings` are named for their
+  package, since Java uses each name in both Bluetooth and Wi-Fi.
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
   `ServiceInfo`, `ProviderInfo`, `ApplicationInfo` and `IntentFilter`, which
   are also usable on their own. An `ApplicationInfo` carrying shared library
