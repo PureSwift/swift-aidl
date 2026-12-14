@@ -103,23 +103,26 @@ release before the first transaction, for example
 `AndroidRelease.current = AndroidRelease(apiLevel: 34)!`. Android 11 through
 16 are supported, and the default is Android 16.
 
-- `Account`, `Adjustment`, `AmbientContextEventRequest`,
-  `AppPredictionSessionId`, `AssociationInfo` (with `AssociatedDevice` and
-  `DeviceId`), `AttributionSource`, `AutofillId`, `AutofillValue`,
-  `BatterySaverPolicyConfig`, `BluetoothDevice`, `BluetoothHapPresetInfo`,
-  `BluetoothHeadsetClientCall`, `BluetoothLeBroadcastMetadata` (with
-  `BluetoothLeBroadcastSubgroup`, `BluetoothLeBroadcastChannel`,
-  `BluetoothLeAudioCodecConfigMetadata` and
+- `Account`, `Adjustment`, `AdvertiseData` (with `TransportDiscoveryData` and
+  `TransportBlock`), `AmbientContextEventRequest`, `AppPredictionSessionId`,
+  `AssociationInfo` (with `AssociatedDevice` and `DeviceId`),
+  `AttributionSource`, `AutofillId`, `AutofillValue`,
+  `BatterySaverPolicyConfig`, `BluetoothDevice`, `BluetoothGattService` (with
+  its characteristics, descriptors and included services),
+  `BluetoothHapPresetInfo`, `BluetoothHeadsetClientCall`,
+  `BluetoothLeBroadcastMetadata` (with `BluetoothLeBroadcastSubgroup`,
+  `BluetoothLeBroadcastChannel`, `BluetoothLeAudioCodecConfigMetadata` and
   `BluetoothLeAudioContentMetadata`), `BluetoothLeScanResult`, `ClipData`
   (with `ClipDescription`), `ComponentName`, `Condition`,
   `ContentCaptureOptions`, `ContextHubInfo` (with `MemoryRegion`),
   `DeviceStateInfo` (with `DeviceState`), `DomainSet`, `Face`,
   `FaceAuthenticateOptions`, `FaceSensorPropertiesInternal`, `Fingerprint`,
-  `HdmiDeviceInfo`, `HotwordRejectedResult`, `HubEndpointInfo` (with
-  `HubServiceInfo`), `ImeTracker.Token`, `InputConnectionCommandHeader`,
-  `InputMethodSubtype`, `Insets`, `IntentSender`, `IpConfiguration` (with
-  `StaticIpConfiguration`, `LinkAddress` and `ProxyInfo`), `KeyboardLayout`,
-  `KeyEvent`, `KeyguardState`, `LightState`, `LockscreenCredential`, `KeySet`,
+  `GetCredentialRequest` (with `CredentialOption`), `HdmiDeviceInfo`,
+  `HotwordRejectedResult`, `HubEndpointInfo` (with `HubServiceInfo`),
+  `ImeTracker.Token`, `InputConnectionCommandHeader`, `InputMethodSubtype`,
+  `Insets`, `IntentSender`, `IpConfiguration` (with `StaticIpConfiguration`,
+  `LinkAddress` and `ProxyInfo`), `KeyboardLayout`, `KeyEvent`,
+  `KeyguardState`, `LightState`, `LockscreenCredential`, `KeySet`,
   `MacAddress`, `MagnificationSpec`, `NanoAppMessage`, `Network`,
   `OverlayInfo` (with `OverlayConstraint`), `ParcelUuid`, `PendingIntent`,
   `Person`, `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`, `PageRange`
