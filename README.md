@@ -116,14 +116,15 @@ release before the first transaction, for example
   `BluetoothLeAudioContentMetadata`), `BluetoothLeScanResult`, `ClipData`
   (with `ClipDescription`), `ComponentName`, `Condition`,
   `ContentCaptureOptions`, `ContextHubInfo` (with `MemoryRegion`),
-  `DeviceStateInfo` (with `DeviceState`), `DomainSet`, `Face`,
-  `FaceAuthenticateOptions`, `FaceSensorPropertiesInternal`, `Fingerprint`,
-  `GetCredentialRequest` (with `CredentialOption`), `HdmiDeviceInfo`,
-  `HotwordRejectedResult`, `HubEndpointInfo` (with `HubServiceInfo`),
-  `ImeTracker.Token`, `InputConnectionCommandHeader`, `InputMethodSubtype`,
-  `Insets`, `IntentSender`, `IpConfiguration` (with `StaticIpConfiguration`,
-  `LinkAddress` and `ProxyInfo`), `KeyboardLayout`, `KeyEvent`,
-  `KeyguardState`, `LightState`, `LockscreenCredential`, `KeySet`,
+  `CursorAnchorInfo` (with `SparseRectFArray`, `EditorBoundsInfo` and
+  `TextAppearanceInfo`), `DeviceStateInfo` (with `DeviceState`), `DomainSet`,
+  `Face`, `FaceAuthenticateOptions`, `FaceSensorPropertiesInternal`,
+  `Fingerprint`, `GetCredentialRequest` (with `CredentialOption`),
+  `HdmiDeviceInfo`, `HotwordRejectedResult`, `HubEndpointInfo` (with
+  `HubServiceInfo`), `ImeTracker.Token`, `InputConnectionCommandHeader`,
+  `InputMethodSubtype`, `Insets`, `IntentSender`, `IpConfiguration` (with
+  `StaticIpConfiguration`, `LinkAddress` and `ProxyInfo`), `KeyboardLayout`,
+  `KeyEvent`, `KeyguardState`, `LightState`, `LockscreenCredential`, `KeySet`,
   `MacAddress`, `MagnificationSpec`, `NanoAppMessage`, `Network`,
   `NotificationManager.Policy`, `OverlayInfo` (with `OverlayConstraint`),
   `ParcelUuid`, `PendingIntent`, `Person`, `PrintJobId`, `PrintJobInfo` (with
@@ -144,9 +145,10 @@ release before the first transaction, for example
   `WallpaperColors`, `WallpaperInfo`, `WebViewProviderInfo`,
   `WifiConfiguration` (with `WifiEnterpriseConfig` and `SecurityParams`),
   `WifiP2pInfo`, `WifiP2pGroup` (with `WifiP2pDevice` and `WifiP2pWfdInfo`),
-  `WifiScanResult` (with `MloLink`), `WifiSsid`, `WindowContainerTransaction`
-  (with `InsetsFrameProvider`), and `WorkSource`. The two `ScanResult`s are
-  named for their package, since Java gives both the same name.
+  `WifiScanner.ScanSettings`, `WifiScanResult` (with `MloLink`), `WifiSsid`,
+  `WindowContainerTransaction` (with `InsetsFrameProvider`), and `WorkSource`.
+  The two `ScanResult`s are named for their package, since Java gives both the
+  same name.
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
   `ServiceInfo`, `ProviderInfo`, `ApplicationInfo` and `IntentFilter`, which
   are also usable on their own. An `ApplicationInfo` carrying shared library

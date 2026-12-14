@@ -623,6 +623,18 @@ extension NotificationManager.Policy: JavaParcelable {
     public static var javaClassName: String { "android.app.NotificationManager$Policy" }
 }
 
+extension CursorAnchorInfo: JavaParcelable {
+    public static var javaClassName: String { "android.view.inputmethod.CursorAnchorInfo" }
+}
+
+extension SparseRectFArray: JavaParcelable {
+    public static var javaClassName: String { "android.view.inputmethod.SparseRectFArray" }
+}
+
+extension WifiScanner.ScanSettings: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.WifiScanner$ScanSettings" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
