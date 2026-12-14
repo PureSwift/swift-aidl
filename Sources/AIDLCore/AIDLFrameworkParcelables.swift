@@ -10,10 +10,12 @@ public enum AIDLFrameworkParcelables {
     /// The Swift module that implements these types.
     public static let module = "AndroidFramework"
 
-    /// Swift names that differ from the Java simple name, for types that share
-    /// one: both scan results are `ScanResult` in Java.
+    /// Swift names that differ from the Java simple name, for types whose name
+    /// says too little: both scan results are `ScanResult` in Java, and both
+    /// scan settings `ScanSettings`.
     public static let swiftNames: [String: String] = [
         "android.bluetooth.le.ScanResult": "BluetoothLeScanResult",
+        "android.bluetooth.le.ScanSettings": "BluetoothLeScanSettings",
         "android.net.wifi.ScanResult": "WifiScanResult",
     ]
 
@@ -55,17 +57,26 @@ public enum AIDLFrameworkParcelables {
         "android.app.usage.StorageStats",
         "android.app.usage.UsageEvents",
         "android.app.usage.UsageEventsQuery",
+        "android.bluetooth.BluetoothActivityEnergyInfo",
+        "android.bluetooth.BluetoothAvrcpPlayerSettings",
         "android.bluetooth.BluetoothDevice",
         "android.bluetooth.BluetoothGattService",
         "android.bluetooth.BluetoothHapPresetInfo",
         "android.bluetooth.BluetoothHeadsetClientCall",
+        "android.bluetooth.BluetoothLeAudioCodecConfig",
         "android.bluetooth.BluetoothLeAudioCodecConfigMetadata",
+        "android.bluetooth.BluetoothLeAudioCodecStatus",
         "android.bluetooth.BluetoothLeAudioContentMetadata",
         "android.bluetooth.BluetoothLeBroadcastChannel",
         "android.bluetooth.BluetoothLeBroadcastMetadata",
+        "android.bluetooth.BluetoothLeBroadcastReceiveState",
+        "android.bluetooth.BluetoothLeBroadcastSettings",
         "android.bluetooth.BluetoothLeBroadcastSubgroup",
+        "android.bluetooth.BluetoothLeCall",
         "android.bluetooth.le.AdvertiseData",
+        "android.bluetooth.le.AdvertisingSetParameters",
         "android.bluetooth.le.ScanResult",
+        "android.bluetooth.le.ScanSettings",
         "android.companion.AssociatedDevice",
         "android.companion.AssociationInfo",
         "android.companion.DeviceId",
@@ -157,13 +168,18 @@ public enum AIDLFrameworkParcelables {
         "android.net.ProxyInfo",
         "android.net.StaticIpConfiguration",
         "android.net.Uri",
+        "android.net.wifi.CoexUnsafeChannel",
         "android.net.wifi.ScanResult",
         "android.net.wifi.SecurityParams",
         "android.net.wifi.SoftApConfiguration",
         "android.net.wifi.WifiConfiguration",
         "android.net.wifi.WifiEnterpriseConfig",
+        "android.net.wifi.WifiNetworkSelectionConfig",
         "android.net.wifi.WifiScanner.ScanSettings",
         "android.net.wifi.WifiSsid",
+        "android.net.wifi.aware.AwarePairingConfig",
+        "android.net.wifi.aware.PublishConfig",
+        "android.net.wifi.aware.SubscribeConfig",
         "android.net.wifi.p2p.WifiP2pDevice",
         "android.net.wifi.p2p.WifiP2pGroup",
         "android.net.wifi.p2p.WifiP2pInfo",
