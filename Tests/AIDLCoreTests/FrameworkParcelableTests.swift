@@ -212,6 +212,8 @@ private func decode<Value: BinderParcelable>(_ type: Value.Type, _ parcel: Parce
         "android.content.pm.ProviderInfo": ProviderInfo.self,
         "android.content.pm.ResolveInfo": ResolveInfo.self,
         "android.content.pm.ServiceInfo": ServiceInfo.self,
+        "android.view.inputmethod.CursorAnchorInfo": CursorAnchorInfo.self,
+        "android.net.wifi.WifiScanner.ScanSettings": WifiScanner.ScanSettings.self,
         "android.app.AutomaticZenRule": AutomaticZenRule.self,
         "android.app.NotificationManager.Policy": NotificationManager.Policy.self,
         "android.credentials.GetCredentialRequest": GetCredentialRequest.self,
