@@ -787,6 +787,66 @@ extension InterfaceConfiguration: JavaParcelable {
     public static var javaClassName: String { "android.net.InterfaceConfiguration" }
 }
 
+extension AdvertisingSetParameters: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.le.AdvertisingSetParameters" }
+}
+
+extension BluetoothLeScanSettings: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.le.ScanSettings" }
+}
+
+extension BluetoothActivityEnergyInfo: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothActivityEnergyInfo" }
+}
+
+extension BluetoothAvrcpPlayerSettings: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothAvrcpPlayerSettings" }
+}
+
+extension BluetoothLeAudioCodecConfig: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothLeAudioCodecConfig" }
+}
+
+extension BluetoothLeAudioCodecStatus: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothLeAudioCodecStatus" }
+}
+
+extension BluetoothLeBroadcastReceiveState: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothLeBroadcastReceiveState" }
+}
+
+extension BluetoothLeBroadcastSettings: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothLeBroadcastSettings" }
+}
+
+extension BluetoothLeCall: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothLeCall" }
+}
+
+extension CoexUnsafeChannel: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.CoexUnsafeChannel" }
+}
+
+extension WifiNetworkSelectionConfig: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.WifiNetworkSelectionConfig" }
+}
+
+extension AwarePairingConfig: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.aware.AwarePairingConfig" }
+}
+
+extension PublishConfig: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.aware.PublishConfig" }
+}
+
+extension SubscribeConfig: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.aware.SubscribeConfig" }
+}
+
+extension WifiAwareDataPathSecurityConfig: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.aware.WifiAwareDataPathSecurityConfig" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
