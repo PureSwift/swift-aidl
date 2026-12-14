@@ -106,12 +106,13 @@ release before the first transaction, for example
 - `Account`, `Adjustment`, `AdvertiseData` (with `TransportDiscoveryData` and
   `TransportBlock`), `AmbientContextEventRequest`, `AppPredictionSessionId`,
   `AssociationInfo` (with `AssociatedDevice` and `DeviceId`),
-  `AttributionSource`, `AutofillId`, `AutofillValue`,
-  `BatterySaverPolicyConfig`, `BluetoothDevice`, `BluetoothGattService` (with
-  its characteristics, descriptors and included services),
-  `BluetoothHapPresetInfo`, `BluetoothHeadsetClientCall`,
-  `BluetoothLeBroadcastMetadata` (with `BluetoothLeBroadcastSubgroup`,
-  `BluetoothLeBroadcastChannel`, `BluetoothLeAudioCodecConfigMetadata` and
+  `AttributionSource`, `AutofillId`, `AutofillValue`, `AutomaticZenRule` (with
+  `ZenPolicy` and `ZenDeviceEffects`), `BatterySaverPolicyConfig`,
+  `BluetoothDevice`, `BluetoothGattService` (with its characteristics,
+  descriptors and included services), `BluetoothHapPresetInfo`,
+  `BluetoothHeadsetClientCall`, `BluetoothLeBroadcastMetadata` (with
+  `BluetoothLeBroadcastSubgroup`, `BluetoothLeBroadcastChannel`,
+  `BluetoothLeAudioCodecConfigMetadata` and
   `BluetoothLeAudioContentMetadata`), `BluetoothLeScanResult`, `ClipData`
   (with `ClipDescription`), `ComponentName`, `Condition`,
   `ContentCaptureOptions`, `ContextHubInfo` (with `MemoryRegion`),
@@ -124,11 +125,11 @@ release before the first transaction, for example
   `LinkAddress` and `ProxyInfo`), `KeyboardLayout`, `KeyEvent`,
   `KeyguardState`, `LightState`, `LockscreenCredential`, `KeySet`,
   `MacAddress`, `MagnificationSpec`, `NanoAppMessage`, `Network`,
-  `OverlayInfo` (with `OverlayConstraint`), `ParcelUuid`, `PendingIntent`,
-  `Person`, `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`, `PageRange`
-  and `PrintDocumentInfo`), `PrinterId`, `Query` (search),
-  `RadioManager.BandConfig`, `Rect`, `RectF`, `Region`, `ResolverTarget`,
-  `SearchSessionId`, `SensorPropertiesInternal` (with
+  `NotificationManager.Policy`, `OverlayInfo` (with `OverlayConstraint`),
+  `ParcelUuid`, `PendingIntent`, `Person`, `PrintJobId`, `PrintJobInfo` (with
+  `PrintAttributes`, `PageRange` and `PrintDocumentInfo`), `PrinterId`,
+  `Query` (search), `RadioManager.BandConfig`, `Rect`, `RectF`, `Region`,
+  `ResolverTarget`, `SearchSessionId`, `SensorPropertiesInternal` (with
   `ComponentInfoInternal`), `SharedMemory`, `ShortcutInfo`,
   `SmartspaceSessionId`, `SoftApConfiguration`,
   `SoundTrigger.GenericSoundModel`, `StatusCode` (IMS UCE), `StorageStats`,
