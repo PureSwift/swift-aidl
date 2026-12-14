@@ -114,33 +114,37 @@ release before the first transaction, for example
   `BluetoothLeBroadcastSubgroup`, `BluetoothLeBroadcastChannel`,
   `BluetoothLeAudioCodecConfigMetadata` and
   `BluetoothLeAudioContentMetadata`), `BluetoothLeScanResult`, `ClipData`
-  (with `ClipDescription`), `ComponentName`, `Condition`,
+  (with `ClipDescription`), `CompletionInfo`, `ComponentName`, `Condition`,
   `ContentCaptureOptions`, `ContextHubInfo` (with `MemoryRegion`),
-  `CursorAnchorInfo` (with `SparseRectFArray`, `EditorBoundsInfo` and
-  `TextAppearanceInfo`), `DeviceStateInfo` (with `DeviceState`), `DomainSet`,
-  `Face`, `FaceAuthenticateOptions`, `FaceSensorPropertiesInternal`,
-  `Fingerprint`, `GetCredentialRequest` (with `CredentialOption`),
-  `HdmiDeviceInfo`, `HotwordRejectedResult`, `HubEndpointInfo` (with
-  `HubServiceInfo`), `ImeTracker.Token`, `InputConnectionCommandHeader`,
+  `CoolingDevice`, `CursorAnchorInfo` (with `SparseRectFArray`,
+  `EditorBoundsInfo` and `TextAppearanceInfo`), `DeviceStateInfo` (with
+  `DeviceState`), `DiskInfo`, `DomainSet`, `Face`, `FaceAuthenticateOptions`,
+  `FaceSensorPropertiesInternal`, `Fingerprint`, `GetCredentialRequest` (with
+  `CredentialOption`), `HdmiDeviceInfo`, `HotwordRejectedResult`,
+  `HubEndpointInfo` (with `HubServiceInfo`), `ImeTracker.Token`,
+  `InputConnectionCommandHeader`, `InputDeviceIdentifier`,
   `InputMethodSubtype`, `Insets`, `IntentSender`, `IpConfiguration` (with
   `StaticIpConfiguration`, `LinkAddress` and `ProxyInfo`), `KeyboardLayout`,
-  `KeyEvent`, `KeyguardState`, `LightState`, `LockscreenCredential`, `KeySet`,
-  `MacAddress`, `MagnificationSpec`, `NanoAppMessage`, `Network`,
-  `NotificationManager.Policy`, `OverlayInfo` (with `OverlayConstraint`),
-  `ParcelUuid`, `PendingIntent`, `Person`, `PrintJobId`, `PrintJobInfo` (with
+  `KeyEvent`, `KeyguardState`, `Light`, `LightState`, `LockscreenCredential`,
+  `KeySet`, `MacAddress`, `MagnificationSpec`, `ManualTimeZoneSuggestion`,
+  `ModuleInfo`, `NanoAppMessage`, `Network`, `NotificationManager.Policy`,
+  `OverlayInfo` (with `OverlayConstraint`), `ParcelDuration`, `ParcelUuid`,
+  `PendingIntent`, `Person`, `PrintJobId`, `PrintJobInfo` (with
   `PrintAttributes`, `PageRange` and `PrintDocumentInfo`), `PrinterId`,
   `Query` (search), `RadioManager.BandConfig`, `Rect`, `RectF`, `Region`,
   `ResolverTarget`, `SearchSessionId`, `SensorPropertiesInternal` (with
-  `ComponentInfoInternal`), `SharedMemory`, `ShortcutInfo`,
+  `ComponentInfoInternal`), `SharedMemory`, `ShortcutInfo`, `SliceSpec`,
   `SmartspaceSessionId`, `SoftApConfiguration`,
   `SoundTrigger.GenericSoundModel`, `StatusCode` (IMS UCE), `StorageStats`,
   `SubscriptionPlan` (with `RecurrenceRule`), `Suggestion`, `SyncableFlag`,
-  `SyncRequest`, `TaskFragmentOperation` (with `TaskFragmentCreationParams`,
-  `TaskFragmentAnimationParams` and `TaskFragmentOrganizerToken`),
-  `Temperature`, `TextAttribute`, `TextClassificationSessionId`, `TextLinks`,
-  `Time`, `Uri`, `UsageEvents`, `UsageEventsQuery`, `UsbAccessory`,
-  `UsbDevice` (with `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`),
-  `UserHandle`, `UserInfo`, `VerifyCredentialResponse`, `VersionedPackage`,
+  `SyncAdapterType`, `SyncInfo`, `SyncRequest`, `TaskFragmentOperation` (with
+  `TaskFragmentCreationParams`, `TaskFragmentAnimationParams` and
+  `TaskFragmentOrganizerToken`), `Temperature`, `TextAttribute`,
+  `TextClassificationSessionId`, `TextInfo`, `TextLinks`, `Time`,
+  `TouchCalibration`, `UnixEpochTime`, `Uri`, `UsageEvents`,
+  `UsageEventsQuery`, `UsbAccessory`, `UsbDevice` (with `UsbConfiguration`,
+  `UsbInterface` and `UsbEndpoint`), `UserHandle`, `UserInfo`,
+  `VerifyCredentialResponse`, `VersionedPackage`,
   `VoiceInteractor.PickOptionRequest.Option`, `VoiceInteractor.Prompt`,
   `WallpaperColors`, `WallpaperInfo`, `WebViewProviderInfo`,
   `WifiConfiguration` (with `WifiEnterpriseConfig` and `SecurityParams`),
