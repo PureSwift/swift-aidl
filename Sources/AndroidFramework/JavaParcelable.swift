@@ -583,6 +583,18 @@ extension BluetoothHeadsetClientCall: JavaParcelable {
     public static var javaClassName: String { "android.bluetooth.BluetoothHeadsetClientCall" }
 }
 
+extension BatterySaverPolicyConfig: JavaParcelable {
+    public static var javaClassName: String { "android.os.BatterySaverPolicyConfig" }
+}
+
+extension ContextHubInfo: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.location.ContextHubInfo" }
+}
+
+extension DeviceStateInfo: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.devicestate.DeviceStateInfo" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
