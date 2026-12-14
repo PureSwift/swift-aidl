@@ -607,6 +607,22 @@ extension BluetoothGattService: JavaParcelable {
     public static var javaClassName: String { "android.bluetooth.BluetoothGattService" }
 }
 
+extension AutomaticZenRule: JavaParcelable {
+    public static var javaClassName: String { "android.app.AutomaticZenRule" }
+}
+
+extension ZenPolicy: JavaParcelable {
+    public static var javaClassName: String { "android.service.notification.ZenPolicy" }
+}
+
+extension ZenDeviceEffects: JavaParcelable {
+    public static var javaClassName: String { "android.service.notification.ZenDeviceEffects" }
+}
+
+extension NotificationManager.Policy: JavaParcelable {
+    public static var javaClassName: String { "android.app.NotificationManager$Policy" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
