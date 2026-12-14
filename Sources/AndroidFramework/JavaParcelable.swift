@@ -571,6 +571,18 @@ extension SyncRequest: JavaParcelable {
     public static var javaClassName: String { "android.content.SyncRequest" }
 }
 
+extension ContentCaptureOptions: JavaParcelable {
+    public static var javaClassName: String { "android.content.ContentCaptureOptions" }
+}
+
+extension FaceAuthenticateOptions: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.face.FaceAuthenticateOptions" }
+}
+
+extension BluetoothHeadsetClientCall: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothHeadsetClientCall" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
