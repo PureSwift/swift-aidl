@@ -635,6 +635,62 @@ extension WifiScanner.ScanSettings: JavaParcelable {
     public static var javaClassName: String { "android.net.wifi.WifiScanner$ScanSettings" }
 }
 
+extension SliceSpec: JavaParcelable {
+    public static var javaClassName: String { "android.app.slice.SliceSpec" }
+}
+
+extension UnixEpochTime: JavaParcelable {
+    public static var javaClassName: String { "android.app.time.UnixEpochTime" }
+}
+
+extension ManualTimeZoneSuggestion: JavaParcelable {
+    public static var javaClassName: String { "android.app.timezonedetector.ManualTimeZoneSuggestion" }
+}
+
+extension SyncAdapterType: JavaParcelable {
+    public static var javaClassName: String { "android.content.SyncAdapterType" }
+}
+
+extension SyncInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.SyncInfo" }
+}
+
+extension ModuleInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.ModuleInfo" }
+}
+
+extension InputDeviceIdentifier: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.InputDeviceIdentifier" }
+}
+
+extension TouchCalibration: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.TouchCalibration" }
+}
+
+extension Light: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.lights.Light" }
+}
+
+extension CoolingDevice: JavaParcelable {
+    public static var javaClassName: String { "android.os.CoolingDevice" }
+}
+
+extension ParcelDuration: JavaParcelable {
+    public static var javaClassName: String { "android.os.ParcelDuration" }
+}
+
+extension DiskInfo: JavaParcelable {
+    public static var javaClassName: String { "android.os.storage.DiskInfo" }
+}
+
+extension TextInfo: JavaParcelable {
+    public static var javaClassName: String { "android.view.textservice.TextInfo" }
+}
+
+extension CompletionInfo: JavaParcelable {
+    public static var javaClassName: String { "android.view.inputmethod.CompletionInfo" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
