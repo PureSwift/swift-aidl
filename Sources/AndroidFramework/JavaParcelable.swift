@@ -595,6 +595,18 @@ extension DeviceStateInfo: JavaParcelable {
     public static var javaClassName: String { "android.hardware.devicestate.DeviceStateInfo" }
 }
 
+extension GetCredentialRequest: JavaParcelable {
+    public static var javaClassName: String { "android.credentials.GetCredentialRequest" }
+}
+
+extension AdvertiseData: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.le.AdvertiseData" }
+}
+
+extension BluetoothGattService: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothGattService" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
