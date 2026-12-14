@@ -122,6 +122,12 @@ extension Parcel {
         try value.write(to: &self)
     }
 
+    /// `ComponentName.writeToParcel`: the component in place, or a null
+    /// string for nil.
+    mutating func appendComponentName(_ component: ComponentName?) throws {
+        if let component { try component.write(to: &self) } else { appendNullString() }
+    }
+
     /// Append bytes as they are, zero-padded to four.
     mutating func appendRaw(_ bytes: [UInt8]) {
         var padded = bytes
@@ -230,6 +236,16 @@ extension Parcel.Reader {
     /// A presence marker, then the value when it is `1`.
     mutating func readPresent<Element: BinderParcelable>(_ type: Element.Type) throws -> Element? {
         try readInt32() != 0 ? try Element(from: &self) : nil
+    }
+
+    /// `ComponentName.readFromParcel`, where a null package is no component.
+    mutating func readComponentName() throws -> ComponentName? {
+        var peek = self
+        guard try peek.readString() != nil else {
+            self = peek
+            return nil
+        }
+        return try ComponentName(from: &self)
     }
 
     /// A count (`-1` for null), then that many elements. Grown one element at
