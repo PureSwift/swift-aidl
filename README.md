@@ -106,18 +106,20 @@ release before the first transaction, for example
 - `Account`, `Adjustment`, `AmbientContextEventRequest`,
   `AppPredictionSessionId`, `AssociationInfo` (with `AssociatedDevice` and
   `DeviceId`), `AttributionSource`, `AutofillId`, `AutofillValue`,
-  `BluetoothDevice`, `BluetoothHapPresetInfo`, `BluetoothHeadsetClientCall`,
-  `BluetoothLeBroadcastMetadata` (with `BluetoothLeBroadcastSubgroup`,
-  `BluetoothLeBroadcastChannel`, `BluetoothLeAudioCodecConfigMetadata` and
+  `BatterySaverPolicyConfig`, `BluetoothDevice`, `BluetoothHapPresetInfo`,
+  `BluetoothHeadsetClientCall`, `BluetoothLeBroadcastMetadata` (with
+  `BluetoothLeBroadcastSubgroup`, `BluetoothLeBroadcastChannel`,
+  `BluetoothLeAudioCodecConfigMetadata` and
   `BluetoothLeAudioContentMetadata`), `BluetoothLeScanResult`, `ClipData`
   (with `ClipDescription`), `ComponentName`, `Condition`,
-  `ContentCaptureOptions`, `DomainSet`, `Face`, `FaceAuthenticateOptions`,
-  `FaceSensorPropertiesInternal`, `Fingerprint`, `HdmiDeviceInfo`,
-  `HotwordRejectedResult`, `HubEndpointInfo` (with `HubServiceInfo`),
-  `ImeTracker.Token`, `InputConnectionCommandHeader`, `InputMethodSubtype`,
-  `Insets`, `IntentSender`, `IpConfiguration` (with `StaticIpConfiguration`,
-  `LinkAddress` and `ProxyInfo`), `KeyboardLayout`, `KeyEvent`,
-  `KeyguardState`, `LightState`, `LockscreenCredential`, `KeySet`,
+  `ContentCaptureOptions`, `ContextHubInfo` (with `MemoryRegion`),
+  `DeviceStateInfo` (with `DeviceState`), `DomainSet`, `Face`,
+  `FaceAuthenticateOptions`, `FaceSensorPropertiesInternal`, `Fingerprint`,
+  `HdmiDeviceInfo`, `HotwordRejectedResult`, `HubEndpointInfo` (with
+  `HubServiceInfo`), `ImeTracker.Token`, `InputConnectionCommandHeader`,
+  `InputMethodSubtype`, `Insets`, `IntentSender`, `IpConfiguration` (with
+  `StaticIpConfiguration`, `LinkAddress` and `ProxyInfo`), `KeyboardLayout`,
+  `KeyEvent`, `KeyguardState`, `LightState`, `LockscreenCredential`, `KeySet`,
   `MacAddress`, `MagnificationSpec`, `NanoAppMessage`, `Network`,
   `OverlayInfo` (with `OverlayConstraint`), `ParcelUuid`, `PendingIntent`,
   `Person`, `PrintJobId`, `PrintJobInfo` (with `PrintAttributes`, `PageRange`
