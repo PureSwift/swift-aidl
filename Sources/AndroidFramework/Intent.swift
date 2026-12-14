@@ -135,7 +135,7 @@ public struct Intent: BinderParcelable, Sendable, Equatable {
         flags = try reader.readInt32()
         if layout >= .android15 { extendedFlags = try reader.readInt32() }
         package = try reader.readString8()
-        component = try Self.readComponent(from: &reader)
+        component = try reader.readComponentName()
         if try reader.readInt32() != 0 { sourceBounds = try Rect(from: &reader) }
         let categoryCount = try reader.readInt32()
         for _ in 0 ..< max(categoryCount, 0) {
@@ -159,7 +159,7 @@ public struct Intent: BinderParcelable, Sendable, Equatable {
         parcel.append(flags)
         if layout >= .android15 { parcel.append(extendedFlags) }
         parcel.appendString8(package)
-        if let component { try component.write(to: &parcel) } else { parcel.appendNullString() }
+        try parcel.appendComponentName(component)
         try Self.writePresent(sourceBounds, to: &parcel)
         parcel.append(Int32(categories.count))
         for category in categories { parcel.appendString8(category) }
@@ -321,16 +321,6 @@ private extension Intent {
             return nil
         }
         return try Uri(from: &reader)
-    }
-
-    /// `ComponentName.readFromParcel`, where a null package is no component.
-    static func readComponent(from reader: inout Parcel.Reader) throws -> ComponentName? {
-        var peek = reader
-        guard try peek.readString() != nil else {
-            reader = peek
-            return nil
-        }
-        return try ComponentName(from: &reader)
     }
 
     /// `readBundle`, where `-1` is no bundle.
