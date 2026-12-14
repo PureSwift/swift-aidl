@@ -691,6 +691,102 @@ extension CompletionInfo: JavaParcelable {
     public static var javaClassName: String { "android.view.inputmethod.CompletionInfo" }
 }
 
+extension GameState: JavaParcelable {
+    public static var javaClassName: String { "android.app.GameState" }
+}
+
+extension RemoteLockscreenValidationResult: JavaParcelable {
+    public static var javaClassName: String { "android.app.RemoteLockscreenValidationResult" }
+}
+
+extension AppPredictionContext: JavaParcelable {
+    public static var javaClassName: String { "android.app.prediction.AppPredictionContext" }
+}
+
+extension SearchContext: JavaParcelable {
+    public static var javaClassName: String { "android.app.search.SearchContext" }
+}
+
+extension SearchTargetEvent: JavaParcelable {
+    public static var javaClassName: String { "android.app.search.SearchTargetEvent" }
+}
+
+extension SmartspaceConfig: JavaParcelable {
+    public static var javaClassName: String { "android.app.smartspace.SmartspaceConfig" }
+}
+
+extension SelectionsRequest: JavaParcelable {
+    public static var javaClassName: String { "android.app.contentsuggestions.SelectionsRequest" }
+}
+
+extension VirtualKeyEvent: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.VirtualKeyEvent" }
+}
+
+extension WalletServiceEventListenerRequest: JavaParcelable {
+    public static var javaClassName: String { "android.service.quickaccesswallet.WalletServiceEventListenerRequest" }
+}
+
+extension HotwordDetectionServiceFailure: JavaParcelable {
+    public static var javaClassName: String { "android.service.voice.HotwordDetectionServiceFailure" }
+}
+
+extension VisualQueryDetectionServiceFailure: JavaParcelable {
+    public static var javaClassName: String { "android.service.voice.VisualQueryDetectionServiceFailure" }
+}
+
+extension VisualQueryAttentionResult: JavaParcelable {
+    public static var javaClassName: String { "android.service.voice.VisualQueryAttentionResult" }
+}
+
+extension VisualQueryDetectedResult: JavaParcelable {
+    public static var javaClassName: String { "android.service.voice.VisualQueryDetectedResult" }
+}
+
+extension BiometricSourceType: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.biometrics.BiometricSourceType" }
+}
+
+extension ContextHubMessage: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.location.ContextHubMessage" }
+}
+
+extension HubMessage: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.contexthub.HubMessage" }
+}
+
+extension NetworkKey: JavaParcelable {
+    public static var javaClassName: String { "android.net.NetworkKey" }
+}
+
+extension NetworkScorerAppData: JavaParcelable {
+    public static var javaClassName: String { "android.net.NetworkScorerAppData" }
+}
+
+extension DataShareRequest: JavaParcelable {
+    public static var javaClassName: String { "android.view.contentcapture.DataShareRequest" }
+}
+
+extension DataRemovalRequest: JavaParcelable {
+    public static var javaClassName: String { "android.view.contentcapture.DataRemovalRequest" }
+}
+
+extension InstantAppRequestInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.InstantAppRequestInfo" }
+}
+
+extension NotificationListenerFilter: JavaParcelable {
+    public static var javaClassName: String { "android.service.notification.NotificationListenerFilter" }
+}
+
+extension ObservingDevicePresenceRequest: JavaParcelable {
+    public static var javaClassName: String { "android.companion.ObservingDevicePresenceRequest" }
+}
+
+extension InterfaceConfiguration: JavaParcelable {
+    public static var javaClassName: String { "android.net.InterfaceConfiguration" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
@@ -763,13 +859,22 @@ extension Parcel {
             return
         }
         append(Int32(values.count))
-        for value in values {
-            if AndroidRelease.current >= .android13 {
-                try Bundle.Value(parcelable: value).write(to: &self)
-            } else {
-                append(Bundle.Value.parcelableType)
-                try appendParcelable(value)
-            }
+        for value in values { try appendParcelableValue(value) }
+    }
+
+    /// `writeValue` of a parcelable for ``AndroidRelease/current``: a
+    /// `VAL_PARCELABLE`, then, from Android 13, the length of the rest, then
+    /// the Java class name and the value. A null value is a `VAL_NULL`.
+    mutating func appendParcelableValue<Element: JavaParcelable>(_ value: Element?) throws {
+        guard let value else {
+            append(Bundle.Value.nullType)
+            return
+        }
+        if AndroidRelease.current >= .android13 {
+            try Bundle.Value(parcelable: value).write(to: &self)
+        } else {
+            append(Bundle.Value.parcelableType)
+            try appendParcelable(value)
         }
     }
 
@@ -798,24 +903,27 @@ extension Parcel.Reader {
     /// `readList` of parcelables of one class, as ``Parcel/appendParcelableList(_:)``
     /// writes it. Null elements are dropped, and any other value throws.
     mutating func readParcelableList<Element: JavaParcelable>(_ type: Element.Type) throws -> [Element]? {
+        try readArray { try $0.readParcelableValue(Element.self) }?.compactMap { $0 }
+    }
+
+    /// `readValue` of a parcelable of one class, as
+    /// ``Parcel/appendParcelableValue(_:)`` writes it. Any other value but
+    /// null throws.
+    mutating func readParcelableValue<Element: JavaParcelable>(_ type: Element.Type) throws -> Element? {
         guard AndroidRelease.current >= .android13 else {
-            return try readArray { reader -> Element? in
-                let valueType = try reader.readInt32()
-                if valueType == Bundle.Value.nullType { return nil }
-                guard valueType == Bundle.Value.parcelableType else {
-                    throw ParcelableClassError(expected: Element.javaClassName, actual: "VAL \(valueType)")
-                }
-                return try reader.readParcelable(Element.self)
-            }?.compactMap { $0 }
-        }
-        return try readArray { reader -> Element? in
-            let value = try Bundle.Value(from: &reader)
-            if case .null = value { return nil }
-            guard let element = try value.parcelable(as: Element.self) else {
-                throw ParcelableClassError(expected: Element.javaClassName, actual: "\(value)")
+            let valueType = try readInt32()
+            if valueType == Bundle.Value.nullType { return nil }
+            guard valueType == Bundle.Value.parcelableType else {
+                throw ParcelableClassError(expected: Element.javaClassName, actual: "VAL \(valueType)")
             }
-            return element
-        }?.compactMap { $0 }
+            return try readParcelable(Element.self)
+        }
+        let value = try Bundle.Value(from: &self)
+        if case .null = value { return nil }
+        guard let element = try value.parcelable(as: Element.self) else {
+            throw ParcelableClassError(expected: Element.javaClassName, actual: "\(value)")
+        }
+        return element
     }
 }
 

@@ -229,10 +229,10 @@ public struct TaskInfo: BinderParcelable, Equatable, Sendable {
         displayId = try reader.readInt32()
         isRunning = try reader.readBool()
         baseIntent = try reader.readPresent(Intent.self)
-        baseActivity = try Self.readComponent(&reader)
-        topActivity = try Self.readComponent(&reader)
-        origActivity = try Self.readComponent(&reader)
-        realActivity = try Self.readComponent(&reader)
+        baseActivity = try reader.readComponentName()
+        topActivity = try reader.readComponentName()
+        origActivity = try reader.readComponentName()
+        realActivity = try reader.readComponentName()
         numActivities = try reader.readInt32()
         lastActiveTime = try reader.readInt64()
         taskDescription = try reader.readPresent(ActivityManager.TaskDescription.self)
@@ -307,7 +307,7 @@ public struct TaskInfo: BinderParcelable, Equatable, Sendable {
         parcel.append(isRunning)
         try parcel.appendPresent(baseIntent)
         for component in [baseActivity, topActivity, origActivity, realActivity] {
-            if let component { try component.write(to: &parcel) } else { parcel.appendNullString() }
+            try parcel.appendComponentName(component)
         }
         parcel.append(numActivities)
         parcel.append(lastActiveTime)
@@ -367,16 +367,6 @@ public struct TaskInfo: BinderParcelable, Equatable, Sendable {
         }
         if release >= .android15 { try parcel.appendPresent(appCompatTaskInfo) }
         if release >= .android16 { try parcel.appendPresent(topActivityMainWindowFrame) }
-    }
-
-    /// `ComponentName.readFromParcel`: a null package is no component.
-    private static func readComponent(_ reader: inout Parcel.Reader) throws -> ComponentName? {
-        var peek = reader
-        guard try peek.readString() != nil else {
-            reader = peek
-            return nil
-        }
-        return try ComponentName(from: &reader)
     }
 }
 
