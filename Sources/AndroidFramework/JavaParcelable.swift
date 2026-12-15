@@ -1299,6 +1299,30 @@ extension InputTransferToken: JavaParcelable {
     public static var javaClassName: String { "android.window.InputTransferToken" }
 }
 
+extension InputChannel: JavaParcelable {
+    public static var javaClassName: String { "android.view.InputChannel" }
+}
+
+extension InputEvent: JavaParcelable {
+    public static var javaClassName: String { "android.view.InputEvent" }
+}
+
+extension MotionEvent: JavaParcelable {
+    public static var javaClassName: String { "android.view.MotionEvent" }
+}
+
+extension VerifiedInputEvent: JavaParcelable {
+    public static var javaClassName: String { "android.view.VerifiedInputEvent" }
+}
+
+extension InputMonitor: JavaParcelable {
+    public static var javaClassName: String { "android.view.InputMonitor" }
+}
+
+extension InputBindResult: JavaParcelable {
+    public static var javaClassName: String { "com.android.internal.inputmethod.InputBindResult" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }

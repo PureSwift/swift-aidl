@@ -79,7 +79,7 @@ public struct InsetsState: BinderParcelable, Hashable, Sendable {
     private static func typeCount(_ release: AndroidRelease) -> Int {
         switch release {
         case .android11: 16
-        case .android12: 22
+        case .android12, .android12L: 22
         default: 24
         }
     }
