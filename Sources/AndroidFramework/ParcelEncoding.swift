@@ -16,6 +16,12 @@ extension Parcel {
         appendRaw(utf8 + [0])
     }
 
+    /// The native `writeCString`: the UTF-8 bytes and a NUL, padded to four,
+    /// with no length.
+    mutating func appendCString(_ string: String) {
+        appendRaw(string.utf8.prefix { $0 != 0 } + [0])
+    }
+
     /// `writeIntArray`: a count, then each value; `-1` for null.
     mutating func appendInt32Array(_ values: [Int32]?) {
         guard let values else {
@@ -172,6 +178,17 @@ extension Parcel.Reader {
         guard length < Int32.max else { throw ParcelError.invalidLength(length) }
         let bytes = try read(count: Int(length) + 1)
         return String(decoding: bytes.dropLast(), as: UTF8.self)
+    }
+
+    /// The native `readCString`.
+    mutating func readCString() throws -> String {
+        var bytes = [UInt8]()
+        while true {
+            let word = try read(count: 4)
+            let text = word.prefix { $0 != 0 }
+            bytes += text
+            if text.count < word.count { return String(decoding: bytes, as: UTF8.self) }
+        }
     }
 
     /// `createIntArray`.
