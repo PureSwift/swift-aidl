@@ -36,14 +36,14 @@ public struct RecurrenceRule: BinderParcelable, Hashable, Sendable {
 ///
 /// Matches `SubscriptionPlan.writeToParcel` for ``AndroidRelease/current``:
 /// the cycle rule as `writeParcelable` writes it, the title and summary as
-/// `CharSequence`s (plain text only), the data limit, limit behavior, data
-/// usage and usage time, the network types as an `int32` array, then, from
-/// Android 16, the subscription status.
+/// `CharSequence`s, the data limit, limit behavior, data usage and usage time,
+/// the network types as an `int32` array, then, from Android 16, the
+/// subscription status.
 public struct SubscriptionPlan: BinderParcelable, Hashable, Sendable {
 
     public var cycleRule: RecurrenceRule?
-    public var title: String?
-    public var summary: String?
+    public var title: CharSequence?
+    public var summary: CharSequence?
 
     /// The data limit, in bytes; `-1` for unknown, `Int64.max` for unlimited.
     public var dataLimitBytes: Int64
@@ -64,7 +64,7 @@ public struct SubscriptionPlan: BinderParcelable, Hashable, Sendable {
     public var subscriptionStatus: Int32
 
     public init(
-        cycleRule: RecurrenceRule?, title: String? = nil, summary: String? = nil, dataLimitBytes: Int64 = -1,
+        cycleRule: RecurrenceRule?, title: CharSequence? = nil, summary: CharSequence? = nil, dataLimitBytes: Int64 = -1,
         dataLimitBehavior: Int32 = -1, dataUsageBytes: Int64 = -1, dataUsageTime: Int64 = -1,
         networkTypes: [Int32]? = nil, subscriptionStatus: Int32 = 0
     ) {
@@ -93,8 +93,8 @@ public struct SubscriptionPlan: BinderParcelable, Hashable, Sendable {
 
     public func write(to parcel: inout Parcel) throws {
         try parcel.appendParcelable(cycleRule)
-        parcel.appendCharSequence(title)
-        parcel.appendCharSequence(summary)
+        try parcel.appendCharSequence(title)
+        try parcel.appendCharSequence(summary)
         parcel.append(dataLimitBytes)
         parcel.append(dataLimitBehavior)
         parcel.append(dataUsageBytes)
