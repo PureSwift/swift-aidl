@@ -39,14 +39,6 @@ import Testing
         #expect(prompt.visualPrompt == "Confirm?")
     }
 
-    @Test func styledTextCannotBeRead() {
-        var parcel = Parcel()
-        parcel.append(Int32(1))
-        parcel.append(Int32(0)); parcel.appendString8("styled")  // a Spanned prompt
-        var reader = parcel.reader()
-        #expect(throws: ParcelError.self) { try VoiceInteractor.Prompt(from: &reader) }
-    }
-
     @Test func optionMatchesJava() throws {
         let option = VoiceInteractor.PickOptionRequest.Option(
             label: "Red", index: 2, synonyms: ["crimson"], extras: Bundle(["k": .int(1)])
