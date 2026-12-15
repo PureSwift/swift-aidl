@@ -276,7 +276,8 @@ public struct Gainmap: BinderParcelable, Equatable, Sendable {
     }
 
     public init(from reader: inout Parcel.Reader) throws {
-        self.init(contents: try reader.readPresent(Bitmap.self))
+        // The image is a bitmap, which can have a gain map of its own.
+        self.init(contents: try Nesting.deeper(&reader) { try $0.readPresent(Bitmap.self) })
         func rgb() throws -> [Float] { [try reader.readFloat(), try reader.readFloat(), try reader.readFloat()] }
         ratioMin = try rgb()
         ratioMax = try rgb()

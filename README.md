@@ -285,6 +285,10 @@ release before the first transaction, for example
   driver. `CharSequence`, like text in a `Bundle`, is sent unstyled, and styled
   text cannot be read.
 
+Types that can contain their own kind, such as bundles in bundles or an intent
+in another's clip data, are read up to 24 levels deep. Anything deeper throws
+`ParcelNestingError`, so that a sender cannot overflow the reader's stack.
+
 Pass `--framework-parcelables`, or set the plugin's `frameworkParcelables` to
 `true`, to register all of them and import `AndroidFramework` in the generated
 source. Add the `AndroidFramework` product to the target that compiles the

@@ -165,7 +165,7 @@ public struct RemoteViews: BinderParcelable, Equatable, Sendable {
     }
 
     public init(from reader: inout Parcel.Reader) throws {
-        self = try Self.squashing(reading: &reader) { try Self.readRoot(from: &$0, depth: 0).views }
+        self = try Self.squashing(reading: &reader) { try Self.readRoot(from: &$0).views }
     }
 
     public func write(to parcel: inout Parcel) throws {
@@ -197,9 +197,6 @@ public enum RemoteViewsError: Error, Equatable, Sendable {
 
     /// More than 16 views in ``RemoteViews/Content/sizes(_:)``.
     case tooManySizes(Int)
-
-    /// Views nested more than ``RemoteViews/maximumDepth`` deep.
-    case nestedTooDeeply
 }
 
 // MARK: - Wire format
@@ -211,11 +208,6 @@ extension RemoteViews {
         static let orientations: Int32 = 1
         static let sizes: Int32 = 2
     }
-
-    /// Java allows ten levels of nested views, counting afresh inside each
-    /// collection. Counting them together bounds what a sender can make the
-    /// reader recurse.
-    static let maximumDepth = 20
 
     /// Java's `MAX_INIT_VIEW_COUNT`.
     private static let maximumSizes = 16
@@ -236,7 +228,7 @@ extension RemoteViews {
     /// Outermost views, which carry the bitmaps of everything inside them, and
     /// those bitmaps.
     static func readRoot(
-        from reader: inout Parcel.Reader, depth: Int
+        from reader: inout Parcel.Reader
     ) throws -> (views: RemoteViews, bitmaps: [Bitmap?]) {
         let mode = try reader.readInt32()
         let bitmaps = try reader.readArray { try $0.readPresent(Bitmap.self) } ?? []
@@ -245,31 +237,38 @@ extension RemoteViews {
             cache = try reader.readArray { reader in
                 CachedCollection(
                     intentId: try reader.readInt32(), intentUri: try reader.readString8(),
-                    items: try RemoteCollectionItems(from: &reader, bitmaps: bitmaps, depth: depth + 1)
+                    items: try RemoteCollectionItems(from: &reader, bitmaps: bitmaps)
                 )
             } ?? []
         }
-        var views = try RemoteViews(mode: mode, from: &reader, bitmaps: bitmaps, inherited: [], depth: depth)
+        var views = try RemoteViews(mode: mode, from: &reader, bitmaps: bitmaps, inherited: [])
         views.collectionCache = cache
         return (views, bitmaps)
     }
 
     /// Views inside others, whose bitmaps are in `bitmaps`.
     init(
-        childFrom reader: inout Parcel.Reader, bitmaps: [Bitmap?], inherited: [ApplicationInfo], depth: Int
+        childFrom reader: inout Parcel.Reader, bitmaps: [Bitmap?], inherited: [ApplicationInfo]
     ) throws {
         let mode = try reader.readInt32()
-        try self.init(mode: mode, from: &reader, bitmaps: bitmaps, inherited: inherited, depth: depth)
+        try self.init(mode: mode, from: &reader, bitmaps: bitmaps, inherited: inherited)
     }
 
     private init(
-        mode: Int32, from reader: inout Parcel.Reader, bitmaps: [Bitmap?], inherited: [ApplicationInfo], depth: Int
+        mode: Int32, from reader: inout Parcel.Reader, bitmaps: [Bitmap?], inherited: [ApplicationInfo]
     ) throws {
-        guard depth <= Self.maximumDepth else { throw RemoteViewsError.nestedTooDeeply }
+        self = try Nesting.deeper(&reader) {
+            try Self(contentsOf: mode, from: &$0, bitmaps: bitmaps, inherited: inherited)
+        }
+    }
+
+    private init(
+        contentsOf mode: Int32, from reader: inout Parcel.Reader, bitmaps: [Bitmap?], inherited: [ApplicationInfo]
+    ) throws {
         let release = AndroidRelease.current
         switch mode {
         case Mode.layout:
-            self.init(.layout(try Layout(from: &reader, bitmaps: bitmaps, inherited: inherited, depth: depth)))
+            self.init(.layout(try Layout(from: &reader, bitmaps: bitmaps, inherited: inherited)))
         case Mode.sizes where release >= .android12:
             let count = try reader.readInt32()
             guard count >= 0 else { throw ParcelError.invalidLength(count) }
@@ -277,17 +276,16 @@ extension RemoteViews {
             var views = [RemoteViews]()
             for _ in 0 ..< count {
                 views.append(try RemoteViews(
-                    childFrom: &reader, bitmaps: bitmaps, inherited: views.last?.applications ?? inherited,
-                    depth: depth + 1
+                    childFrom: &reader, bitmaps: bitmaps, inherited: views.last?.applications ?? inherited
                 ))
             }
             self.init(.sizes(views))
         case Mode.orientations:
             let landscape = try RemoteViews(
-                childFrom: &reader, bitmaps: bitmaps, inherited: inherited, depth: depth + 1
+                childFrom: &reader, bitmaps: bitmaps, inherited: inherited
             )
             let portrait = try RemoteViews(
-                childFrom: &reader, bitmaps: bitmaps, inherited: landscape.applications, depth: depth + 1
+                childFrom: &reader, bitmaps: bitmaps, inherited: landscape.applications
             )
             self.init(.orientations(landscape: landscape, portrait: portrait))
         default:
@@ -369,7 +367,7 @@ extension RemoteViews {
 extension RemoteViews.Layout {
 
     init(
-        from reader: inout Parcel.Reader, bitmaps: [Bitmap?], inherited: [ApplicationInfo], depth: Int
+        from reader: inout Parcel.Reader, bitmaps: [Bitmap?], inherited: [ApplicationInfo]
     ) throws {
         let release = AndroidRelease.current
         applications = try Self.readApplication(from: &reader, inherited: inherited)
@@ -382,7 +380,7 @@ extension RemoteViews.Layout {
         actions = []
         for _ in 0 ..< max(0, try reader.readInt32()) {
             actions.append(try RemoteViews.Action(
-                from: &reader, bitmaps: bitmaps, applications: applications, depth: depth
+                from: &reader, bitmaps: bitmaps, applications: applications
             ))
         }
     }
@@ -436,7 +434,7 @@ extension RemoteViews.Layout {
 extension RemoteViews.RemoteCollectionItems: BinderParcelable {
 
     public init(from reader: inout Parcel.Reader) throws {
-        try self.init(from: &reader, bitmaps: nil, depth: 0)
+        try self.init(from: &reader, bitmaps: nil)
     }
 
     public func write(to parcel: inout Parcel) throws {
@@ -444,11 +442,11 @@ extension RemoteViews.RemoteCollectionItems: BinderParcelable {
     }
 
     /// - Parameter bitmaps: Those of the views the items are attached to, if any.
-    init(from reader: inout Parcel.Reader, bitmaps: [Bitmap?]?, depth: Int) throws {
+    init(from reader: inout Parcel.Reader, bitmaps: [Bitmap?]?) throws {
         self = try RemoteViews.squashing(reading: &reader) { reader in
             AndroidRelease.current >= .android13
-                ? try Self(sharedFrom: &reader, bitmaps: bitmaps, depth: depth)
-                : try Self(separateFrom: &reader, depth: depth)
+                ? try Self(sharedFrom: &reader, bitmaps: bitmaps)
+                : try Self(separateFrom: &reader)
         }
     }
 
@@ -463,7 +461,7 @@ extension RemoteViews.RemoteCollectionItems: BinderParcelable {
     }
 
     /// Android 12, where each item is written as outermost views.
-    private init(separateFrom reader: inout Parcel.Reader, depth: Int) throws {
+    private init(separateFrom reader: inout Parcel.Reader) throws {
         let count = try reader.readInt32()
         let ids = try reader.readInt64Array() ?? []
         guard Int(count) == ids.count else { throw ParcelError.invalidLength(count) }
@@ -473,7 +471,7 @@ extension RemoteViews.RemoteCollectionItems: BinderParcelable {
         for id in ids {
             let marker = try reader.readInt32()
             guard marker != 0 else { throw ParcelError.invalidLength(marker) }
-            items.append(Item(id: id, views: try RemoteViews.readRoot(from: &reader, depth: depth).views))
+            items.append(Item(id: id, views: try RemoteViews.readRoot(from: &reader).views))
         }
         self.init(items)
         hasStableIds = try reader.readBool()
@@ -490,7 +488,7 @@ extension RemoteViews.RemoteCollectionItems: BinderParcelable {
 
     /// Android 13 and later, where the items share the bitmaps of the views
     /// they are attached to, or of the first item.
-    private init(sharedFrom reader: inout Parcel.Reader, bitmaps: [Bitmap?]?, depth: Int) throws {
+    private init(sharedFrom reader: inout Parcel.Reader, bitmaps: [Bitmap?]?) throws {
         let hasStableIds = try reader.readBool()
         let viewTypeCount = try reader.readInt32()
         let count = try reader.readInt32()
@@ -504,10 +502,10 @@ extension RemoteViews.RemoteCollectionItems: BinderParcelable {
             if let shared {
                 items.append(Item(
                     id: id,
-                    views: try RemoteViews(childFrom: &reader, bitmaps: shared, inherited: [], depth: depth)
+                    views: try RemoteViews(childFrom: &reader, bitmaps: shared, inherited: [])
                 ))
             } else {
-                let first = try RemoteViews.readRoot(from: &reader, depth: depth)
+                let first = try RemoteViews.readRoot(from: &reader)
                 shared = first.bitmaps
                 items.append(Item(id: id, views: first.views))
             }

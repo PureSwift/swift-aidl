@@ -33,18 +33,37 @@ public struct ClipData: BinderParcelable, Equatable, Sendable {
         let icon = try reader.readInt32() != 0 ? try Bitmap(from: &reader) : nil
         var items: [Item] = []
         for _ in 0 ..< max(try reader.readInt32(), 0) {
-            var item = Item(text: try reader.readCharSequence())
-            item.htmlText = try reader.readString8()
-            item.intent = try reader.readPresent(Intent.self)
-            if release >= .android15 { item.intentSender = try reader.readPresent(IntentSender.self) }
-            item.uri = try reader.readPresent(Uri.self)
-            if release >= .android12 {
-                item.activityInfo = try reader.readPresent(ActivityInfo.self)
-                item.textLinks = try reader.readPresent(TextLinks.self)
-            }
-            items.append(item)
+            items.append(try Self.readItem(from: &reader, release))
         }
         self.init(description: description, items: items, icon: icon)
+    }
+
+    @inline(never)
+    private static func readItem(from reader: inout Parcel.Reader, _ release: AndroidRelease) throws -> Item {
+        var item = Item(text: try reader.readCharSequence())
+        item.htmlText = try reader.readString8()
+        item.intent = try reader.readPresent(Intent.self)
+        try readRest(of: &item, from: &reader, release)
+        return item
+    }
+
+    /// The fields after the intent, read apart so that clips nested in intents
+    /// take little stack.
+    @inline(never)
+    private static func readRest(
+        of item: inout Item, from reader: inout Parcel.Reader, _ release: AndroidRelease
+    ) throws {
+        if release >= .android15 { item.intentSender = try reader.readPresent(IntentSender.self) }
+        item.uri = try reader.readPresent(Uri.self)
+        if release >= .android12 {
+            item.activityInfos = try readActivityInfo(from: &reader)
+            item.textLinks = try reader.readPresent(TextLinks.self)
+        }
+    }
+
+    @inline(never)
+    private static func readActivityInfo(from reader: inout Parcel.Reader) throws -> [ActivityInfo] {
+        try reader.readInt32() != 0 ? [try ActivityInfo(from: &reader)] : []
     }
 
     public func write(to parcel: inout Parcel) throws {
@@ -83,7 +102,13 @@ public struct ClipData: BinderParcelable, Equatable, Sendable {
 
         /// The activity that handles ``intent``, which the system sets on
         /// clips it sends. Android 12 added it, as it did the next.
-        public var activityInfo: ActivityInfo?
+        public var activityInfo: ActivityInfo? {
+            get { activityInfos.first }
+            set { activityInfos = newValue.map { [$0] } ?? [] }
+        }
+
+        /// An array, since it is large and an item can be inside its own intent.
+        fileprivate var activityInfos: [ActivityInfo] = []
         public var textLinks: TextLinks?
 
         public init(text: String? = nil, htmlText: String? = nil, intent: Intent? = nil, uri: Uri? = nil) {

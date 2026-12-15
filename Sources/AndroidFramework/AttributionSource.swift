@@ -71,6 +71,10 @@ public struct AttributionSource: BinderParcelable, Sendable {
     }
 
     public init(from reader: inout Parcel.Reader) throws {
+        self = try Nesting.deeper(&reader) { try Self(contentsFrom: &$0) }
+    }
+
+    private init(contentsFrom reader: inout Parcel.Reader) throws {
         self.init()
         let start = reader.offset
         let size = try reader.readInt32()
@@ -95,13 +99,26 @@ public struct AttributionSource: BinderParcelable, Sendable {
         // The size comes first but depends on the fields, and a binder token
         // must be written where it lands so its object offset is recorded. So
         // measure the fields in a scratch parcel, then write them for real.
-        var fields = Parcel()
-        try writeFields(to: &fields)
-        parcel.append(Int32(4 + fields.count))
-        try writeFields(to: &parcel)
+        parcel.append(Int32(size))
+        writeOwnFields(to: &parcel)
+        parcel.append(Int32(next.count))
+        for source in next {
+            parcel.append(Int32(1))
+            try source.write(to: &parcel)
+        }
     }
 
-    private func writeFields(to parcel: inout Parcel) throws {
+    /// The size written before the fields, which it includes. The sources in
+    /// ``next`` are measured the same way rather than written, since each would
+    /// write its own twice, doubling the work at every level.
+    private var size: Int {
+        var fields = Parcel()
+        writeOwnFields(to: &fields)
+        return 4 + fields.count + 4 + next.reduce(0) { $0 + 4 + $1.size }
+    }
+
+    /// The fields before ``next``.
+    private func writeOwnFields(to parcel: inout Parcel) {
         parcel.append(pid)
         parcel.append(uid)
         parcel.append(deviceID)
@@ -113,11 +130,6 @@ public struct AttributionSource: BinderParcelable, Sendable {
             for permission in renouncedPermissions { parcel.append(permission) }
         } else {
             parcel.append(Int32(-1))
-        }
-        parcel.append(Int32(next.count))
-        for source in next {
-            parcel.append(Int32(1))
-            try source.write(to: &parcel)
         }
     }
 }

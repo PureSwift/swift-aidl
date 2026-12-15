@@ -12,7 +12,13 @@ public struct ComponentInfo: BinderParcelable, Equatable, Sendable {
     public var item: PackageItemInfo
 
     /// The application the component belongs to.
-    public var applicationInfo: ApplicationInfo
+    public var applicationInfo: ApplicationInfo {
+        get { applications[0] }
+        set { applications = [newValue] }
+    }
+
+    /// Always one, in an array since it is large.
+    private var applications: [ApplicationInfo]
 
     public var processName: String?
     public var splitName: String?
@@ -24,7 +30,7 @@ public struct ComponentInfo: BinderParcelable, Equatable, Sendable {
 
     public init(_ item: PackageItemInfo = PackageItemInfo(), applicationInfo: ApplicationInfo = ApplicationInfo()) {
         self.item = item
-        self.applicationInfo = applicationInfo
+        self.applications = [applicationInfo]
     }
 
     public init(from reader: inout Parcel.Reader) throws {

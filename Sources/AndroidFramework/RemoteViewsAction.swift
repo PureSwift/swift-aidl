@@ -254,7 +254,7 @@ extension RemoteViews.Action {
 
     /// - Parameter applications: That of the layout the action is in, if any.
     init(
-        from reader: inout Parcel.Reader, bitmaps: [Bitmap?], applications: [ApplicationInfo], depth: Int
+        from reader: inout Parcel.Reader, bitmaps: [Bitmap?], applications: [ApplicationInfo]
     ) throws {
         let tag = try reader.readInt32()
         guard Self.isSupported(tag) else { throw RemoteViewsError.unsupportedAction(tag) }
@@ -262,11 +262,11 @@ extension RemoteViews.Action {
         // them takes little stack.
         switch tag {
         case 4:
-            self = try Self.readAddViews(from: &reader, bitmaps: bitmaps, applications: applications, depth: depth)
+            self = try Self.readAddViews(from: &reader, bitmaps: bitmaps, applications: applications)
         case 15:
-            self = try Self.readAdapterList(from: &reader, depth: depth)
+            self = try Self.readAdapterList(from: &reader)
         case 31:
-            self = try Self.readCollection(from: &reader, bitmaps: bitmaps, depth: depth)
+            self = try Self.readCollection(from: &reader, bitmaps: bitmaps)
         default:
             self = try Self.readFlat(tag, from: &reader, bitmaps: bitmaps)
         }
@@ -274,30 +274,30 @@ extension RemoteViews.Action {
 
     @inline(never)
     private static func readAddViews(
-        from reader: inout Parcel.Reader, bitmaps: [Bitmap?], applications: [ApplicationInfo], depth: Int
+        from reader: inout Parcel.Reader, bitmaps: [Bitmap?], applications: [ApplicationInfo]
     ) throws -> Self {
         let viewId = try reader.readInt32()
         let index = try reader.readInt32()
         let stableId = AndroidRelease.current >= .android12 ? try reader.readInt32() : -1
         return .addViews(
             viewId: viewId, index: index, stableId: stableId,
-            try RemoteViews(childFrom: &reader, bitmaps: bitmaps, inherited: applications, depth: depth + 1)
+            try RemoteViews(childFrom: &reader, bitmaps: bitmaps, inherited: applications)
         )
     }
 
     @inline(never)
-    private static func readAdapterList(from reader: inout Parcel.Reader, depth: Int) throws -> Self {
+    private static func readAdapterList(from reader: inout Parcel.Reader) throws -> Self {
         let viewId = try reader.readInt32()
         let viewTypeCount = try reader.readInt32()
         let views = try reader.readArray { reader in
-            try reader.readInt32() != 0 ? try RemoteViews.readRoot(from: &reader, depth: depth + 1).views : nil
+            try reader.readInt32() != 0 ? try RemoteViews.readRoot(from: &reader).views : nil
         }
         return .setAdapterList(viewId: viewId, viewTypeCount: viewTypeCount, views?.compactMap { $0 })
     }
 
     @inline(never)
     private static func readCollection(
-        from reader: inout Parcel.Reader, bitmaps: [Bitmap?], depth: Int
+        from reader: inout Parcel.Reader, bitmaps: [Bitmap?]
     ) throws -> Self {
         let release = AndroidRelease.current
         let viewId = try reader.readInt32()
@@ -315,7 +315,7 @@ extension RemoteViews.Action {
             let marker = try reader.readInt32()
             guard marker != 0 else { throw ParcelError.invalidLength(marker) }
         }
-        let items = try RemoteViews.RemoteCollectionItems(from: &reader, bitmaps: bitmaps, depth: depth + 1)
+        let items = try RemoteViews.RemoteCollectionItems(from: &reader, bitmaps: bitmaps)
         return .setCollection(
             viewId: viewId, source: .items(items), intentId: intentId, isReplacedIntoAction: isReplaced
         )

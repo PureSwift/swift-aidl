@@ -43,6 +43,10 @@ public struct HealthStats: BinderParcelable, Hashable, Sendable {
     }
 
     public init(from reader: inout Parcel.Reader) throws {
+        self = try Nesting.deeper(&reader) { try Self(contentsFrom: &$0) }
+    }
+
+    private init(contentsFrom reader: inout Parcel.Reader) throws {
         dataType = try reader.readString()
         timer = try Self.readMap(from: &reader) { try TimerStat(from: &$0) }
         measurement = try Self.readMap(from: &reader) { try $0.readInt64() }

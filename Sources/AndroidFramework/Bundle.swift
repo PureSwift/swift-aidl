@@ -38,6 +38,10 @@ public struct Bundle: BinderParcelable, Sendable, Equatable {
     }
 
     public init(from reader: inout Parcel.Reader) throws {
+        self = try Nesting.deeper(&reader) { try Self(contentsFrom: &$0) }
+    }
+
+    private init(contentsFrom reader: inout Parcel.Reader) throws {
         let length = try reader.readInt32()
         guard length != 0 else {
             self.init()
@@ -65,20 +69,34 @@ public struct Bundle: BinderParcelable, Sendable, Equatable {
             return
         }
         // The length comes first but a binder value must be written where it
-        // lands, so measure the map in a scratch parcel, then write it.
-        var map = Parcel()
-        try writeMap(to: &map)
-        parcel.append(Int32(map.count))
+        // lands, so measure the map, then write it.
+        parcel.append(Int32(try mapSize()))
         parcel.append(Self.magic)
-        try writeMap(to: &parcel)
-    }
-
-    private func writeMap(to parcel: inout Parcel) throws {
         parcel.append(Int32(values.count))
         for key in values.keys.sorted() {
             parcel.append(key)
             try values[key]!.write(to: &parcel)
         }
+    }
+
+    /// The size of the entry count and the entries. Nested bundles are measured
+    /// the same way rather than written, since each would write its contents
+    /// twice, doubling the work at every level.
+    private func mapSize() throws -> Int {
+        var size = 4
+        for (key, value) in values {
+            var entry = Parcel()
+            entry.append(key)
+            switch value {
+            case let .bundle(bundle), let .persistableBundle(bundle):
+                // The type, then an empty bundle or a length, magic and map.
+                size += 4 + (bundle.isEmpty ? 4 : 8 + (try bundle.mapSize()))
+            default:
+                try value.write(to: &entry)
+            }
+            size += entry.count
+        }
+        return size
     }
 
     /// `'BNDL'`, written by Java.
@@ -203,7 +221,7 @@ extension Bundle.Value {
         if ValueType.lengthPrefixed.contains(type) {
             guard AndroidRelease.current >= .android13 else {
                 var end = reader
-                try Self.skip(type, in: &end)
+                try Nesting.deeper(&end) { try Self.skip(type, in: &$0) }
                 self = .lengthPrefixed(type: type, bytes: Array(try reader.read(count: end.offset - reader.offset)))
                 return
             }
@@ -212,6 +230,20 @@ extension Bundle.Value {
             self = .lengthPrefixed(type: type, bytes: Array(try reader.read(count: Int(length))))
             return
         }
+        switch type {
+        case ValueType.bundle:
+            self = try Self.readBundle(from: &reader).map(Self.bundle) ?? .null
+        case ValueType.persistableBundle:
+            self = try Self.readBundle(from: &reader).map(Self.persistableBundle) ?? .null
+        default:
+            self = try Self(flat: type, from: &reader)
+        }
+    }
+
+    /// A value that holds no others, read apart from ones that do so that
+    /// nesting them takes little stack.
+    @inline(never)
+    private init(flat type: Int32, from reader: inout Parcel.Reader) throws {
         switch type {
         case ValueType.null:
             self = .null
@@ -233,10 +265,6 @@ extension Bundle.Value {
             self = .double(try reader.read(bitPattern: Double.self))
         case ValueType.boolean:
             self = .bool(try reader.readInt32() != 0)
-        case ValueType.bundle:
-            self = try Self.readBundle(from: &reader).map(Self.bundle) ?? .null
-        case ValueType.persistableBundle:
-            self = try Self.readBundle(from: &reader).map(Self.persistableBundle) ?? .null
         case ValueType.binder:
             self = .binder(try reader.readStrongBinder())
         case ValueType.charSequence:
@@ -276,6 +304,22 @@ extension Bundle.Value {
 
     func write(to parcel: inout Parcel) throws {
         switch self {
+        case let .bundle(value):
+            parcel.append(ValueType.bundle)
+            try value.write(to: &parcel)
+        case let .persistableBundle(value):
+            parcel.append(ValueType.persistableBundle)
+            try value.write(to: &parcel)
+        default:
+            try writeFlat(to: &parcel)
+        }
+    }
+
+    @inline(never)
+    private func writeFlat(to parcel: inout Parcel) throws {
+        switch self {
+        case .bundle, .persistableBundle:
+            break
         case .null:
             parcel.append(ValueType.null)
         case let .string(value):
@@ -305,12 +349,6 @@ extension Bundle.Value {
         case let .bool(value):
             parcel.append(ValueType.boolean)
             parcel.append(Int32(value ? 1 : 0))
-        case let .bundle(value):
-            parcel.append(ValueType.bundle)
-            try value.write(to: &parcel)
-        case let .persistableBundle(value):
-            parcel.append(ValueType.persistableBundle)
-            try value.write(to: &parcel)
         case let .binder(value):
             parcel.append(ValueType.binder)
             parcel.appendStrongBinder(value)

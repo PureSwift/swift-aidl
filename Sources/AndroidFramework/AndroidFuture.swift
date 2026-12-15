@@ -254,7 +254,8 @@ public extension AndroidFuture {
             let message = try reader.readString()
             let stackTrace = try reader.readString() ?? ""
             return RemoteError(
-                className: className, message: message, stackTrace: stackTrace, cause: try read(from: &reader)
+                className: className, message: message, stackTrace: stackTrace,
+                cause: try Nesting.deeper(&reader) { try read(from: &$0) }
             )
         }
 

@@ -144,6 +144,20 @@ public struct Notification: BinderParcelable, Equatable, Sendable {
     }
 
     public init(from reader: inout Parcel.Reader) throws {
+        self = try Nesting.deeper(&reader) { try Self(contentsFrom: &$0) }
+    }
+
+    private init(contentsFrom reader: inout Parcel.Reader) throws {
+        // In parts, so that nested public versions take little stack.
+        self.init()
+        try readStart(from: &reader)
+        publicVersions = try reader.readInt32() != 0 ? [try Notification(from: &reader)] : []
+        try readEnd(from: &reader)
+    }
+
+    /// The fields before the public version.
+    @inline(never)
+    private mutating func readStart(from reader: inout Parcel.Reader) throws {
         _ = try reader.readInt32()  // the version, which Java ignores
         allowlistToken = try reader.readToken()
         when = try reader.readInt64()
@@ -183,7 +197,11 @@ public struct Notification: BinderParcelable, Equatable, Sendable {
         bigContentView = try reader.readPresent(RemoteViews.self)
         headsUpContentView = try reader.readPresent(RemoteViews.self)
         visibility = try reader.readInt32()
-        publicVersion = try reader.readPresent(Notification.self)
+    }
+
+    /// The fields after the public version.
+    @inline(never)
+    private mutating func readEnd(from reader: inout Parcel.Reader) throws {
         color = try reader.readInt32()
         if try reader.readInt32() != 0 { channelId = try reader.readString8() }
         timeoutAfter = try reader.readInt64()
@@ -199,6 +217,14 @@ public struct Notification: BinderParcelable, Equatable, Sendable {
     }
 
     public func write(to parcel: inout Parcel) throws {
+        try writeStart(to: &parcel)
+        parcel.append(Int32(publicVersions.isEmpty ? 0 : 1))
+        for version in publicVersions { try version.write(to: &parcel) }
+        try writeEnd(to: &parcel)
+    }
+
+    @inline(never)
+    private func writeStart(to parcel: inout Parcel) throws {
         parcel.append(Int32(1))
         parcel.appendToken(allowlistToken)
         parcel.append(when)
@@ -237,7 +263,10 @@ public struct Notification: BinderParcelable, Equatable, Sendable {
         try parcel.appendPresent(bigContentView)
         try parcel.appendPresent(headsUpContentView)
         parcel.append(visibility)
-        try parcel.appendPresent(publicVersion)
+    }
+
+    @inline(never)
+    private func writeEnd(to parcel: inout Parcel) throws {
         parcel.append(color)
         parcel.appendPresentString8(channelId)
         parcel.append(timeoutAfter)
