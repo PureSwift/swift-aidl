@@ -36,11 +36,11 @@ public struct ShortcutInfo: BinderParcelable, Equatable, Sendable {
     /// Sent unless ``flags`` has ``keyFieldsOnlyFlag``, as are the fields
     /// that follow.
     public var icon: Icon?
-    public var title: String?
+    public var title: CharSequence?
     public var titleResId: Int32 = 0
-    public var text: String?
+    public var text: CharSequence?
     public var textResId: Int32 = 0
-    public var disabledMessage: String?
+    public var disabledMessage: CharSequence?
     public var disabledMessageResId: Int32 = 0
 
     /// Null entries, which Java allows, are dropped, as they are from
@@ -132,11 +132,11 @@ public struct ShortcutInfo: BinderParcelable, Equatable, Sendable {
         }
         parcel.append(Int32(1))
         try parcel.appendParcelable(icon)
-        parcel.appendCharSequence(title)
+        try parcel.appendCharSequence(title)
         parcel.append(titleResId)
-        parcel.appendCharSequence(text)
+        try parcel.appendCharSequence(text)
         parcel.append(textResId)
-        parcel.appendCharSequence(disabledMessage)
+        try parcel.appendCharSequence(disabledMessage)
         parcel.append(disabledMessageResId)
         try parcel.appendParcelableArray(intents)
         try parcel.appendParcelableArray(intentPersistableExtras)
