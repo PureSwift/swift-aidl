@@ -975,6 +975,38 @@ extension InstanceId: JavaParcelable {
     public static var javaClassName: String { "com.android.internal.logging.InstanceId" }
 }
 
+extension IpPrefix: JavaParcelable {
+    public static var javaClassName: String { "android.net.IpPrefix" }
+}
+
+extension RouteInfo: JavaParcelable {
+    public static var javaClassName: String { "android.net.RouteInfo" }
+}
+
+extension NetworkTemplate: JavaParcelable {
+    public static var javaClassName: String { "android.net.NetworkTemplate" }
+}
+
+extension NetworkPolicy: JavaParcelable {
+    public static var javaClassName: String { "android.net.NetworkPolicy" }
+}
+
+extension VpnConfig: JavaParcelable {
+    public static var javaClassName: String { "com.android.internal.net.VpnConfig" }
+}
+
+extension VpnProfile: JavaParcelable {
+    public static var javaClassName: String { "com.android.internal.net.VpnProfile" }
+}
+
+extension SearchableInfo: JavaParcelable {
+    public static var javaClassName: String { "android.app.SearchableInfo" }
+}
+
+extension AppWidgetProviderInfo: JavaParcelable {
+    public static var javaClassName: String { "android.appwidget.AppWidgetProviderInfo" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
