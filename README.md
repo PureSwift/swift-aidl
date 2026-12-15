@@ -120,20 +120,21 @@ release before the first transaction, for example
   `BluetoothLeBroadcastChannel`, `BluetoothLeAudioCodecConfigMetadata` and
   `BluetoothLeAudioContentMetadata`), `BluetoothLeBroadcastReceiveState`,
   `BluetoothLeBroadcastSettings`, `BluetoothLeCall`, `BluetoothLeScanResult`,
-  `BluetoothLeScanSettings`, `CameraAttributes`, `CinematicEffectRequest`,
-  `CinematicEffectResponse`, `ClassificationsRequest`, `ClipData` (with
-  `ClipDescription`), `CoexUnsafeChannel`, `CompletionInfo`, `ComponentName`,
-  `Condition`, `ContentCaptureOptions`, `ContentSelection`, `ContextHubInfo`
-  (with `MemoryRegion`), `ContextHubMessage`, `ConversationChannel`,
+  `BluetoothLeScanSettings`, `CameraAttributes`, `CapInfo`,
+  `CinematicEffectRequest`, `CinematicEffectResponse`,
+  `ClassificationsRequest`, `ClipData` (with `ClipDescription`),
+  `CoexUnsafeChannel`, `CompletionInfo`, `ComponentName`, `Condition`,
+  `ContentCaptureOptions`, `ContentSelection`, `ContextHubInfo` (with
+  `MemoryRegion`), `ContextHubMessage`, `ConversationChannel`,
   `ConversationStatus`, `CoolingDevice`, `Credential`,
   `CredentialProviderInfo`, `CursorAnchorInfo` (with `SparseRectFArray`,
   `EditorBoundsInfo` and `TextAppearanceInfo`), `DataRemovalRequest`,
   `DataShareRequest`, `DeviceStateInfo` (with `DeviceState`), `DiskInfo`,
-  `DomainSet`, `Face`, `FaceAuthenticateOptions`,
+  `DomainSet`, `DropBoxManager.Entry`, `Face`, `FaceAuthenticateOptions`,
   `FaceSensorPropertiesInternal`, `Fingerprint`, `GameState`,
   `GeofenceHardwareRequestParcelable`, `GetCredentialRequest` (with
   `CredentialOption`), `GetCredentialResponse`, `HdmiDeviceInfo`,
-  `HotwordAudioStream`, `HotwordDetectedResult`,
+  `HealthStatsParceler`, `HotwordAudioStream`, `HotwordDetectedResult`,
   `HotwordDetectionServiceFailure`, `HotwordRejectedResult`, `HubEndpointInfo`
   (with `HubServiceInfo`), `HubMessage`, `ImeTracker.Token`,
   `InputConnectionCommandHeader`, `InputDeviceIdentifier`,
@@ -147,10 +148,15 @@ release before the first transaction, for example
   `NetworkKey` (with `WifiKey`), `NetworkPolicy`, `NetworkScorerAppData`,
   `NetworkTemplate`, `NotificationListenerFilter`,
   `NotificationManager.Policy`, `ObservingDevicePresenceRequest`,
-  `OverlayInfo` (with `OverlayConstraint`), `ParcelableException`,
+  `OptionsCapInfo`, `OptionsCmdId`, `OptionsCmdStatus`, `OptionsSipResponse`,
+  `OverlayInfo` (with `OverlayConstraint`),
+  `PackageInstaller.InstallConstraints`, `ParcelableException`,
   `ParcelDuration`, `ParcelUuid`, `PendingIntent`,
-  `PeriodicAdvertisingParameters`, `Person`, `PrintJobId`, `PrintJobInfo`
-  (with `PrintAttributes`, `PageRange` and `PrintDocumentInfo`), `PrinterId`,
+  `PeriodicAdvertisingParameters`, `Person`, `PresCapInfo`, `PresCmdId`,
+  `PresCmdStatus`, `PresPublishTriggerType`, `PresResInfo`,
+  `PresResInstanceInfo`, `PresRlmiInfo`, `PresServiceInfo`, `PresSipResponse`,
+  `PresSubscriptionState`, `PresTupleInfo`, `PrintJobId`, `PrintJobInfo` (with
+  `PrintAttributes`, `PageRange` and `PrintDocumentInfo`), `PrinterId`,
   `ProgramSelector`, `PublishConfig` (with `WifiAwareDataPathSecurityConfig`),
   `Query` (search), `RadioManager.BandConfig`, `RecommendationInfo`, `Rect`,
   `RectF`, `Region`, `RemoteLockscreenValidationResult`, `ResolverTarget`,
@@ -173,10 +179,10 @@ release before the first transaction, for example
   `TaskFragmentCreationParams`, `TaskFragmentAnimationParams` and
   `TaskFragmentOrganizerToken`), `Temperature`, `TextAttribute`,
   `TextClassificationSessionId`, `TextInfo`, `TextLinks`, `TexturedMesh`,
-  `Tile`, `Time`, `TouchCalibration`, `UnixEpochTime`, `Uri`, `UsageEvents`,
-  `UsageEventsQuery`, `UsbAccessory`, `UsbDevice` (with `UsbConfiguration`,
-  `UsbInterface` and `UsbEndpoint`), `UserHandle`, `UserInfo`,
-  `VerifyCredentialResponse`, `VersionedPackage`, `VirtualDevice`,
+  `Tile`, `Time`, `TimerStat`, `TouchCalibration`, `UceLong`, `UnixEpochTime`,
+  `Uri`, `UsageEvents`, `UsageEventsQuery`, `UsbAccessory`, `UsbDevice` (with
+  `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`), `UserHandle`,
+  `UserInfo`, `VerifyCredentialResponse`, `VersionedPackage`, `VirtualDevice`,
   `VirtualKeyEvent`, `VisualQueryAttentionResult`,
   `VisualQueryDetectedResult`, `VisualQueryDetectionServiceFailure`,
   `VoiceInteractor.PickOptionRequest.Option`, `VoiceInteractor.Prompt`,
@@ -185,10 +191,11 @@ release before the first transaction, for example
   `WifiActivityEnergyInfo`, `WifiConfiguration` (with `WifiEnterpriseConfig`
   and `SecurityParams`), `WifiNetworkSelectionConfig`, `WifiP2pInfo`,
   `WifiP2pGroup` (with `WifiP2pDevice` and `WifiP2pWfdInfo`),
-  `WifiScanner.ScanSettings`, `WifiScanResult` (with `MloLink`), `WifiSsid`,
-  `WindowContainerTransaction` (with `InsetsFrameProvider`), and `WorkSource`.
-  The two `ScanResult`s and Bluetooth's `ScanSettings` are named for their
-  package, since Java uses each name in both Bluetooth and Wi-Fi.
+  `WifiScanner.ScanData`, `WifiScanner.ScanSettings`, `WifiScanResult` (with
+  `MloLink`), `WifiSsid`, `WindowContainerTransaction` (with
+  `InsetsFrameProvider`), and `WorkSource`. The two `ScanResult`s and
+  Bluetooth's `ScanSettings` are named for their package, since Java uses each
+  name in both Bluetooth and Wi-Fi.
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
   `ServiceInfo`, `ProviderInfo`, `ApplicationInfo` and `IntentFilter`, which
   are also usable on their own. An `ApplicationInfo` carrying shared library

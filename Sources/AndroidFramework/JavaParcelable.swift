@@ -1071,6 +1071,98 @@ extension SoundTriggerFailure: JavaParcelable {
     public static var javaClassName: String { "android.service.voice.SoundTriggerFailure" }
 }
 
+extension UceLong: JavaParcelable {
+    public static var javaClassName: String { "com.android.ims.internal.uce.common.UceLong" }
+}
+
+extension StatusCode: JavaParcelable {
+    public static var javaClassName: String { "com.android.ims.internal.uce.common.StatusCode" }
+}
+
+extension CapInfo: JavaParcelable {
+    public static var javaClassName: String { "com.android.ims.internal.uce.common.CapInfo" }
+}
+
+extension OptionsCapInfo: JavaParcelable {
+    public static var javaClassName: String { "com.android.ims.internal.uce.options.OptionsCapInfo" }
+}
+
+extension OptionsCmdId: JavaParcelable {
+    public static var javaClassName: String { "com.android.ims.internal.uce.options.OptionsCmdId" }
+}
+
+extension OptionsCmdStatus: JavaParcelable {
+    public static var javaClassName: String { "com.android.ims.internal.uce.options.OptionsCmdStatus" }
+}
+
+extension OptionsSipResponse: JavaParcelable {
+    public static var javaClassName: String { "com.android.ims.internal.uce.options.OptionsSipResponse" }
+}
+
+extension PresCapInfo: JavaParcelable {
+    public static var javaClassName: String { "com.android.ims.internal.uce.presence.PresCapInfo" }
+}
+
+extension PresCmdId: JavaParcelable {
+    public static var javaClassName: String { "com.android.ims.internal.uce.presence.PresCmdId" }
+}
+
+extension PresCmdStatus: JavaParcelable {
+    public static var javaClassName: String { "com.android.ims.internal.uce.presence.PresCmdStatus" }
+}
+
+extension PresPublishTriggerType: JavaParcelable {
+    public static var javaClassName: String { "com.android.ims.internal.uce.presence.PresPublishTriggerType" }
+}
+
+extension PresResInfo: JavaParcelable {
+    public static var javaClassName: String { "com.android.ims.internal.uce.presence.PresResInfo" }
+}
+
+extension PresResInstanceInfo: JavaParcelable {
+    public static var javaClassName: String { "com.android.ims.internal.uce.presence.PresResInstanceInfo" }
+}
+
+extension PresRlmiInfo: JavaParcelable {
+    public static var javaClassName: String { "com.android.ims.internal.uce.presence.PresRlmiInfo" }
+}
+
+extension PresServiceInfo: JavaParcelable {
+    public static var javaClassName: String { "com.android.ims.internal.uce.presence.PresServiceInfo" }
+}
+
+extension PresSipResponse: JavaParcelable {
+    public static var javaClassName: String { "com.android.ims.internal.uce.presence.PresSipResponse" }
+}
+
+extension PresSubscriptionState: JavaParcelable {
+    public static var javaClassName: String { "com.android.ims.internal.uce.presence.PresSubscriptionState" }
+}
+
+extension PresTupleInfo: JavaParcelable {
+    public static var javaClassName: String { "com.android.ims.internal.uce.presence.PresTupleInfo" }
+}
+
+extension HealthStatsParceler: JavaParcelable {
+    public static var javaClassName: String { "android.os.health.HealthStatsParceler" }
+}
+
+extension TimerStat: JavaParcelable {
+    public static var javaClassName: String { "android.os.health.TimerStat" }
+}
+
+extension DropBoxManager.Entry: JavaParcelable {
+    public static var javaClassName: String { "android.os.DropBoxManager$Entry" }
+}
+
+extension PackageInstaller.InstallConstraints: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.PackageInstaller$InstallConstraints" }
+}
+
+extension WifiScanner.ScanData: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.WifiScanner$ScanData" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
