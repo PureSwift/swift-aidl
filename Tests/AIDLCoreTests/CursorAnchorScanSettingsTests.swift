@@ -29,9 +29,9 @@ import Testing
             insertionMarkerBaseline: 16, insertionMarkerBottom: 20, characterBounds: bounds,
             matrixValues: [1, 0, 0, 0, 1, 0, 0, 0, 1]
         )
-        func head(_ parcel: inout Parcel) {
+        func head(_ parcel: inout Parcel) throws {
             for value: Int32 in [12_345, 2, 2, 0] { parcel.append(value) }
-            parcel.appendCharSequence("hi"); parcel.append(Int32(1))
+            try parcel.appendCharSequence("hi"); parcel.append(Int32(1))
             for value: Float in [20, 0, 16, 20] { parcel.appendFloat(value) }
         }
         func boundsBody(_ parcel: inout Parcel) {
@@ -40,13 +40,13 @@ import Testing
         }
         let matrix: [Float] = [1, 0, 0, 0, 1, 0, 0, 0, 1]
         try Self.check(info, on: .android12) {
-            head(&$0); $0.append("android.view.inputmethod.SparseRectFArray"); boundsBody(&$0)
+            try head(&$0); $0.append("android.view.inputmethod.SparseRectFArray"); boundsBody(&$0)
             $0.appendFloatArray(matrix)
         }
         let editor = RectF(left: 0, top: 0, right: 100, bottom: 40)
         info.editorBoundsInfo = EditorBoundsInfo(hashCode: 7, editorBounds: editor)
         try Self.check(info, on: .android13) {
-            head(&$0); $0.append("android.view.inputmethod.SparseRectFArray"); boundsBody(&$0)
+            try head(&$0); $0.append("android.view.inputmethod.SparseRectFArray"); boundsBody(&$0)
             $0.append(Int32(1)); $0.append(Int32(7)); $0.append(Int32(1)); try editor.write(to: &$0); $0.append(Int32(0))
             $0.appendFloatArray(matrix)
         }
@@ -57,7 +57,7 @@ import Testing
         info.visibleLineBounds = [0, 0, 100, 20]
         info.textAppearanceInfo = appearance
         try Self.check(info, on: .android14) {
-            head(&$0); $0.append(Int32(1)); boundsBody(&$0)
+            try head(&$0); $0.append(Int32(1)); boundsBody(&$0)
             $0.append(Int32(1)); $0.append(Int32(7)); $0.append(Int32(1)); try editor.write(to: &$0); $0.append(Int32(0))
             $0.appendFloatArray(matrix); $0.appendFloatArray([0, 0, 100, 20])
             $0.append(Int32(1)); $0.appendFloat(42); try LocaleList("en-US").write(to: &$0); $0.append(false)
