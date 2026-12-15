@@ -49,6 +49,13 @@ the reply has been decoded.
 Non-nullable `inout List<String>` and typed-object lists can also change length.
 Two-way methods can declare these lists as `out`. The Swift stub receives
 empty lists, and the proxy replaces the caller's lists from the reply.
+Non-nullable primitive and enum arrays can be `out` too. The proxy sends only
+the length of the caller's array, so pass one as long as the result should be.
+The stub receives an array of zeros, of at most 1,000,000 elements as in Java.
+Two-way methods can also have `out` and `inout` parcelables and unions. An
+`out` one is always an optional `inout` parameter in Swift: the stub receives
+`nil`, and the caller's value becomes what the service set, or `nil` if it set
+nothing.
 `String[]` and `List<String>` map to `[String]`. Their `@nullable` forms
 map to `[String?]?` and preserve null elements.
 Arrays and lists of generated parcelables and unions use Binder typed-object
