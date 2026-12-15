@@ -3,13 +3,13 @@ import Binder
 /// `android.content.pm.ModuleInfo`: a system module, such as an APEX.
 ///
 /// Matches `ModuleInfo.writeToParcel` for ``AndroidRelease/current``: the
-/// name as a `CharSequence` (plain text only), the package name as a string,
+/// name as a `CharSequence`, the package name as a string,
 /// whether it is hidden as an `int32`, the APEX module name as a string,
 /// then, from Android 15, the packages of the APKs in the APEX with
 /// `writeStringList`.
 public struct ModuleInfo: BinderParcelable, Hashable, Sendable {
 
-    public var name: String?
+    public var name: CharSequence?
     public var packageName: String?
     public var isHidden: Bool
     public var apexModuleName: String?
@@ -18,7 +18,7 @@ public struct ModuleInfo: BinderParcelable, Hashable, Sendable {
     public var apkInApexPackageNames: [String?]?
 
     public init(
-        name: String?, packageName: String?, isHidden: Bool = false, apexModuleName: String? = nil,
+        name: CharSequence?, packageName: String?, isHidden: Bool = false, apexModuleName: String? = nil,
         apkInApexPackageNames: [String?]? = nil
     ) {
         self.name = name
@@ -37,7 +37,7 @@ public struct ModuleInfo: BinderParcelable, Hashable, Sendable {
     }
 
     public func write(to parcel: inout Parcel) throws {
-        parcel.appendCharSequence(name)
+        try parcel.appendCharSequence(name)
         parcel.appendOptionalString(packageName)
         parcel.append(isHidden)
         parcel.appendOptionalString(apexModuleName)
