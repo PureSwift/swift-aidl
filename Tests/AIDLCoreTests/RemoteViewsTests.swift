@@ -52,11 +52,11 @@ import Testing
     }
 
     /// The application as first written: its fields behind a squashing marker,
-    /// and a presence marker except on 13 and 14. Returns the position of the
-    /// fields.
+    /// and a presence marker except from 12L through 14. Returns the position of
+    /// the fields.
     @discardableResult
     private func appendApplication(to parcel: inout Parcel, _ release: AndroidRelease) throws -> Int {
-        if release < .android13 || release >= .android15 { parcel.append(Int32(1)) }
+        if release < .android12L || release >= .android15 { parcel.append(Int32(1)) }
         let position = parcel.bytes.count + 4
         try application.write(to: &parcel)
         return position
@@ -64,7 +64,7 @@ import Testing
 
     /// The application as nested views refer to it.
     private func appendRepeatedApplication(_ first: Int, to parcel: inout Parcel, _ release: AndroidRelease) {
-        if release < .android13 {
+        if release < .android12L {
             parcel.append(Int32(0))
             return
         }
@@ -487,7 +487,7 @@ import Testing
     @Test(arguments: AndroidRelease.allCases.filter { $0 >= .android12 })
     func collectionItemsMatchJava(release: AndroidRelease) throws {
         try check(items, on: release) { parcel in
-            guard release >= .android13 else { return try appendSeparateItems(to: &parcel) }
+            guard release >= .android12L else { return try appendSeparateItems(to: &parcel) }
             appendSharedHeader(isAttached: false, to: &parcel)
             try appendRoot(0, bitmaps: [red, blue], to: &parcel, release)
             let first = try appendApplication(to: &parcel, release)
@@ -504,11 +504,11 @@ import Testing
             .setCollection(viewId: 9, source: .items(items)),
         ])
         try check(views, on: release) { parcel in
-            try appendRoot(0, bitmaps: release >= .android13 ? [red, blue] : [], to: &parcel, release)
+            try appendRoot(0, bitmaps: release >= .android12L ? [red, blue] : [], to: &parcel, release)
             let first = try appendApplication(to: &parcel, release)
             appendLayout(7, to: &parcel, release)
             parcel.append(Int32(1)); parcel.append(Int32(31)); parcel.append(Int32(9))
-            if release >= .android13 {
+            if release >= .android12L {
                 if release >= .android15 { for value: Int32 in [-1, 0, 0] { parcel.append(value) } }
                 appendSharedHeader(isAttached: true, to: &parcel)
                 for index: Int32 in 0 ..< 2 {
@@ -565,7 +565,7 @@ import Testing
             for value: Int32 in [1, 15, 9, 2, 1, 1] { parcel.append(value) }
             // A list's views are outermost ones, with their own bitmaps.
             try appendRoot(0, bitmaps: [red], to: &parcel, release)
-            if release >= .android13 {
+            if release >= .android12L {
                 appendRepeatedApplication(first, to: &parcel, release)
             } else {
                 try appendApplication(to: &parcel, release)
@@ -620,10 +620,12 @@ import Testing
     }
 
     @Test func rejectsWhatJavaCannotRead() throws {
-        AndroidRelease.$scoped.withValue(.android13) {
-            var parcel = Parcel()
-            #expect(throws: RemoteViewsError.missingApplication) {
-                try RemoteViews(application: nil, layoutId: 1).write(to: &parcel)
+        for release in [AndroidRelease.android12L, .android13, .android14] {
+            AndroidRelease.$scoped.withValue(release) {
+                var parcel = Parcel()
+                #expect(throws: RemoteViewsError.missingApplication) {
+                    try RemoteViews(application: nil, layoutId: 1).write(to: &parcel)
+                }
             }
         }
         AndroidRelease.$scoped.withValue(.android14) {
