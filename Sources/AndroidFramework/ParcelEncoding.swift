@@ -55,6 +55,17 @@ extension Parcel {
         for value in values { append(value) }
     }
 
+    /// `writeList` of strings: a count (`-1` for null), then each as
+    /// `writeValue` writes a string.
+    mutating func appendStringValueList(_ values: [String]?) throws {
+        guard let values else {
+            append(Int32(-1))
+            return
+        }
+        append(Int32(values.count))
+        for value in values { try Bundle.Value.string(value).write(to: &self) }
+    }
+
     /// `writeString8Array`: a count, then each `String8`; `-1` for null.
     mutating func appendString8Array(_ values: [String?]?) {
         guard let values else {
@@ -182,6 +193,17 @@ extension Parcel.Reader {
     /// `createLongArray`.
     mutating func readInt64Array() throws -> [Int64]? {
         try readArray { try $0.readInt64() }
+    }
+
+    /// `readArrayList` of strings. Any other value throws.
+    mutating func readStringValueList() throws -> [String]? {
+        try readArray { reader in
+            let value = try Bundle.Value(from: &reader)
+            guard case let .string(string) = value else {
+                throw ParcelableClassError(expected: "java.lang.String", actual: "\(value)")
+            }
+            return string
+        }
     }
 
     /// `createString8Array`.
