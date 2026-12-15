@@ -12,9 +12,8 @@ import Binder
 /// | 12 | the same as typed objects, then the activity info and text links |
 /// | 15 | adds the intent sender, after the intent |
 ///
-/// Text is a plain `CharSequence`; styled text cannot be read. An ``Intent``
-/// carrying clip data writes it with the release this type follows, not
-/// ``Intent/layout``, which does not distinguish Android 11 from 12.
+/// An ``Intent`` carrying clip data writes it with the release this type
+/// follows, not ``Intent/layout``, which does not distinguish Android 11 from 12.
 public struct ClipData: BinderParcelable, Equatable, Sendable {
 
     public var description: ClipDescription
@@ -77,7 +76,7 @@ public struct ClipData: BinderParcelable, Equatable, Sendable {
         }
         parcel.append(Int32(items.count))
         for item in items {
-            parcel.appendCharSequence(item.text)
+            try parcel.appendCharSequence(item.text)
             parcel.appendString8(item.htmlText)
             try parcel.appendPresent(item.intent)
             if release >= .android15 { try parcel.appendPresent(item.intentSender) }
@@ -92,7 +91,7 @@ public struct ClipData: BinderParcelable, Equatable, Sendable {
     /// `ClipData.Item`: one piece of the clip.
     public struct Item: Equatable, Sendable {
 
-        public var text: String?
+        public var text: CharSequence?
         public var htmlText: String?
         public var intent: Intent?
 
@@ -111,7 +110,7 @@ public struct ClipData: BinderParcelable, Equatable, Sendable {
         fileprivate var activityInfos: [ActivityInfo] = []
         public var textLinks: TextLinks?
 
-        public init(text: String? = nil, htmlText: String? = nil, intent: Intent? = nil, uri: Uri? = nil) {
+        public init(text: CharSequence? = nil, htmlText: String? = nil, intent: Intent? = nil, uri: Uri? = nil) {
             self.text = text
             self.htmlText = htmlText
             self.intent = intent
