@@ -103,13 +103,15 @@ release before the first transaction, for example
 `AndroidRelease.current = AndroidRelease(apiLevel: 34)!`. Android 11 through
 16 are supported, and the default is Android 16.
 
-- `Account`, `Adjustment`, `AdvertiseData` (with `TransportDiscoveryData` and
-  `TransportBlock`), `AdvertisingSetParameters`, `AmbientContextEventRequest`,
-  `AppPredictionContext`, `AppPredictionSessionId`, `AssociationInfo` (with
-  `AssociatedDevice` and `DeviceId`), `AttributionSource`, `AutofillId`,
-  `AutofillValue`, `AutomaticZenRule` (with `ZenPolicy` and
-  `ZenDeviceEffects`), `AwarePairingConfig`, `BatterySaverPolicyConfig`,
-  `BiometricSourceType`, `BluetoothActivityEnergyInfo` (with `UidTraffic`),
+- `Account`, `ActivityPolicyExemption`, `Adjustment`, `AdvertiseData` (with
+  `TransportDiscoveryData` and `TransportBlock`), `AdvertisingSetParameters`,
+  `AmbientContextEventRequest`, `AppPredictionContext`,
+  `AppPredictionSessionId`, `AppTarget`, `AppTargetEvent`, `AppTargetId`,
+  `AssociationInfo` (with `AssociatedDevice` and `DeviceId`),
+  `AttributionSource`, `AutofillId`, `AutofillValue`, `AutomaticZenRule` (with
+  `ZenPolicy` and `ZenDeviceEffects`), `AwarePairingConfig`,
+  `BatterySaverPolicyConfig`, `BiometricSourceType`,
+  `BluetoothActivityEnergyInfo` (with `UidTraffic`),
   `BluetoothAvrcpPlayerSettings`, `BluetoothDevice`, `BluetoothGattService`
   (with its characteristics, descriptors and included services),
   `BluetoothHapPresetInfo`, `BluetoothHeadsetClientCall`,
@@ -118,53 +120,60 @@ release before the first transaction, for example
   `BluetoothLeBroadcastChannel`, `BluetoothLeAudioCodecConfigMetadata` and
   `BluetoothLeAudioContentMetadata`), `BluetoothLeBroadcastReceiveState`,
   `BluetoothLeBroadcastSettings`, `BluetoothLeCall`, `BluetoothLeScanResult`,
-  `BluetoothLeScanSettings`, `ClipData` (with `ClipDescription`),
-  `CoexUnsafeChannel`, `CompletionInfo`, `ComponentName`, `Condition`,
-  `ContentCaptureOptions`, `ContextHubInfo` (with `MemoryRegion`),
-  `ContextHubMessage`, `CoolingDevice`, `CursorAnchorInfo` (with
-  `SparseRectFArray`, `EditorBoundsInfo` and `TextAppearanceInfo`),
-  `DataRemovalRequest`, `DataShareRequest`, `DeviceStateInfo` (with
-  `DeviceState`), `DiskInfo`, `DomainSet`, `Face`, `FaceAuthenticateOptions`,
+  `BluetoothLeScanSettings`, `CameraAttributes`, `CinematicEffectRequest`,
+  `CinematicEffectResponse`, `ClassificationsRequest`, `ClipData` (with
+  `ClipDescription`), `CoexUnsafeChannel`, `CompletionInfo`, `ComponentName`,
+  `Condition`, `ContentCaptureOptions`, `ContentSelection`, `ContextHubInfo`
+  (with `MemoryRegion`), `ContextHubMessage`, `ConversationChannel`,
+  `ConversationStatus`, `CoolingDevice`, `Credential`,
+  `CredentialProviderInfo`, `CursorAnchorInfo` (with `SparseRectFArray`,
+  `EditorBoundsInfo` and `TextAppearanceInfo`), `DataRemovalRequest`,
+  `DataShareRequest`, `DeviceStateInfo` (with `DeviceState`), `DiskInfo`,
+  `DomainSet`, `Face`, `FaceAuthenticateOptions`,
   `FaceSensorPropertiesInternal`, `Fingerprint`, `GameState`,
-  `GetCredentialRequest` (with `CredentialOption`), `HdmiDeviceInfo`,
+  `GeofenceHardwareRequestParcelable`, `GetCredentialRequest` (with
+  `CredentialOption`), `GetCredentialResponse`, `HdmiDeviceInfo`,
   `HotwordDetectionServiceFailure`, `HotwordRejectedResult`, `HubEndpointInfo`
   (with `HubServiceInfo`), `HubMessage`, `ImeTracker.Token`,
   `InputConnectionCommandHeader`, `InputDeviceIdentifier`,
-  `InputMethodSubtype`, `Insets`, `InstantAppRequestInfo`, `IntentSender`,
-  `InterfaceConfiguration`, `IpConfiguration` (with `StaticIpConfiguration`,
-  `LinkAddress` and `ProxyInfo`), `KeyboardLayout`, `KeyEvent`,
-  `KeyguardState`, `Light`, `LightState`, `LockscreenCredential`, `KeySet`,
-  `MacAddress`, `MagnificationSpec`, `ManualTimeZoneSuggestion`, `ModuleInfo`,
-  `NanoAppMessage`, `Network`, `NetworkKey` (with `WifiKey`),
+  `InputMethodSubtype`, `Insets`, `InstanceId`, `InstantAppRequestInfo`,
+  `IntentSender`, `InterfaceConfiguration`, `IpConfiguration` (with
+  `StaticIpConfiguration`, `LinkAddress` and `ProxyInfo`), `KeyboardLayout`,
+  `KeyEvent`, `KeyguardState`, `Light`, `LightState`, `LocaleConfig`,
+  `LockscreenCredential`, `KeySet`, `MacAddress`, `MagnificationSpec`,
+  `ManualTimeSuggestion`, `ManualTimeZoneSuggestion`, `Messenger`,
+  `ModuleInfo`, `NanoAppMessage`, `Network`, `NetworkKey` (with `WifiKey`),
   `NetworkScorerAppData`, `NotificationListenerFilter`,
   `NotificationManager.Policy`, `ObservingDevicePresenceRequest`,
-  `OverlayInfo` (with `OverlayConstraint`), `ParcelDuration`, `ParcelUuid`,
-  `PendingIntent`, `Person`, `PrintJobId`, `PrintJobInfo` (with
-  `PrintAttributes`, `PageRange` and `PrintDocumentInfo`), `PrinterId`,
-  `PublishConfig` (with `WifiAwareDataPathSecurityConfig`), `Query` (search),
-  `RadioManager.BandConfig`, `Rect`, `RectF`, `Region`,
-  `RemoteLockscreenValidationResult`, `ResolverTarget`, `SearchContext`,
-  `SearchSessionId`, `SearchTargetEvent`, `SelectionsRequest`,
-  `SensorPropertiesInternal` (with `ComponentInfoInternal`), `SharedMemory`,
-  `ShortcutInfo`, `SliceSpec`, `SmartspaceConfig`, `SmartspaceSessionId`,
-  `SoftApConfiguration`, `SoundTrigger.GenericSoundModel`, `StatusCode` (IMS
-  UCE), `StorageStats`, `SubscribeConfig`, `SubscriptionPlan` (with
-  `RecurrenceRule`), `Suggestion`, `SyncableFlag`, `SyncAdapterType`,
-  `SyncInfo`, `SyncRequest`, `TaskFragmentOperation` (with
-  `TaskFragmentCreationParams`, `TaskFragmentAnimationParams` and
-  `TaskFragmentOrganizerToken`), `Temperature`, `TextAttribute`,
-  `TextClassificationSessionId`, `TextInfo`, `TextLinks`, `Time`,
-  `TouchCalibration`, `UnixEpochTime`, `Uri`, `UsageEvents`,
-  `UsageEventsQuery`, `UsbAccessory`, `UsbDevice` (with `UsbConfiguration`,
-  `UsbInterface` and `UsbEndpoint`), `UserHandle`, `UserInfo`,
-  `VerifyCredentialResponse`, `VersionedPackage`, `VirtualKeyEvent`,
-  `VisualQueryAttentionResult`, `VisualQueryDetectedResult`,
-  `VisualQueryDetectionServiceFailure`,
+  `OverlayInfo` (with `OverlayConstraint`), `ParcelableException`,
+  `ParcelDuration`, `ParcelUuid`, `PendingIntent`,
+  `PeriodicAdvertisingParameters`, `Person`, `PrintJobId`, `PrintJobInfo`
+  (with `PrintAttributes`, `PageRange` and `PrintDocumentInfo`), `PrinterId`,
+  `ProgramSelector`, `PublishConfig` (with `WifiAwareDataPathSecurityConfig`),
+  `Query` (search), `RadioManager.BandConfig`, `RecommendationInfo`, `Rect`,
+  `RectF`, `Region`, `RemoteLockscreenValidationResult`, `ResolverTarget`,
+  `RssiCurve`, `ScoredNetwork`, `SearchContext`, `SearchSessionId`,
+  `SearchTargetEvent`, `SelectionsRequest`, `SensorPropertiesInternal` (with
+  `ComponentInfoInternal`), `SharedMemory`, `ShortcutInfo`, `SliceSpec`,
+  `SmartspaceConfig`, `SmartspaceSessionId`, `SoftApConfiguration`,
+  `SoundTrigger.GenericSoundModel`, `SpellCheckerInfo`, `SpellCheckerSubtype`,
+  `StatusCode` (IMS UCE), `StorageStats`, `SubscribeConfig`,
+  `SubscriptionPlan` (with `RecurrenceRule`), `Suggestion`, `SyncableFlag`,
+  `SyncAdapterType`, `SyncInfo`, `SyncRequest`, `SyncStatusInfo`,
+  `TaskFragmentOperation` (with `TaskFragmentCreationParams`,
+  `TaskFragmentAnimationParams` and `TaskFragmentOrganizerToken`),
+  `Temperature`, `TextAttribute`, `TextClassificationSessionId`, `TextInfo`,
+  `TextLinks`, `TexturedMesh`, `Tile`, `Time`, `TouchCalibration`,
+  `UnixEpochTime`, `Uri`, `UsageEvents`, `UsageEventsQuery`, `UsbAccessory`,
+  `UsbDevice` (with `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`),
+  `UserHandle`, `UserInfo`, `VerifyCredentialResponse`, `VersionedPackage`,
+  `VirtualDevice`, `VirtualKeyEvent`, `VisualQueryAttentionResult`,
+  `VisualQueryDetectedResult`, `VisualQueryDetectionServiceFailure`,
   `VoiceInteractor.PickOptionRequest.Option`, `VoiceInteractor.Prompt`,
   `WalletServiceEventListenerRequest`, `WallpaperColors`, `WallpaperInfo`,
-  `WebViewProviderInfo`, `WifiConfiguration` (with `WifiEnterpriseConfig` and
-  `SecurityParams`), `WifiNetworkSelectionConfig`, `WifiP2pInfo`,
-  `WifiP2pGroup` (with `WifiP2pDevice` and `WifiP2pWfdInfo`),
+  `WebViewProviderInfo`, `WifiActivityEnergyInfo`, `WifiConfiguration` (with
+  `WifiEnterpriseConfig` and `SecurityParams`), `WifiNetworkSelectionConfig`,
+  `WifiP2pInfo`, `WifiP2pGroup` (with `WifiP2pDevice` and `WifiP2pWfdInfo`),
   `WifiScanner.ScanSettings`, `WifiScanResult` (with `MloLink`), `WifiSsid`,
   `WindowContainerTransaction` (with `InsetsFrameProvider`), and `WorkSource`.
   The two `ScanResult`s and Bluetooth's `ScanSettings` are named for their

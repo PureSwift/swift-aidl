@@ -128,6 +128,15 @@ extension Parcel {
         if let component { try component.write(to: &self) } else { appendNullString() }
     }
 
+    /// `writeBlob`: the length, then the native blob. Always in place, which
+    /// Java reads at any size within the transaction limit, though it writes
+    /// large blobs to shared memory.
+    mutating func appendBlob(_ bytes: [UInt8]) {
+        append(Int32(bytes.count))
+        append(Bitmap.inPlace)
+        appendRaw(bytes)
+    }
+
     /// Append bytes as they are, zero-padded to four.
     mutating func appendRaw(_ bytes: [UInt8]) {
         var padded = bytes
