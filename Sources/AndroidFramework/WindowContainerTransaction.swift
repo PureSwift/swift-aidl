@@ -6,11 +6,11 @@ import Binder
 /// Matches `WindowContainerTransaction.writeToParcel` for
 /// ``AndroidRelease/current``: the changes as a `writeMap` from each
 /// container's binder to its ``Change``, then the hierarchy operations, in
-/// order. Android 11 and 12 write the operations with `writeList`; since 13
-/// they are a typed list, followed by the error callback token and the task
-/// fragment organizer.
+/// order. They are written with `writeList` through Android 12L, and as a typed
+/// list since 13. Android 12L added the error callback token and the task
+/// fragment organizer after them.
 ///
-/// `writeValue` writes each change, and on 11 and 12 each operation, as a
+/// `writeValue` writes each change, and through 12L each operation, as a
 /// `VAL_PARCELABLE` with its Java class name; since Android 13 a change's is
 /// length-prefixed.
 ///
@@ -160,7 +160,8 @@ public struct WindowContainerTransaction: BinderParcelable, Equatable, Sendable 
     /// |---|---|
     /// | 11 | container, reparent target, to top |
     /// | 12 | adds the operation type (first), windowing modes, activity types and launch options |
-    /// | 13 | adds insets types and frame, reparenting the top only, moving adjacent together, and typed activity intent, task fragment creation parameters, pending intent and shortcut |
+    /// | 12L | adds reparenting the top only, moving adjacent together, and typed activity intent, task fragment creation parameters and pending intent |
+    /// | 13 | adds insets types and frame, and the shortcut |
     /// | 14 | the insets become an ``InsetsFrameProvider``; drops moving adjacent together; the creation parameters become a ``TaskFragmentOperation``; adds always on top and reparenting the leaf task if relaunched |
     /// | 15 | adds bounds, including parents and the insets frame owner |
     /// | 16 | adds several containers, app compat options, keyguard state, trimmable from recents, excluded insets types, disabling launch adjacent and safe region bounds |
@@ -190,10 +191,10 @@ public struct WindowContainerTransaction: BinderParcelable, Equatable, Sendable 
         public var insetsFrameOwner: BinderToken?
         public var toTop: Bool = false
 
-        /// Android 13 added it.
+        /// Android 12L added it.
         public var reparentsTopOnly: Bool = false
 
-        /// Android 13 only.
+        /// Android 12L and 13 only.
         public var movesAdjacentTogether: Bool = false
 
         /// Android 12 added it, as it did the next two.
@@ -204,10 +205,10 @@ public struct WindowContainerTransaction: BinderParcelable, Equatable, Sendable 
         /// Android 16 added it.
         public var appCompatOptions: Bundle?
 
-        /// Android 13 added it.
+        /// Android 12L added it.
         public var activityIntent: Intent?
 
-        /// Android 13 only; Android 14 replaced it with
+        /// Android 12L and 13 only; Android 14 replaced it with
         /// ``taskFragmentOperation``.
         public var taskFragmentCreationParams: TaskFragmentCreationParams?
 
@@ -217,8 +218,10 @@ public struct WindowContainerTransaction: BinderParcelable, Equatable, Sendable 
         /// Android 16 added it.
         public var keyguardState: KeyguardState?
 
-        /// Android 13 added it, as it did the next.
+        /// Android 12L added it.
         public var pendingIntent: PendingIntent?
+
+        /// Android 13 added it.
         public var shortcutInfo: ShortcutInfo?
 
         /// Android 14 added it, as it did the next.
@@ -259,14 +262,14 @@ public struct WindowContainerTransaction: BinderParcelable, Equatable, Sendable 
             if release >= .android14 { insetsFrameProvider = try reader.readPresent(InsetsFrameProvider.self) }
             if release >= .android15 { insetsFrameOwner = try reader.readToken() }
             toTop = try reader.readBool()
-            if release >= .android13 { reparentsTopOnly = try reader.readBool() }
-            if release == .android13 { movesAdjacentTogether = try reader.readBool() }
+            if release >= .android12L { reparentsTopOnly = try reader.readBool() }
+            if release >= .android12L, release < .android14 { movesAdjacentTogether = try reader.readBool() }
             guard release >= .android12 else { return }
             windowingModes = try reader.readInt32Array()
             activityTypes = try reader.readInt32Array()
             launchOptions = try reader.readBundle()
             if release >= .android16 { appCompatOptions = try reader.readBundle() }
-            guard release >= .android13 else { return }
+            guard release >= .android12L else { return }
             activityIntent = try reader.readPresent(Intent.self)
             if release >= .android14 {
                 taskFragmentOperation = try reader.readPresent(TaskFragmentOperation.self)
@@ -275,6 +278,7 @@ public struct WindowContainerTransaction: BinderParcelable, Equatable, Sendable 
             }
             if release >= .android16 { keyguardState = try reader.readPresent(KeyguardState.self) }
             pendingIntent = try reader.readPresent(PendingIntent.self)
+            guard release >= .android13 else { return }
             shortcutInfo = try reader.readPresent(ShortcutInfo.self)
             guard release >= .android14 else { return }
             isAlwaysOnTop = try reader.readBool()
@@ -315,14 +319,14 @@ public struct WindowContainerTransaction: BinderParcelable, Equatable, Sendable 
             if release >= .android14 { try parcel.appendPresent(insetsFrameProvider) }
             if release >= .android15 { parcel.appendToken(insetsFrameOwner) }
             parcel.append(toTop)
-            if release >= .android13 { parcel.append(reparentsTopOnly) }
-            if release == .android13 { parcel.append(movesAdjacentTogether) }
+            if release >= .android12L { parcel.append(reparentsTopOnly) }
+            if release >= .android12L, release < .android14 { parcel.append(movesAdjacentTogether) }
             guard release >= .android12 else { return }
             parcel.appendInt32Array(windowingModes)
             parcel.appendInt32Array(activityTypes)
             try parcel.appendBundle(launchOptions)
             if release >= .android16 { try parcel.appendBundle(appCompatOptions) }
-            guard release >= .android13 else { return }
+            guard release >= .android12L else { return }
             try parcel.appendPresent(activityIntent)
             if release >= .android14 {
                 try parcel.appendPresent(taskFragmentOperation)
@@ -331,6 +335,7 @@ public struct WindowContainerTransaction: BinderParcelable, Equatable, Sendable 
             }
             if release >= .android16 { try parcel.appendPresent(keyguardState) }
             try parcel.appendPresent(pendingIntent)
+            guard release >= .android13 else { return }
             try parcel.appendPresent(shortcutInfo)
             guard release >= .android14 else { return }
             parcel.append(isAlwaysOnTop)
@@ -347,7 +352,7 @@ public struct WindowContainerTransaction: BinderParcelable, Equatable, Sendable 
     public var changes: [Entry] = []
     public var hierarchyOps: [HierarchyOp] = []
 
-    /// Android 13 added it, as it did the next.
+    /// Android 12L added it, as it did the next.
     public var errorCallbackToken: BinderToken?
 
     /// The `ITaskFragmentOrganizer` applying the transaction.
@@ -389,8 +394,6 @@ public struct WindowContainerTransaction: BinderParcelable, Equatable, Sendable 
         }
         if release >= .android13 {
             hierarchyOps = try reader.readTypedArray(HierarchyOp.self) ?? []
-            errorCallbackToken = try reader.readToken()
-            taskFragmentOrganizer = try reader.readToken()
         } else {
             // `readList`: each a `VAL_PARCELABLE`, in place before Android 13.
             hierarchyOps = try reader.readArray { reader -> HierarchyOp? in
@@ -403,6 +406,10 @@ public struct WindowContainerTransaction: BinderParcelable, Equatable, Sendable 
                 }
                 return try HierarchyOp(from: &reader)
             }?.compactMap { $0 } ?? []
+        }
+        if release >= .android12L {
+            errorCallbackToken = try reader.readToken()
+            taskFragmentOrganizer = try reader.readToken()
         }
     }
 
@@ -427,8 +434,6 @@ public struct WindowContainerTransaction: BinderParcelable, Equatable, Sendable 
         }
         if release >= .android13 {
             try parcel.appendTypedArray(hierarchyOps)
-            parcel.appendToken(errorCallbackToken)
-            parcel.appendToken(taskFragmentOrganizer)
         } else {
             parcel.append(Int32(hierarchyOps.count))
             for op in hierarchyOps {
@@ -436,6 +441,10 @@ public struct WindowContainerTransaction: BinderParcelable, Equatable, Sendable 
                 parcel.append(Self.hierarchyOpClassName)
                 try op.write(to: &parcel)
             }
+        }
+        if release >= .android12L {
+            parcel.appendToken(errorCallbackToken)
+            parcel.appendToken(taskFragmentOrganizer)
         }
     }
 }
