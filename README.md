@@ -113,7 +113,10 @@ length prefix and gained fields in most Android releases, so both sides must
 use the same release's layout. Set `AndroidRelease.current` to the device's
 release before the first transaction, for example
 `AndroidRelease.current = AndroidRelease(apiLevel: 34)!`. Android 11 through
-16 are supported, and the default is Android 16.
+16 are supported, and the default is Android 16. Android 12L (API 32) is only
+partly supported: most types are the same as on Android 12, but
+`AndroidRelease.android12L` lists several that it changed and that are still
+read as on 12.
 
 - `Account`, `ActivityPolicyExemption`, `Adjustment`, `AdvertiseData` (with
   `TransportDiscoveryData` and `TransportBlock`), `AdvertisingSetParameters`,
@@ -151,9 +154,10 @@ release before the first transaction, for example
   `HdmiDeviceInfo`, `HealthStatsParceler`, `HotwordAudioStream`,
   `HotwordDetectedResult`, `HotwordDetectionServiceFailure`,
   `HotwordRejectedResult`, `HubEndpointInfo` (with `HubServiceInfo`),
-  `HubMessage`, `ImeTracker.Token`, `InputConnectionCommandHeader`,
-  `InputDeviceIdentifier`, `InputMethodInfo`, `InputMethodInfoSafeList`,
-  `InputMethodSubtype`, `InputTransferToken`, `Insets`, `InsetsSourceControl`,
+  `HubMessage`, `ImeTracker.Token`, `InputBindResult`, `InputChannel`,
+  `InputConnectionCommandHeader`, `InputDeviceIdentifier`, `InputEvent`,
+  `InputMethodInfo`, `InputMethodInfoSafeList`, `InputMethodSubtype`,
+  `InputMonitor`, `InputTransferToken`, `Insets`, `InsetsSourceControl`,
   `InsetsSourceControl.Array`, `InsetsState` (with `InsetsSource`,
   `DisplayCutout` and `PrivacyIndicatorBounds`), `InstanceId`,
   `InstantAppRequestInfo`, `IntentSender`, `InterfaceConfiguration`,
@@ -162,8 +166,8 @@ release before the first transaction, for example
   `Light`, `LightState`, `LocaleConfig`, `LockscreenCredential`, `KeySet`,
   `MacAddress`, `MagnificationSpec`, `ManualTimeSuggestion`,
   `ManualTimeZoneSuggestion`, `MediaSyncEvent`, `Messenger`, `ModuleInfo`,
-  `NanoAppMessage`, `Network`, `NetworkKey` (with `WifiKey`), `NetworkPolicy`,
-  `NetworkScorerAppData`, `NetworkTemplate`, `Notification`,
+  `MotionEvent`, `NanoAppMessage`, `Network`, `NetworkKey` (with `WifiKey`),
+  `NetworkPolicy`, `NetworkScorerAppData`, `NetworkTemplate`, `Notification`,
   `Notification.Action`, `NotificationListenerFilter`,
   `NotificationManager.Policy`, `NotificationRankingUpdate`,
   `NotificationStats`, `ObservingDevicePresenceRequest`, `OptionsCapInfo`,
@@ -205,10 +209,10 @@ release before the first transaction, for example
   `Tile`, `Time`, `TimerStat`, `TouchCalibration`, `TransportBlockFilter`,
   `UceLong`, `UnixEpochTime`, `Uri`, `UsageEvents`, `UsageEventsQuery`,
   `UsbAccessory`, `UsbDevice` (with `UsbConfiguration`, `UsbInterface` and
-  `UsbEndpoint`), `UserHandle`, `UserInfo`, `VerifyCredentialResponse`,
-  `VersionedPackage`, `VirtualDevice`, `VirtualKeyEvent`,
-  `VisualQueryAttentionResult`, `VisualQueryDetectedResult`,
-  `VisualQueryDetectionServiceFailure`,
+  `UsbEndpoint`), `UserHandle`, `UserInfo`, `VerifiedInputEvent`,
+  `VerifyCredentialResponse`, `VersionedPackage`, `VirtualDevice`,
+  `VirtualKeyEvent`, `VisualQueryAttentionResult`,
+  `VisualQueryDetectedResult`, `VisualQueryDetectionServiceFailure`,
   `VoiceInteractor.PickOptionRequest.Option`, `VoiceInteractor.Prompt`,
   `VpnConfig`, `VpnProfile`, `WalletServiceEventListenerRequest`,
   `WallpaperColors`, `WallpaperInfo`, `WebViewProviderInfo`,
