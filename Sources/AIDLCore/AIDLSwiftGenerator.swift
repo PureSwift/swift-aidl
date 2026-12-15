@@ -170,6 +170,15 @@ struct AIDLSwiftGenerator {
         return lines
     }
 
+    /// The codecs a parcelable or union with these fields uses.
+    private func fieldCodecs(for types: [WireType], owner: String) -> [String] {
+        var lines = collectionCodecs(for: types, owner: owner)
+        if types.contains(where: \.usesManualParcelableCodec) {
+            lines += manualParcelableCodec(owner: owner)
+        }
+        return lines
+    }
+
     private func mapCodec(owner: String) -> [String] {
         [
             "",
@@ -559,6 +568,17 @@ struct AIDLSwiftGenerator {
             if valueType.name == "String" {
                 return .stringMap(.string, codec: codec, nullable: nullable)
             }
+            let opaqueCodec = Self.codecPrefix(owner) + "ManualParcelableCodec"
+            if let name = Self.builtinParcelables[valueType.name] {
+                let swiftName = try manualParcelableName(name, context: context)
+                return .stringMap(.opaque(swiftName, name, codec: opaqueCodec), codec: codec, nullable: nullable)
+            }
+            if let name = try? resolver.resolveName(valueType.name, in: file, scope: Self.scope(owner)),
+               let symbol = resolver.symbols[name], case let .parcelable(parcelable) = symbol.declaration,
+               parcelable.isOpaqueForwardDecl {
+                let swiftName = try manualParcelableName(name, declaredName: Self.nestedName(symbol), context: context)
+                return .stringMap(.opaque(swiftName, name, codec: opaqueCodec), codec: codec, nullable: nullable)
+            }
             if let name = try? resolver.resolveName(valueType.name, in: file, scope: Self.scope(owner)),
                let symbol = resolver.symbols[name], try validateTypedObject(symbol, ancestors: ancestors ?? []) {
                 let swiftName = try collectionDeclarationName(
@@ -576,18 +596,18 @@ struct AIDLSwiftGenerator {
         if type.arrayDimensions == 1, let scalar = Scalar(rawValue: elementName), scalar != .byte {
             return .scalarArray(scalar, codec: codec, nullable: nullable)
         }
-        if ancestors == nil, let name = Self.builtinParcelables[elementName] {
+        if let name = Self.builtinParcelables[elementName] {
             return .parcelableCollection(
                 try manualParcelableName(name, context: context), qualifiedName: name, codec: codec,
-                nullable: nullable, manualCodec: owner + "ManualParcelableCodec"
+                nullable: nullable, manualCodec: Self.codecPrefix(owner) + "ManualParcelableCodec"
             )
         }
         guard let name = try? resolver.resolveName(elementName, in: file, scope: Self.scope(owner)),
               let symbol = resolver.symbols[name] else { return nil }
-        if ancestors == nil, case let .parcelable(parcelable) = symbol.declaration, parcelable.isOpaqueForwardDecl {
+        if case let .parcelable(parcelable) = symbol.declaration, parcelable.isOpaqueForwardDecl {
             let swiftName = try manualParcelableName(name, declaredName: Self.nestedName(symbol), context: context)
             return .parcelableCollection(
-                swiftName, qualifiedName: name, codec: codec, nullable: nullable, manualCodec: owner + "ManualParcelableCodec"
+                swiftName, qualifiedName: name, codec: codec, nullable: nullable, manualCodec: Self.codecPrefix(owner) + "ManualParcelableCodec"
             )
         }
 
@@ -945,12 +965,18 @@ struct AIDLSwiftGenerator {
             return .collection(collection, nullable: nullable)
         }
         if type.arrayDimensions == 0, type.typeArguments.isEmpty, annotations.isEmpty || nullable,
+           let qualifiedName = Self.builtinParcelables[type.name] {
+            return try opaqueField(qualifiedName, owner: owner, context: context)
+        }
+        if type.arrayDimensions == 0, type.typeArguments.isEmpty, annotations.isEmpty || nullable,
            let qualifiedName = try? resolver.resolveName(type.name, in: file, scope: Self.scope(owner)),
            let symbol = resolver.symbols[qualifiedName] {
             switch symbol.declaration {
             case let .enumeration(enumeration) where !nullable:
                 let name = try inlineDeclarationName(symbol, owner: owner, in: file, context: context)
                 return .enumeration(name, qualifiedName: qualifiedName, backing: try enumBacking(enumeration))
+            case let .parcelable(parcelable) where parcelable.isOpaqueForwardDecl:
+                return try opaqueField(qualifiedName, declaredName: Self.nestedName(symbol), owner: owner, context: context)
             case let .parcelable(parcelable):
                 _ = try parcelableFields(
                     parcelable, declaredIn: symbol.sourceFile, path: Self.declarationPath(symbol), ancestors: ancestors
@@ -966,6 +992,48 @@ struct AIDLSwiftGenerator {
             }
         }
         return .scalar(try scalar(type, context: context))
+    }
+
+    /// A field of a registered opaque parcelable.
+    ///
+    /// It is optional in Swift even without `@nullable`. Such a field starts
+    /// out null in Java, which writes it without complaint, and the Swift type
+    /// need not have an empty value to stand in for it.
+    private func opaqueField(
+        _ qualifiedName: String, declaredName: String? = nil, owner: String, context: String
+    ) throws -> ParcelableField {
+        // The elements of a slice follow it with no length, so fields after it could not be read.
+        guard !Self.listSlices.contains(qualifiedName) else {
+            throw failure("ParceledListSlice \(context) is not supported")
+        }
+        let name = try manualParcelableName(qualifiedName, declaredName: declaredName, context: context)
+        guard Self.scope(name).first != Self.scope(owner).first else {
+            throw failure("Swift name collision for '\(qualifiedName)' in \(context)")
+        }
+        return .opaque(name, qualifiedName: qualifiedName, codec: Self.codecPrefix(owner) + "ManualParcelableCodec")
+    }
+
+    /// Whether a value of `type`, used in a field in `scope` of `file`, can
+    /// hold an opaque parcelable, and with it a binder or file descriptor.
+    ///
+    /// Called only for fields already checked, which are not recursive.
+    private func holdsOpaqueParcelable(_ type: AIDLType, in file: AIDLFile, scope: [String]) -> Bool {
+        if type.typeArguments.contains(where: { holdsOpaqueParcelable($0, in: file, scope: scope) }) { return true }
+        if Self.builtinParcelables[type.name] != nil { return true }
+        guard let name = try? resolver.resolveName(type.name, in: file, scope: scope),
+              let symbol = resolver.symbols[name] else { return false }
+        let fields: [AIDLField]
+        switch symbol.declaration {
+        case let .parcelable(parcelable):
+            if parcelable.isOpaqueForwardDecl { return true }
+            fields = parcelable.fields
+        case let .union(union):
+            fields = union.fields
+        default:
+            return false
+        }
+        let path = Self.declarationPath(symbol)
+        return fields.contains { holdsOpaqueParcelable($0.type, in: symbol.sourceFile, scope: path) }
     }
 
     /// The Swift name a field of `owner`, declared in `file`, uses for
@@ -1136,7 +1204,7 @@ struct AIDLSwiftGenerator {
         lines += ["        }", "    }"]
         return (
             lines + Self.typedObjectMethods + ["}"],
-            collectionCodecs(for: fields.map(\.field.wireType), owner: Self.codecPrefix(path.joined(separator: ".")))
+            fieldCodecs(for: fields.map(\.field.wireType), owner: Self.codecPrefix(path.joined(separator: ".")))
         )
     }
 
@@ -1159,24 +1227,41 @@ struct AIDLSwiftGenerator {
             "        let size = try reader.readInt32()",
             "        guard size >= 4, size.isMultiple(of: 4) else { throw ParcelError.invalidLength(size) }",
         ]
+        let holdsOpaque = parcelable.fields.contains { holdsOpaqueParcelable($0.type, in: file, scope: path) }
         if fields.isEmpty {
             lines.append("        _ = try reader.read(count: Int(size) - 4)")
         } else {
-            lines.append("        var fields = Parcel(bytes: Array(try reader.read(count: Int(size) - 4))).reader()")
+            let source = holdsOpaque ? "reader" : "fields"
+            let isAtEnd = holdsOpaque ? "reader.remaining <= end" : "fields.isAtEnd"
+            if holdsOpaque {
+                lines += [
+                    "        // Read in place: a copy would lose the binder objects these fields can hold.",
+                    "        let end = reader.remaining - (Int(size) - 4)",
+                    "        guard end >= 0 else { throw ParcelError.endOfParcel }",
+                ]
+            } else {
+                lines.append("        var fields = Parcel(bytes: Array(try reader.read(count: Int(size) - 4))).reader()")
+            }
             for (name, field, initialValue) in fields {
                 let type = field.wireType
                 if type.requiresNonNullRead {
                     lines += [
-                        "        if fields.isAtEnd {",
+                        "        if \(isAtEnd) {",
                         "            self.\(name) = \(initialValue)",
                         "        } else {",
-                        "            \(type.decode(from: "fields", binding: "value"))",
+                        "            \(type.decode(from: source, binding: "value"))",
                         "            self.\(name) = value",
                         "        }",
                     ]
                 } else {
-                    lines.append("        self.\(name) = fields.isAtEnd ? \(initialValue) : try \(type.read(from: "fields"))")
+                    lines.append("        self.\(name) = \(isAtEnd) ? \(initialValue) : try \(type.read(from: source))")
                 }
+            }
+            if holdsOpaque {
+                lines += [
+                    "        guard reader.remaining >= end else { throw ParcelError.endOfParcel }",
+                    "        _ = try reader.read(count: reader.remaining - end)",
+                ]
             }
         }
         lines += [
@@ -1189,10 +1274,27 @@ struct AIDLSwiftGenerator {
                 "        var payload = Parcel()",
             ]
             lines += fields.map { "        \($0.field.wireType.write("self." + $0.name, to: "payload"))" }
+            if holdsOpaque {
+                lines += [
+                    "        guard payload.count.isMultiple(of: 4),",
+                    "              payload.count <= Int32.max - 4 else { throw BinderError.failedTransaction }",
+                    "        parcel.append(Int32(payload.count) + 4)",
+                    "        guard payload.objectOffsets.isEmpty else {",
+                    "            // Binder objects cannot be copied between parcels: write the fields again in place.",
+                ]
+                lines += fields.map { "            \($0.field.wireType.write("self." + $0.name, to: "parcel"))" }
+                lines += [
+                    "            return",
+                    "        }",
+                ]
+            } else {
+                lines += [
+                    "        guard payload.objectOffsets.isEmpty, payload.count.isMultiple(of: 4),",
+                    "              payload.count <= Int32.max - 4 else { throw BinderError.failedTransaction }",
+                    "        parcel.append(Int32(payload.count) + 4)",
+                ]
+            }
             lines += [
-                "        guard payload.objectOffsets.isEmpty, payload.count.isMultiple(of: 4),",
-                "              payload.count <= Int32.max - 4 else { throw BinderError.failedTransaction }",
-                "        parcel.append(Int32(payload.count) + 4)",
                 "        payload.bytes.withUnsafeBytes { bytes in",
                 "            for offset in stride(from: 0, to: bytes.count, by: 4) {",
                 "                parcel.append(bitPattern: bytes.loadUnaligned(fromByteOffset: offset, as: UInt32.self))",
@@ -1202,7 +1304,7 @@ struct AIDLSwiftGenerator {
             ]
             return (
                 lines + Self.typedObjectMethods + ["}"],
-                collectionCodecs(for: fields.map(\.field.wireType), owner: Self.codecPrefix(path.joined(separator: ".")))
+                fieldCodecs(for: fields.map(\.field.wireType), owner: Self.codecPrefix(path.joined(separator: ".")))
             )
         }
         let payloadSizes = fields.compactMap { $0.field.variablePayloadSize(of: "self." + $0.name) }
@@ -1317,7 +1419,8 @@ struct AIDLSwiftGenerator {
                  let .parcelableCollection(name, qualifiedName, _, _, _), let .enumArray(name, qualifiedName, _, _, _),
                  let .manualParcelable(name, qualifiedName, _, _):
                 (name, qualifiedName)
-            case let .stringMap(.parcelable(name, qualifiedName), _, _):
+            case let .stringMap(.parcelable(name, qualifiedName), _, _),
+                 let .stringMap(.opaque(name, qualifiedName, _), _, _):
                 (name, qualifiedName)
             case let .untyped(name, qualifiedName, _):
                 (name, qualifiedName)
@@ -1345,7 +1448,7 @@ struct AIDLSwiftGenerator {
 
         var usesManualParcelableCodec: Bool {
             switch self {
-            case .manualParcelable: true
+            case .manualParcelable, .stringMap(.opaque, _, _): true
             case let .parcelableCollection(_, _, _, _, manualCodec): manualCodec != nil
             default: false
             }
@@ -1461,11 +1564,12 @@ struct AIDLSwiftGenerator {
     private enum MapValue {
         case string
         case parcelable(String, String)
+        case opaque(String, String, codec: String)
 
         var swiftType: String {
             switch self {
             case .string: "String"
-            case let .parcelable(name, _): escaped(name)
+            case let .parcelable(name, _), let .opaque(name, _, _): escaped(name)
             }
         }
 
@@ -1473,6 +1577,7 @@ struct AIDLSwiftGenerator {
             switch self {
             case .string: codec + ".readRequiredString"
             case let .parcelable(name, _): escaped(name) + ".readTypedObject"
+            case let .opaque(name, _, codec): "{ try \(codec).readRequired(\(escaped(name)).self, from: &$0) }"
             }
         }
 
@@ -1480,6 +1585,7 @@ struct AIDLSwiftGenerator {
             switch self {
             case .string: "$1.append($0)"
             case .parcelable: "try $0.writeTypedObject(to: &$1)"
+            case let .opaque(_, _, codec): "try \(codec).write($0, to: &$1)"
             }
         }
     }
@@ -1501,11 +1607,12 @@ struct AIDLSwiftGenerator {
         case reference(Reference, nullable: Bool)
         case enumeration(String, qualifiedName: String, backing: Scalar)
         case parcelable(String, qualifiedName: String, nullable: Bool)
+        case opaque(String, qualifiedName: String, codec: String)
         case collection(WireType, nullable: Bool)
 
         var requiresBufferedPayload: Bool {
             switch self {
-            case .parcelable, .collection: true
+            case .parcelable, .opaque, .collection: true
             default: false
             }
         }
@@ -1518,6 +1625,8 @@ struct AIDLSwiftGenerator {
                 .enumeration(name, qualifiedName: qualifiedName, backing: backing)
             case let .parcelable(name, qualifiedName, nullable):
                 .parcelable(name, qualifiedName: qualifiedName, nullable: nullable)
+            case let .opaque(name, qualifiedName, codec):
+                .manualParcelable(name, qualifiedName: qualifiedName, codec: codec, nullable: true)
             case let .collection(type, _): type
             }
         }
@@ -1530,6 +1639,7 @@ struct AIDLSwiftGenerator {
             case .reference(.bytes, nullable: false): "[]"
             case let .enumeration(name, _, _): "\(escaped(name))(rawValue: 0)"
             case let .parcelable(name, _, nullable): nullable ? "nil" : "\(escaped(name))()"
+            case .opaque: "nil"
             case let .collection(type, nullable): nullable ? "nil" : (type.usesMapCodec ? "[:]" : "[]")
             }
         }
@@ -1540,7 +1650,7 @@ struct AIDLSwiftGenerator {
             case let .scalar(type): type.wireSize
             case .reference: 4
             case let .enumeration(_, _, backing): backing.wireSize
-            case .parcelable, .collection: 0
+            case .parcelable, .opaque, .collection: 0
             }
         }
 
