@@ -264,9 +264,9 @@ import Testing
 
         func appendSources(to p: inout Parcel, _ release: AndroidRelease) {
             // Java's array has a place for each type, and this is type 1.
-            Self.ints(release == .android12 ? 22 : 24, 0, 1, to: &p)
+            Self.ints(release < .android13 ? 22 : 24, 0, 1, to: &p)
             Self.appendSource(to: &p, release)
-            for _ in 2 ..< (release == .android12 ? 22 : 24) { p.append(Int32(0)) }
+            for _ in 2 ..< (release < .android13 ? 22 : 24) { p.append(Int32(0)) }
         }
         try Self.check(state) { p, release in
             if release == .android11 {
@@ -311,7 +311,7 @@ import Testing
             }
             Self.ints(0, 0, 0, 0, 0, to: &p)  // the frame, and no cutout
             if release < .android14 {
-                let count: Int32 = release == .android12 ? 22 : 24
+                let count: Int32 = release < .android13 ? 22 : 24
                 p.append(count)
                 for _ in 0 ..< count { p.append(Int32(0)) }
             }
