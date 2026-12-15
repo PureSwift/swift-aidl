@@ -6,7 +6,7 @@ import Binder
 /// Matches `VirtualDevice.writeToParcel` for ``AndroidRelease/current``: the
 /// id as an `int32` and the name as a `String8`. Android 15 adds the device's
 /// `IVirtualDevice` binder before the id, the persistent id as a `String8`
-/// between the two, and the display name as a `CharSequence` (plain text only)
+/// between the two, and the display name as a `CharSequence`
 /// at the end.
 public struct VirtualDevice: BinderParcelable, Hashable, Sendable {
 
@@ -18,11 +18,11 @@ public struct VirtualDevice: BinderParcelable, Hashable, Sendable {
     /// The same each time the device connects, unlike ``id``.
     public var persistentId: String?
     public var name: String?
-    public var displayName: String?
+    public var displayName: CharSequence?
 
     public init(
         virtualDevice: BinderToken? = nil, id: Int32, persistentId: String? = nil, name: String?,
-        displayName: String? = nil
+        displayName: CharSequence? = nil
     ) {
         self.virtualDevice = virtualDevice
         self.id = id
@@ -46,6 +46,6 @@ public struct VirtualDevice: BinderParcelable, Hashable, Sendable {
         parcel.append(id)
         if isAndroid15 { parcel.appendString8(persistentId) }
         parcel.appendString8(name)
-        if isAndroid15 { parcel.appendCharSequence(displayName) }
+        if isAndroid15 { try parcel.appendCharSequence(displayName) }
     }
 }
