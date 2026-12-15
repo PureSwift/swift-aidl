@@ -8,9 +8,14 @@ import Binder
 ///
 /// - Android 12 added layouts by size, view IDs, the widget provider's
 ///   instance ID and ten kinds of ``Action``;
-/// - Android 13 writes an application once per parcel and refers back to it,
+/// - Android 12L writes an application once per parcel and refers back to it,
 ///   where before a nested layout left out the one it shares with its parent;
 /// - Android 15 added the collection cache and drawing instructions.
+///
+/// The first builds of Android 13, and those that only take security updates,
+/// also write a list of hashes after the bitmaps. They have the same API level
+/// as later builds, which do not, so the list is not supported: these views
+/// are misread in either direction.
 ///
 /// Nothing in the parcel gives the length of an action, so one that cannot be
 /// read, such as one of a kind Java does not have, makes the whole value unreadable.
@@ -32,8 +37,8 @@ public struct RemoteViews: BinderParcelable, Equatable, Sendable {
     /// A layout resource and the changes to make to it.
     public struct Layout: Equatable, Sendable {
 
-        /// The app whose resources the layout is in. Required on Android 13
-        /// and 14.
+        /// The app whose resources the layout is in. Required from
+        /// Android 12L through 14.
         public var application: ApplicationInfo? {
             get { applications.first }
             set { applications = newValue.map { [$0] } ?? [] }
@@ -192,7 +197,7 @@ public enum RemoteViewsError: Error, Equatable, Sendable {
     /// have.
     case unsupportedMode(Int32)
 
-    /// A layout without an application, on Android 13 or 14.
+    /// A layout without an application, from Android 12L through 14.
     case missingApplication
 
     /// More than 16 views in ``RemoteViews/Content/sizes(_:)``.
@@ -212,16 +217,16 @@ extension RemoteViews {
     /// Java's `MAX_INIT_VIEW_COUNT`.
     private static let maximumSizes = 16
 
-    /// `Parcel.allowSquashing`, which `RemoteViews` uses from Android 13.
+    /// `Parcel.allowSquashing`, which `RemoteViews` uses from Android 12L.
     private static func squashing<Result>(
         reading reader: inout Parcel.Reader, _ body: (inout Parcel.Reader) throws -> Result
     ) throws -> Result {
-        guard AndroidRelease.current >= .android13 else { return try body(&reader) }
+        guard AndroidRelease.current >= .android12L else { return try body(&reader) }
         return try Squashing.$reading.withValue(Squashing.reading ?? Squashing.ReadScope()) { try body(&reader) }
     }
 
     private static func squashing(writing parcel: inout Parcel, _ body: (inout Parcel) throws -> Void) throws {
-        guard AndroidRelease.current >= .android13 else { return try body(&parcel) }
+        guard AndroidRelease.current >= .android12L else { return try body(&parcel) }
         try Squashing.$writing.withValue(Squashing.writing ?? Squashing.WriteScope()) { try body(&parcel) }
     }
 
@@ -298,7 +303,7 @@ extension RemoteViews {
 
     /// - Parameters:
     ///   - bitmaps: Those of the outermost views.
-    ///   - inherited: The application a layout may leave out before Android 13,
+    ///   - inherited: The application a layout may leave out before Android 12L,
     ///     if any.
     func write(to parcel: inout Parcel, bitmaps: [Bitmap], isRoot: Bool, inherited: [ApplicationInfo]) throws {
         let release = AndroidRelease.current
@@ -391,18 +396,18 @@ extension RemoteViews.Layout {
         from reader: inout Parcel.Reader, inherited: [ApplicationInfo]
     ) throws -> [ApplicationInfo] {
         let release = AndroidRelease.current
-        if release >= .android13, release < .android15 { return [try ApplicationInfo(from: &reader)] }
+        if release >= .android12L, release < .android15 { return [try ApplicationInfo(from: &reader)] }
         if let application = try reader.readPresent(ApplicationInfo.self) { return [application] }
-        return release < .android13 ? inherited : []
+        return release < .android12L ? inherited : []
     }
 
     @inline(never)
     private func writeApplication(to parcel: inout Parcel, isRoot: Bool, inherited: [ApplicationInfo]) throws {
         let release = AndroidRelease.current
-        if release >= .android13, release < .android15 {
+        if release >= .android12L, release < .android15 {
             guard let application else { throw RemoteViewsError.missingApplication }
             try application.write(to: &parcel)
-        } else if release < .android13, !isRoot, applications == inherited {
+        } else if release < .android12L, !isRoot, applications == inherited {
             parcel.append(Int32(0))
         } else {
             try parcel.appendPresent(application)
@@ -444,7 +449,7 @@ extension RemoteViews.RemoteCollectionItems: BinderParcelable {
     /// - Parameter bitmaps: Those of the views the items are attached to, if any.
     init(from reader: inout Parcel.Reader, bitmaps: [Bitmap?]?) throws {
         self = try RemoteViews.squashing(reading: &reader) { reader in
-            AndroidRelease.current >= .android13
+            AndroidRelease.current >= .android12L
                 ? try Self(sharedFrom: &reader, bitmaps: bitmaps)
                 : try Self(separateFrom: &reader)
         }
@@ -452,7 +457,7 @@ extension RemoteViews.RemoteCollectionItems: BinderParcelable {
 
     func write(to parcel: inout Parcel, bitmaps: [Bitmap]?) throws {
         try RemoteViews.squashing(writing: &parcel) { parcel in
-            if AndroidRelease.current >= .android13 {
+            if AndroidRelease.current >= .android12L {
                 try writeShared(to: &parcel, bitmaps: bitmaps)
             } else {
                 try writeSeparate(to: &parcel)
@@ -486,7 +491,7 @@ extension RemoteViews.RemoteCollectionItems: BinderParcelable {
         parcel.append(viewTypeCount)
     }
 
-    /// Android 13 and later, where the items share the bitmaps of the views
+    /// Android 12L and later, where the items share the bitmaps of the views
     /// they are attached to, or of the first item.
     private init(sharedFrom reader: inout Parcel.Reader, bitmaps: [Bitmap?]?) throws {
         let hasStableIds = try reader.readBool()
