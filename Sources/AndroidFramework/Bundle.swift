@@ -11,11 +11,14 @@ import Binder
 ///
 /// Values are read in place, so a binder in the bundle stays attached to the
 /// parcel it arrived in. Bundles written by native code (`'BNDN'`) are read
-/// too. Values whose type is length-prefixed on the wire — parcelables, lists,
-/// maps and the like, which need Java classes to decode — are kept as
-/// ``Value/lengthPrefixed(type:bytes:)`` and written back unchanged; any
-/// binder or file descriptor inside one is not carried. Reading fails on
-/// styled text and other types that cannot be skipped without decoding them.
+/// too. Parcelables, lists, maps and the like, which need Java classes to
+/// decode, are kept as ``Value/lengthPrefixed(type:bytes:)`` and written back
+/// unchanged; any binder or file descriptor inside one is not carried.
+///
+/// Such values have a length prefix from Android 13. Before that they can only
+/// be read by decoding them, so on Android 11 and 12 a parcelable must be of
+/// one of the classes in ``Value/knownParcelables``. Reading fails on other
+/// classes, and on styled text, which no release gives a length.
 public struct Bundle: BinderParcelable, Sendable, Equatable {
 
     /// The entries. Written in key order; Java does not depend on the order.
@@ -119,9 +122,10 @@ public extension Bundle {
         case size(width: Int32, height: Int32)
         case sizeF(width: Float, height: Float)
         case sparseBooleanArray([SparseBoolean])
-        /// A value Java writes with a length prefix, kept as its bytes: a
-        /// parcelable, list, map, sparse array, parcelable or object array, or
-        /// serializable. Binder objects inside it are not carried.
+        /// A value Java writes with a length prefix from Android 13, kept as
+        /// its bytes without the prefix: a parcelable, list, map, sparse array,
+        /// parcelable or object array, or serializable. Binder objects inside
+        /// it are not carried.
         case lengthPrefixed(type: Int32, bytes: [UInt8])
     }
 
@@ -197,6 +201,12 @@ extension Bundle.Value {
     init(from reader: inout Parcel.Reader) throws {
         let type = try reader.readInt32()
         if ValueType.lengthPrefixed.contains(type) {
+            guard AndroidRelease.current >= .android13 else {
+                var end = reader
+                try Self.skip(type, in: &end)
+                self = .lengthPrefixed(type: type, bytes: Array(try reader.read(count: end.offset - reader.offset)))
+                return
+            }
             let length = try reader.readInt32()
             guard length >= 0 else { throw ParcelError.invalidLength(length) }
             self = .lengthPrefixed(type: type, bytes: Array(try reader.read(count: Int(length))))
@@ -358,8 +368,55 @@ extension Bundle.Value {
                 throw ParcelError.invalidLength(type)
             }
             parcel.append(type)
-            parcel.append(Int32(bytes.count))
+            if AndroidRelease.current >= .android13 { parcel.append(Int32(bytes.count)) }
             parcel.appendRaw(bytes)
+        }
+    }
+}
+
+extension Bundle.Value {
+
+    /// The parcelables that can be read inside a bundle or other value on
+    /// Android 11 and 12, which give them no length.
+    static let knownParcelables: [String: any BinderParcelable.Type] = {
+        let types: [any JavaParcelable.Type] = [
+            Account.self, ApplicationInfo.self, Bitmap.self, ComponentName.self, Icon.self, Intent.self,
+            Notification.Action.self, PendingIntent.self, Person.self, Rect.self, RemoteInput.self, UserHandle.self,
+        ]
+        var known: [String: any BinderParcelable.Type] = Dictionary(
+            uniqueKeysWithValues: types.map { ($0.javaClassName, $0) }
+        )
+        // Java names the subclass of `Uri`, and reads them all alike.
+        for name in ["StringUri", "OpaqueUri", "HierarchicalUri"] { known["android.net.Uri$" + name] = Uri.self }
+        return known
+    }()
+
+    /// Move past the contents of a value of a type that has no length before
+    /// Android 13.
+    private static func skip(_ type: Int32, in reader: inout Parcel.Reader) throws {
+        func skipParcelable(_ reader: inout Parcel.Reader) throws {
+            guard let name = try reader.readString() else { return }
+            guard let type = knownParcelables[name] else {
+                throw ParcelableClassError(expected: "a known parcelable", actual: name)
+            }
+            _ = try type.init(from: &reader)
+        }
+        switch type {
+        case ValueType.parcelable:
+            try skipParcelable(&reader)
+        case ValueType.parcelableArray:
+            _ = try reader.readArray { try skipParcelable(&$0) }
+        case ValueType.list, ValueType.objectArray:
+            _ = try reader.readArray { _ = try Self(from: &$0) }
+        case ValueType.map:
+            _ = try reader.readArray { _ = try Self(from: &$0); _ = try Self(from: &$0) }
+        case ValueType.sparseArray:
+            _ = try reader.readArray { _ = try $0.readInt32(); _ = try Self(from: &$0) }
+        case ValueType.serializable:
+            // The class name, then the serialized object.
+            if try reader.readString() != nil { _ = try reader.readBytes() }
+        default:
+            throw ParcelError.invalidLength(type)
         }
     }
 }
