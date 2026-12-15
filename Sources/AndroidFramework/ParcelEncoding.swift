@@ -102,6 +102,16 @@ extension Parcel {
         }
     }
 
+    /// `writeTypedArray` of an array that may have null elements.
+    mutating func appendSparselyTypedArray<Element: BinderParcelable>(_ values: [Element?]?) throws {
+        guard let values else {
+            append(Int32(-1))
+            return
+        }
+        append(Int32(values.count))
+        for value in values { try appendPresent(value) }
+    }
+
     /// `writeSparseArray`: a count (`-1` for null), then each key and its
     /// value as `writeValue` writes it, in key order.
     mutating func appendSparseArray(_ values: [Int32: Bundle.Value]?) throws {
@@ -222,6 +232,19 @@ extension Parcel.Reader {
             try reader.readPresent(Element.self)
         }
         return elements?.compactMap { $0 }
+    }
+
+    /// `createTypedArray`, keeping the null elements in their places.
+    mutating func readSparselyTypedArray<Element: BinderParcelable>(_ type: Element.Type) throws -> [Element?]? {
+        try readArray { reader -> Element? in try reader.readPresent(Element.self) }
+    }
+
+    /// `readTypedArray` into an array of `count` elements, which throws, as in
+    /// Java, when another count was written.
+    mutating func readTypedArray<Element: BinderParcelable>(_ type: Element.Type, count: Int) throws -> [Element?] {
+        guard let values = try readSparselyTypedArray(Element.self) else { throw ParcelError.invalidLength(-1) }
+        guard values.count == count else { throw ParcelError.invalidLength(Int32(values.count)) }
+        return values
     }
 
     /// `readSparseArray`.
