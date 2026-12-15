@@ -25,7 +25,7 @@ public struct AssociationInfo: BinderParcelable, Equatable, Sendable {
     /// Android 15 only.
     public var tag: String?
     public var deviceMacAddress: MacAddress?
-    public var displayName: String?
+    public var displayName: CharSequence?
 
     /// `AssociationRequest.DEVICE_PROFILE_*`, or `nil` for none.
     public var deviceProfile: String?
@@ -88,7 +88,7 @@ public struct AssociationInfo: BinderParcelable, Equatable, Sendable {
         parcel.appendOptionalString(packageName)
         if release == .android15 { parcel.appendOptionalString(tag) }
         try parcel.appendPresent(deviceMacAddress)
-        parcel.appendCharSequence(displayName)
+        try parcel.appendCharSequence(displayName)
         parcel.appendOptionalString(deviceProfile)
         if release >= .android14 { try parcel.appendPresent(associatedDevice) }
         parcel.append(isSelfManaged)
