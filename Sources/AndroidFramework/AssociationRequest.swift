@@ -44,7 +44,7 @@ public struct AssociationRequest: BinderParcelable, Equatable, Sendable {
     public var deviceProfile: String?
 
     /// What to call a self-managed device. Not written before Android 13.
-    public var displayName: String?
+    public var displayName: CharSequence?
 
     /// What the user chose. Set by the system. Not written before Android 14.
     public var associatedDevice: AssociatedDevice?
@@ -111,7 +111,7 @@ public struct AssociationRequest: BinderParcelable, Equatable, Sendable {
         for filter in deviceFilters { try filter.write(to: &parcel) }
         guard release >= .android12 else { return }
         if let deviceProfile { parcel.append(deviceProfile) }
-        if release >= .android13, let displayName { parcel.appendCharSequence(displayName) }
+        if release >= .android13, let displayName { try parcel.appendCharSequence(displayName) }
         if release >= .android14, let associatedDevice { try parcel.appendPresent(associatedDevice) }
         if let packageName { parcel.append(packageName) }
         if release >= .android13 { parcel.append(userId) }
