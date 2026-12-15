@@ -157,6 +157,9 @@ import Testing
             try appendTitle(to: &$0); try $0.appendCharSequence("description"); try appendMiddle(to: &$0)
         }
         info.ignoresEnrollmentState = true
+        try Self.check(info, on: [.android12L]) {
+            try appendTitle(to: &$0); try $0.appendCharSequence("description"); try appendMiddle(to: &$0); Self.ints([1], to: &$0)
+        }
         try Self.check(info, on: [.android13]) {
             try appendTitle(to: &$0); try $0.appendCharSequence("description"); try appendMiddle(to: &$0); Self.ints([1, 0], to: &$0)
         }
