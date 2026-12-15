@@ -218,7 +218,7 @@ import Testing
 
     @Test(arguments: AndroidRelease.allCases)
     func matchesJava(release: AndroidRelease) throws {
-        let reasons = [AndroidRelease.android11: 10, .android12: 13, .android13: 13, .android14: 15][release] ?? 16
+        let reasons = [AndroidRelease.android11: 10, .android12: 13, .android12L: 13, .android13: 13, .android14: 15][release] ?? 16
         try AndroidRelease.$scoped.withValue(release) {
             var e = Parcel()
             e.append(Int32(7)); e.append(Int32(2))
