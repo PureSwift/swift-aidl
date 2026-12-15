@@ -59,6 +59,17 @@ private typealias Bundle = AndroidFramework.Bundle
 
     private static let before13 = AndroidRelease.allCases.filter { $0 < .android13 }
 
+    /// Java refuses to write rotations of rotations, but reads them.
+    @Test func layoutParams() {
+        var leaf = WindowManager.LayoutParams()
+        leaf.title = "leaf"
+        check(leaf, on: AndroidRelease.allCases.filter { $0 >= .android13 }) { inner in
+            var params = WindowManager.LayoutParams()
+            params.paramsForRotation = [nil, inner]
+            return params
+        }
+    }
+
     @Test func bundles() {
         let target = BinderStub(descriptor: "b")
         check(Bundle(["b": .binder(target), "s": .string("x")])) { Bundle(["a": .int(1), "b": .bundle($0)]) }
