@@ -10,23 +10,22 @@ extension VoiceInteractor {
     ///
     /// Matches `Prompt.writeToParcel`, unchanged from Android 11 through 16:
     /// the voice prompts as a `CharSequence` array (a count, `-1` for null,
-    /// then each), then the visual prompt as a `CharSequence`. Both are plain
-    /// text; styled text cannot be read.
+    /// then each), then the visual prompt as a `CharSequence`.
     public struct Prompt: BinderParcelable, Hashable, Sendable {
 
         /// Alternatives to speak; the assistant picks one.
-        public var voicePrompts: [String?]?
+        public var voicePrompts: [CharSequence?]?
 
         /// Text to show.
-        public var visualPrompt: String?
+        public var visualPrompt: CharSequence?
 
-        public init(voicePrompts: [String?]?, visualPrompt: String?) {
+        public init(voicePrompts: [CharSequence?]?, visualPrompt: CharSequence?) {
             self.voicePrompts = voicePrompts
             self.visualPrompt = visualPrompt
         }
 
         /// One prompt, spoken and shown.
-        public init(_ prompt: String) {
+        public init(_ prompt: CharSequence) {
             self.init(voicePrompts: [prompt], visualPrompt: prompt)
         }
 
@@ -38,8 +37,8 @@ extension VoiceInteractor {
         }
 
         public func write(to parcel: inout Parcel) throws {
-            parcel.appendCharSequenceArray(voicePrompts)
-            parcel.appendCharSequence(visualPrompt)
+            try parcel.appendCharSequenceArray(voicePrompts)
+            try parcel.appendCharSequence(visualPrompt)
         }
     }
 }
@@ -58,19 +57,19 @@ extension VoiceInteractor.PickOptionRequest {
     /// Matches `Option.writeToParcel`, unchanged from Android 11 through 16:
     /// the label as a `CharSequence`, the index, the synonyms as a
     /// `CharSequence` list (a count, `-1` for null, then each), and the extras
-    /// as a `Bundle`, `-1` for none. Text is plain; styled text cannot be read.
+    /// as a `Bundle`, `-1` for none.
     public struct Option: BinderParcelable, Equatable, Sendable {
 
-        public var label: String?
+        public var label: CharSequence?
 
         /// The app's own index for the option, sent back when it is picked.
         public var index: Int32
 
         /// Other names the user may say for it.
-        public var synonyms: [String?]?
+        public var synonyms: [CharSequence?]?
         public var extras: Bundle?
 
-        public init(label: String?, index: Int32, synonyms: [String?]? = nil, extras: Bundle? = nil) {
+        public init(label: CharSequence?, index: Int32, synonyms: [CharSequence?]? = nil, extras: Bundle? = nil) {
             self.label = label
             self.index = index
             self.synonyms = synonyms
@@ -87,24 +86,10 @@ extension VoiceInteractor.PickOptionRequest {
         }
 
         public func write(to parcel: inout Parcel) throws {
-            parcel.appendCharSequence(label)
+            try parcel.appendCharSequence(label)
             parcel.append(index)
-            parcel.appendCharSequenceArray(synonyms)
+            try parcel.appendCharSequenceArray(synonyms)
             if let extras { try extras.write(to: &parcel) } else { parcel.append(Int32(-1)) }
         }
-    }
-}
-
-extension Parcel {
-
-    /// `writeCharSequenceArray` and `writeCharSequenceList`: a count, `-1` for
-    /// null, then each as a plain `CharSequence`.
-    mutating func appendCharSequenceArray(_ values: [String?]?) {
-        guard let values else {
-            append(Int32(-1))
-            return
-        }
-        append(Int32(values.count))
-        for value in values { appendCharSequence(value) }
     }
 }
