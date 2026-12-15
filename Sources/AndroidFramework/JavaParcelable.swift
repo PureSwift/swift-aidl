@@ -847,6 +847,134 @@ extension WifiAwareDataPathSecurityConfig: JavaParcelable {
     public static var javaClassName: String { "android.net.wifi.aware.WifiAwareDataPathSecurityConfig" }
 }
 
+extension LocaleConfig: JavaParcelable {
+    public static var javaClassName: String { "android.app.LocaleConfig" }
+}
+
+extension AppTarget: JavaParcelable {
+    public static var javaClassName: String { "android.app.prediction.AppTarget" }
+}
+
+extension AppTargetId: JavaParcelable {
+    public static var javaClassName: String { "android.app.prediction.AppTargetId" }
+}
+
+extension AppTargetEvent: JavaParcelable {
+    public static var javaClassName: String { "android.app.prediction.AppTargetEvent" }
+}
+
+extension ContentSelection: JavaParcelable {
+    public static var javaClassName: String { "android.app.contentsuggestions.ContentSelection" }
+}
+
+extension ClassificationsRequest: JavaParcelable {
+    public static var javaClassName: String { "android.app.contentsuggestions.ClassificationsRequest" }
+}
+
+extension ConversationChannel: JavaParcelable {
+    public static var javaClassName: String { "android.app.people.ConversationChannel" }
+}
+
+extension ConversationStatus: JavaParcelable {
+    public static var javaClassName: String { "android.app.people.ConversationStatus" }
+}
+
+extension ManualTimeSuggestion: JavaParcelable {
+    public static var javaClassName: String { "android.app.timedetector.ManualTimeSuggestion" }
+}
+
+extension CameraAttributes: JavaParcelable {
+    public static var javaClassName: String { "android.app.wallpapereffectsgeneration.CameraAttributes" }
+}
+
+extension CinematicEffectRequest: JavaParcelable {
+    public static var javaClassName: String { "android.app.wallpapereffectsgeneration.CinematicEffectRequest" }
+}
+
+extension CinematicEffectResponse: JavaParcelable {
+    public static var javaClassName: String { "android.app.wallpapereffectsgeneration.CinematicEffectResponse" }
+}
+
+extension TexturedMesh: JavaParcelable {
+    public static var javaClassName: String { "android.app.wallpapereffectsgeneration.TexturedMesh" }
+}
+
+extension PeriodicAdvertisingParameters: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.le.PeriodicAdvertisingParameters" }
+}
+
+extension ActivityPolicyExemption: JavaParcelable {
+    public static var javaClassName: String { "android.companion.virtual.ActivityPolicyExemption" }
+}
+
+extension VirtualDevice: JavaParcelable {
+    public static var javaClassName: String { "android.companion.virtual.VirtualDevice" }
+}
+
+extension SyncStatusInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.SyncStatusInfo" }
+}
+
+extension Credential: JavaParcelable {
+    public static var javaClassName: String { "android.credentials.Credential" }
+}
+
+extension CredentialProviderInfo: JavaParcelable {
+    public static var javaClassName: String { "android.credentials.CredentialProviderInfo" }
+}
+
+extension GetCredentialResponse: JavaParcelable {
+    public static var javaClassName: String { "android.credentials.GetCredentialResponse" }
+}
+
+extension GeofenceHardwareRequestParcelable: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.location.GeofenceHardwareRequestParcelable" }
+}
+
+extension ProgramSelector: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.radio.ProgramSelector" }
+}
+
+extension RssiCurve: JavaParcelable {
+    public static var javaClassName: String { "android.net.RssiCurve" }
+}
+
+extension ScoredNetwork: JavaParcelable {
+    public static var javaClassName: String { "android.net.ScoredNetwork" }
+}
+
+extension Messenger: JavaParcelable {
+    public static var javaClassName: String { "android.os.Messenger" }
+}
+
+extension ParcelableException: JavaParcelable {
+    public static var javaClassName: String { "android.os.ParcelableException" }
+}
+
+extension WifiActivityEnergyInfo: JavaParcelable {
+    public static var javaClassName: String { "android.os.connectivity.WifiActivityEnergyInfo" }
+}
+
+extension RecommendationInfo: JavaParcelable {
+    public static var javaClassName: String { "android.printservice.recommendation.RecommendationInfo" }
+}
+
+extension Tile: JavaParcelable {
+    public static var javaClassName: String { "android.service.quicksettings.Tile" }
+}
+
+extension SpellCheckerInfo: JavaParcelable {
+    public static var javaClassName: String { "android.view.textservice.SpellCheckerInfo" }
+}
+
+extension SpellCheckerSubtype: JavaParcelable {
+    public static var javaClassName: String { "android.view.textservice.SpellCheckerSubtype" }
+}
+
+extension InstanceId: JavaParcelable {
+    public static var javaClassName: String { "com.android.internal.logging.InstanceId" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
