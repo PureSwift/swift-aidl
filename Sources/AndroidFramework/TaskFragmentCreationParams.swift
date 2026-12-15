@@ -1,14 +1,14 @@
 import Binder
 
 /// `android.window.TaskFragmentCreationParams`: what a new task fragment is
-/// created with. Android 13 is the first release here to send it.
+/// created with. Android 12L added it.
 ///
 /// Matches `TaskFragmentCreationParams.writeToParcel` for
 /// ``AndroidRelease/current``:
 ///
 /// | Android | Changes |
 /// |---|---|
-/// | 13 | organizer, fragment token, owner token, initial bounds (in place), windowing mode |
+/// | 12L | organizer, fragment token, owner token, initial bounds (in place), windowing mode |
 /// | 14 | the bounds become relative to the parent; adds the paired primary fragment and activity tokens |
 /// | 15 | adds allowing a transition when empty, and the orientation override |
 /// | 16 | adds the configuration change mask |
@@ -18,7 +18,7 @@ public struct TaskFragmentCreationParams: BinderParcelable, Hashable, Sendable {
     public var fragmentToken: BinderToken?
     public var ownerToken: BinderToken?
 
-    /// Absolute on Android 13, relative to the parent task since 14.
+    /// Absolute through Android 13, relative to the parent task since 14.
     public var initialBounds = Rect()
 
     /// `WindowConfiguration.WINDOWING_MODE_*`.
