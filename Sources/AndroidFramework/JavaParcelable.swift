@@ -1215,6 +1215,34 @@ extension InputMethodInfoSafeList: JavaParcelable {
     public static var javaClassName: String { "com.android.internal.inputmethod.InputMethodInfoSafeList" }
 }
 
+extension Notification: JavaParcelable {
+    public static var javaClassName: String { "android.app.Notification" }
+}
+
+extension Notification.Action: JavaParcelable {
+    public static var javaClassName: String { "android.app.Notification$Action" }
+}
+
+extension RemoteInput: JavaParcelable {
+    public static var javaClassName: String { "android.app.RemoteInput" }
+}
+
+extension StatusBarNotification: JavaParcelable {
+    public static var javaClassName: String { "android.service.notification.StatusBarNotification" }
+}
+
+extension SnoozeCriterion: JavaParcelable {
+    public static var javaClassName: String { "android.service.notification.SnoozeCriterion" }
+}
+
+extension NotificationRankingUpdate: JavaParcelable {
+    public static var javaClassName: String { "android.service.notification.NotificationRankingUpdate" }
+}
+
+extension NotificationStats: JavaParcelable {
+    public static var javaClassName: String { "android.service.notification.NotificationStats" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
@@ -1293,17 +1321,20 @@ extension Parcel {
     /// `writeValue` of a parcelable for ``AndroidRelease/current``: a
     /// `VAL_PARCELABLE`, then, from Android 13, the length of the rest, then
     /// the Java class name and the value. A null value is a `VAL_NULL`.
+    ///
+    /// The value is written in place, so binders in it are kept.
     mutating func appendParcelableValue<Element: JavaParcelable>(_ value: Element?) throws {
         guard let value else {
             append(Bundle.Value.nullType)
             return
         }
+        append(Bundle.Value.parcelableType)
         if AndroidRelease.current >= .android13 {
-            try Bundle.Value(parcelable: value).write(to: &self)
-        } else {
-            append(Bundle.Value.parcelableType)
-            try appendParcelable(value)
+            var measured = Parcel()
+            try measured.appendParcelable(value)
+            append(Int32(measured.count))
         }
+        try appendParcelable(value)
     }
 
     /// A `String16`, or a null string for `nil`.
@@ -1338,19 +1369,18 @@ extension Parcel.Reader {
     /// ``Parcel/appendParcelableValue(_:)`` writes it. Any other value but
     /// null throws.
     mutating func readParcelableValue<Element: JavaParcelable>(_ type: Element.Type) throws -> Element? {
-        guard AndroidRelease.current >= .android13 else {
-            let valueType = try readInt32()
-            if valueType == Bundle.Value.nullType { return nil }
-            guard valueType == Bundle.Value.parcelableType else {
-                throw ParcelableClassError(expected: Element.javaClassName, actual: "VAL \(valueType)")
-            }
-            return try readParcelable(Element.self)
+        let valueType = try readInt32()
+        if valueType == Bundle.Value.nullType { return nil }
+        guard valueType == Bundle.Value.parcelableType else {
+            throw ParcelableClassError(expected: Element.javaClassName, actual: "VAL \(valueType)")
         }
-        let value = try Bundle.Value(from: &self)
-        if case .null = value { return nil }
-        guard let element = try value.parcelable(as: Element.self) else {
-            throw ParcelableClassError(expected: Element.javaClassName, actual: "\(value)")
-        }
+        guard AndroidRelease.current >= .android13 else { return try readParcelable(Element.self) }
+        let length = try readInt32()
+        guard length >= 0, Int(length) <= remaining else { throw ParcelError.invalidLength(length) }
+        let end = offset + Int(length)
+        let element = try readParcelable(Element.self)
+        guard offset <= end else { throw ParcelError.invalidLength(length) }
+        _ = try read(count: end - offset)
         return element
     }
 }
@@ -1367,6 +1397,9 @@ public extension Bundle.Value {
 
     /// `VAL_PARCELABLE`.
     internal static let parcelableType: Int32 = 4
+
+    /// `VAL_LIST`.
+    internal static let listType: Int32 = 11
 
     /// `VAL_NULL`.
     internal static let nullType: Int32 = -1
