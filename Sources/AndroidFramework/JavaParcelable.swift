@@ -1243,6 +1243,14 @@ extension NotificationStats: JavaParcelable {
     public static var javaClassName: String { "android.service.notification.NotificationStats" }
 }
 
+extension RemoteViews: JavaParcelable {
+    public static var javaClassName: String { "android.widget.RemoteViews" }
+}
+
+extension RemoteViews.RemoteCollectionItems: JavaParcelable {
+    public static var javaClassName: String { "android.widget.RemoteViews$RemoteCollectionItems" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
