@@ -9,8 +9,8 @@ import Binder
 /// milliseconds since 1970.
 public enum AutofillValue: BinderParcelable, Hashable, Sendable {
 
-    /// `AUTOFILL_TYPE_TEXT`, for text fields. Styled text cannot be read.
-    case text(String)
+    /// `AUTOFILL_TYPE_TEXT`, for text fields.
+    case text(CharSequence)
 
     /// `AUTOFILL_TYPE_TOGGLE`, for checkboxes and switches.
     case toggle(Bool)
@@ -51,7 +51,7 @@ public enum AutofillValue: BinderParcelable, Hashable, Sendable {
         parcel.append(type)
         switch self {
         case let .text(text):
-            parcel.appendCharSequence(text)
+            try parcel.appendCharSequence(text)
         case let .toggle(isOn):
             parcel.append(Int32(isOn ? 1 : 0))
         case let .list(index):
