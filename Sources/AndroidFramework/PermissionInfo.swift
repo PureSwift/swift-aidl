@@ -19,7 +19,7 @@ public struct PermissionInfo: BinderParcelable, Equatable, Sendable {
     public var backgroundPermission: String?
     public var descriptionRes: Int32 = 0
     public var requestRes: Int32 = 0
-    public var nonLocalizedDescription: String?
+    public var nonLocalizedDescription: CharSequence?
 
     /// Certificate digests granted the permission when its protection level
     /// includes `knownSigner`.
@@ -51,7 +51,7 @@ public struct PermissionInfo: BinderParcelable, Equatable, Sendable {
         parcel.appendString8(backgroundPermission)
         parcel.append(descriptionRes)
         parcel.append(requestRes)
-        parcel.appendCharSequence(nonLocalizedDescription)
+        try parcel.appendCharSequence(nonLocalizedDescription)
         if release >= .android12 { parcel.appendStringArray(knownCerts) }
     }
 }
