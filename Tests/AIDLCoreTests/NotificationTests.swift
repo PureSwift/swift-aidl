@@ -198,14 +198,14 @@ private typealias Bundle = AndroidFramework.Bundle
         #expect(try Notification(from: &emptyReader).allPendingIntents == nil)
     }
 
-    /// A bundle entry of styled text cannot be decoded, but the bundle's
+    /// Text with a span Java does not have cannot be decoded, but the bundle's
     /// length lets the rest of the notification be read.
     @Test(arguments: AndroidRelease.allCases)
     func keepsUndecodedExtras(release: AndroidRelease) throws {
         try AndroidRelease.$scoped.withValue(release) {
             var entries = Parcel()
             entries.append(Int32(1)); entries.append("android.title")
-            entries.append(Int32(10)); entries.append(Int32(0)); entries.appendString8("styled"); entries.append(Int32(0))
+            entries.append(Int32(10)); entries.append(Int32(0)); entries.appendString8("styled"); entries.append(Int32(99))
             var notification = Notification(channelId: "chat")
             notification.extras = nil
             notification.undecodedExtras = entries.bytes
