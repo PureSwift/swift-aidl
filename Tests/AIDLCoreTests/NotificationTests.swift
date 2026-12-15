@@ -236,16 +236,49 @@ private typealias Bundle = AndroidFramework.Bundle
         }
     }
 
-    @Test func rejectsCustomLayouts() throws {
-        var parcel = Parcel()
-        parcel.append(Int32(1))
-        parcel.appendStrongBinder(nil)
-        parcel.append(Int64(0)); parcel.append(Int64(0))
-        for _ in 0 ..< 5 { parcel.append(Int32(0)) }  // icon, number, two intents, ticker text
-        parcel.append(Int32(0))  // ticker view
-        parcel.append(Int32(1))  // content view
-        var reader = parcel.reader()
-        #expect(throws: NotificationError.remoteViewsUnsupported) { try Notification(from: &reader) }
+    @Test(arguments: AndroidRelease.allCases)
+    func customLayoutsMatchJava(release: AndroidRelease) throws {
+        var application = ApplicationInfo()
+        application.item.packageName = "com.example"
+        func views(_ layoutId: Int32, _ intent: PendingIntent) -> RemoteViews {
+            let action = RemoteViews.Action.setOnClickResponse(viewId: 1, RemoteViews.Response(pendingIntent: intent))
+            return RemoteViews(application: application, layoutId: layoutId, actions: [action])
+        }
+        var notification = Notification()
+        notification.contentView = views(1, second)
+        notification.bigContentView = views(2, first)
+        notification.headsUpContentView = views(3, second)
+        notification.allPendingIntents = [second, first]
+        try check(notification, on: [release]) { parcel, release in
+            parcel.append(Int32(1))
+            parcel.appendStrongBinder(nil)
+            parcel.append(Int64(0)); parcel.append(Int64(0))
+            for _ in 0 ..< 5 { parcel.append(Int32(0)) }  // icon, number, two intents, ticker text
+            parcel.append(Int32(0))  // ticker view
+            parcel.append(Int32(1)); try views(1, second).write(to: &parcel)
+            for value: Int32 in [0, 0, 0, 0, -1, 0, -1] { parcel.append(value) }  // large icon to vibrate
+            for _ in 0 ..< 6 { parcel.append(Int32(0)) }  // LED, icon level, full screen intent, priority
+            for _ in 0 ..< 3 { parcel.appendString8(nil) }
+            parcel.append(Int32(0)); parcel.append(Int32(-1))  // empty extras, no actions
+            parcel.append(Int32(1)); try views(2, first).write(to: &parcel)
+            parcel.append(Int32(1)); try views(3, second).write(to: &parcel)
+            for _ in 0 ..< 4 { parcel.append(Int32(0)) }  // visibility, public version, color, channel
+            parcel.append(Int64(0))
+            for value: Int32 in [0, 0, 0, 0, 0, 0, 1] { parcel.append(value) }  // shortcut to contextual actions
+            if release >= .android12 { parcel.append(Int32(0)) }
+            parcel.append(Int32(2))
+            appendValue(second, to: &parcel, release)
+            appendValue(first, to: &parcel, release)
+        }
+        // Found in the layouts when not listed.
+        try AndroidRelease.$scoped.withValue(release) {
+            var unlisted = notification
+            unlisted.allPendingIntents = nil
+            var parcel = Parcel(), other = Parcel()
+            try unlisted.write(to: &parcel)
+            try notification.write(to: &other)
+            #expect(parcel == other)
+        }
     }
 
     @Test func statusBarNotificationMatchesJava() throws {
