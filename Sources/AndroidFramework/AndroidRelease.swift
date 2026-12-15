@@ -22,13 +22,6 @@ public enum AndroidRelease: Int, Comparable, CaseIterable, Sendable {
     case android12 = 31
 
     /// Android 12L (API 32).
-    ///
-    /// Only ``MotionEvent`` follows this release's own changes so far. These
-    /// also changed, but are still read and written as on ``android12``, so
-    /// they are misread on a 12L device: ``DisplayAreaInfo``, ``PromptInfo``,
-    /// ``RemoteViews``, ``RunningTaskInfo``, ``WallpaperInfo``,
-    /// ``WindowContainerTransaction``, `WindowManager.LayoutParams`, and
-    /// `StyleSpan` in styled text.
     case android12L = 32
 
     /// Android 13 (API 33).
