@@ -37,26 +37,40 @@ extension SoundTrigger {
         }
 
         public init(from reader: inout Parcel.Reader) throws {
-            let uuid = try ParcelUuid(javaString: try reader.readString())
-            let vendorUuid = try reader.readInt32() >= 0 ? try ParcelUuid(javaString: try reader.readString()) : nil
+            let (uuid, vendorUuid) = try reader.readSoundModelUuids()
             self.init(uuid: uuid, vendorUuid: vendorUuid, data: try reader.readBlob(), version: try reader.readInt32())
         }
 
         public func write(to parcel: inout Parcel) throws {
-            parcel.append(uuid.javaString)
-            if let vendorUuid {
-                let string = vendorUuid.javaString
-                parcel.append(Int32(string.utf16.count))
-                parcel.append(string)
-            } else {
-                parcel.append(Int32(-1))
-            }
-            guard data.count <= Int32.max else { throw BinderError.failedTransaction }
-            parcel.append(Int32(data.count))
-            parcel.append(Bitmap.inPlace)
-            parcel.appendRaw(data)
+            parcel.appendSoundModelUuids(uuid, vendor: vendorUuid)
+            parcel.appendBlob(data)
             parcel.append(version)
         }
+    }
+}
+
+extension Parcel {
+
+    /// The start of each `SoundTrigger.SoundModel`: its UUID as a Java string,
+    /// then the vendor UUID as `-1` when there is none, otherwise its string's
+    /// length then the string.
+    mutating func appendSoundModelUuids(_ uuid: ParcelUuid, vendor: ParcelUuid?) {
+        append(uuid.javaString)
+        if let string = vendor?.javaString {
+            append(Int32(string.utf16.count))
+            append(string)
+        } else {
+            append(Int32(-1))
+        }
+    }
+}
+
+extension Parcel.Reader {
+
+    /// What ``Parcel/appendSoundModelUuids(_:vendor:)`` writes.
+    mutating func readSoundModelUuids() throws -> (uuid: ParcelUuid, vendor: ParcelUuid?) {
+        let uuid = try ParcelUuid(javaString: try readString())
+        return (uuid, try readInt32() >= 0 ? try ParcelUuid(javaString: try readString()) : nil)
     }
 }
 
