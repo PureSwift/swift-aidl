@@ -126,8 +126,10 @@ import Testing
         unaligned.append(Int32(6))
         #expect(throws: ParcelError.self) { try read(unaligned) }
 
-        // Styled text: kind 0, whose spans need Java to skip.
-        #expect(throws: ParcelError.self) { try read(oneValue { $0.append(Int32(10)); $0.append(Int32(0)) }) }
+        // Text styled with a span Java does not have.
+        #expect(throws: CharSequence.UnknownSpanError(type: 99)) {
+            try read(oneValue { $0.append(Int32(10)); $0.append(Int32(0)); $0.appendString8("a"); $0.append(Int32(99)) })
+        }
 
         // An unknown type tag.
         #expect(throws: ParcelError.self) { try read(oneValue { $0.append(Int32(99)) }) }

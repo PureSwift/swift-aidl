@@ -12,19 +12,19 @@ import Binder
 /// | 16 | after the name override: the layout label resource and non-localized layout label |
 ///
 /// Java reads a missing string as empty, so the strings here are not
-/// optional. Styled text in a name override or layout label cannot be read.
+/// optional.
 public struct InputMethodSubtype: BinderParcelable, Hashable, Sendable {
 
     public var nameResId: Int32
 
     /// Shown instead of the name resource. Android 14 added it.
-    public var nameOverride: String
+    public var nameOverride: CharSequence
 
     /// Android 16 added it.
     public var layoutLabelResId: Int32
 
     /// Android 16 added it.
-    public var layoutLabelNonLocalized: String
+    public var layoutLabelNonLocalized: CharSequence
 
     /// The physical keyboard's language tag. Android 14 added it.
     public var physicalKeyboardLanguageTag: String
@@ -60,8 +60,8 @@ public struct InputMethodSubtype: BinderParcelable, Hashable, Sendable {
     public var isAsciiCapable: Bool
 
     public init(
-        nameResId: Int32 = 0, nameOverride: String = "", layoutLabelResId: Int32 = 0,
-        layoutLabelNonLocalized: String = "", physicalKeyboardLanguageTag: String = "",
+        nameResId: Int32 = 0, nameOverride: CharSequence = "", layoutLabelResId: Int32 = 0,
+        layoutLabelNonLocalized: CharSequence = "", physicalKeyboardLanguageTag: String = "",
         physicalKeyboardLayoutType: String = "", iconResId: Int32 = 0, locale: String = "",
         languageTag: String = "", mode: String = "", extraValue: String = "", isAuxiliary: Bool = false,
         overridesImplicitlyEnabledSubtype: Bool = false, hashCode: Int32 = 0, subtypeId: Int32 = 0,
@@ -114,10 +114,10 @@ public struct InputMethodSubtype: BinderParcelable, Hashable, Sendable {
         let release = AndroidRelease.current
         parcel.append(nameResId)
         if release >= .android14 {
-            parcel.appendCharSequence(nameOverride)
+            try parcel.appendCharSequence(nameOverride)
             if release >= .android16 {
                 parcel.append(layoutLabelResId)
-                parcel.appendCharSequence(layoutLabelNonLocalized)
+                try parcel.appendCharSequence(layoutLabelNonLocalized)
             }
             parcel.appendString8(physicalKeyboardLanguageTag)
             parcel.appendString8(physicalKeyboardLayoutType)

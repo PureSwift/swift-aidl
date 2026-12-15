@@ -4,20 +4,20 @@ import Binder
 /// that could be installed, and the printers it would find.
 ///
 /// Matches `RecommendationInfo.writeToParcel`, unchanged from Android 11
-/// through 16: the package name and name as `CharSequence`s (plain text only),
-/// a count and each printer's address with `writeBlob`, then whether the
-/// service is for many vendors.
+/// through 16: the package name and name as `CharSequence`s, a count and each
+/// printer's address with `writeBlob`, then whether the service is for many
+/// vendors.
 public struct RecommendationInfo: BinderParcelable, Hashable, Sendable {
 
-    public var packageName: String?
-    public var name: String?
+    public var packageName: CharSequence?
+    public var name: CharSequence?
 
     /// The address of each printer: 4 bytes for IPv4, or 16 for IPv6.
     public var discoveredPrinters: [[UInt8]]
     public var recommendsMultiVendorService: Bool
 
     public init(
-        packageName: String?, name: String?, discoveredPrinters: [[UInt8]] = [], recommendsMultiVendorService: Bool = false
+        packageName: CharSequence?, name: CharSequence?, discoveredPrinters: [[UInt8]] = [], recommendsMultiVendorService: Bool = false
     ) {
         self.packageName = packageName
         self.name = name
@@ -37,8 +37,8 @@ public struct RecommendationInfo: BinderParcelable, Hashable, Sendable {
     }
 
     public func write(to parcel: inout Parcel) throws {
-        parcel.appendCharSequence(packageName)
-        parcel.appendCharSequence(name)
+        try parcel.appendCharSequence(packageName)
+        try parcel.appendCharSequence(name)
         parcel.append(Int32(discoveredPrinters.count))
         for address in discoveredPrinters {
             try Self.validate(address)

@@ -5,10 +5,9 @@ import Binder
 ///
 /// Matches `CredentialProviderInfo.writeToParcel` for
 /// ``AndroidRelease/current``: the ``ServiceInfo`` with `writeTypedObject`,
-/// the flags as `int32`s, then the labels as `CharSequence`s (plain text
-/// only). The capabilities, written with `writeStringList`, come last in
-/// Android 14 and after ``isSystemProvider`` from 15, which also adds
-/// ``settingsActivity``.
+/// the flags as `int32`s, then the labels as `CharSequence`s. The
+/// capabilities, written with `writeStringList`, come last in Android 14 and
+/// after ``isSystemProvider`` from 15, which also adds ``settingsActivity``.
 public struct CredentialProviderInfo: BinderParcelable, Equatable, Sendable {
 
     public var serviceInfo: ServiceInfo?
@@ -19,16 +18,16 @@ public struct CredentialProviderInfo: BinderParcelable, Equatable, Sendable {
     public var capabilities: [String?]
     public var isEnabled: Bool
     public var isPrimary: Bool
-    public var overrideLabel: String?
-    public var settingsSubtitle: String?
+    public var overrideLabel: CharSequence?
+    public var settingsSubtitle: CharSequence?
 
     /// Not written before Android 15.
-    public var settingsActivity: String?
+    public var settingsActivity: CharSequence?
 
     public init(
         serviceInfo: ServiceInfo?, isSystemProvider: Bool = false, capabilities: [String?] = [], isEnabled: Bool = false,
-        isPrimary: Bool = false, overrideLabel: String? = nil, settingsSubtitle: String? = nil,
-        settingsActivity: String? = nil
+        isPrimary: Bool = false, overrideLabel: CharSequence? = nil, settingsSubtitle: CharSequence? = nil,
+        settingsActivity: CharSequence? = nil
     ) {
         self.serviceInfo = serviceInfo
         self.isSystemProvider = isSystemProvider
@@ -63,10 +62,10 @@ public struct CredentialProviderInfo: BinderParcelable, Equatable, Sendable {
         if isAndroid15 { parcel.appendStringArray(capabilities) }
         parcel.append(isEnabled)
         parcel.append(isPrimary)
-        parcel.appendCharSequence(overrideLabel)
-        parcel.appendCharSequence(settingsSubtitle)
+        try parcel.appendCharSequence(overrideLabel)
+        try parcel.appendCharSequence(settingsSubtitle)
         if isAndroid15 {
-            parcel.appendCharSequence(settingsActivity)
+            try parcel.appendCharSequence(settingsActivity)
         } else {
             parcel.appendStringArray(capabilities)
         }

@@ -18,7 +18,7 @@ import Binder
 /// Such values have a length prefix from Android 13. Before that they can only
 /// be read by decoding them, so on Android 11 and 12 a parcelable must be of
 /// one of the classes in ``Value/knownParcelables``. Reading fails on other
-/// classes, and on styled text, which no release gives a length.
+/// classes.
 public struct Bundle: BinderParcelable, Sendable, Equatable {
 
     /// The entries. Written in key order; Java does not depend on the order.
@@ -79,18 +79,28 @@ public struct Bundle: BinderParcelable, Sendable, Equatable {
         }
     }
 
-    /// The size of the entry count and the entries. Nested bundles are measured
-    /// the same way rather than written, since each would write its contents
-    /// twice, doubling the work at every level.
+    /// The size of the whole bundle: a zero, or a length, magic and map.
+    func encodedSize() throws -> Int {
+        isEmpty ? 4 : 8 + (try mapSize())
+    }
+
+    /// The size of the entry count and the entries. Nested bundles, and text,
+    /// which can have bundles in its spans, are measured the same way rather
+    /// than written, since each bundle would write its contents twice, doubling
+    /// the work at every level.
     private func mapSize() throws -> Int {
         var size = 4
         for (key, value) in values {
             var entry = Parcel()
             entry.append(key)
+            // The sizes here start with the value's type.
             switch value {
             case let .bundle(bundle), let .persistableBundle(bundle):
-                // The type, then an empty bundle or a length, magic and map.
-                size += 4 + (bundle.isEmpty ? 4 : 8 + (try bundle.mapSize()))
+                size += 4 + (try bundle.encodedSize())
+            case let .charSequence(text):
+                size += 4 + (try CharSequence.encodedSize(of: text))
+            case let .charSequenceArray(texts):
+                size += 8 + (try texts.reduce(0) { $0 + (try CharSequence.encodedSize(of: $1)) })
             default:
                 try value.write(to: &entry)
             }
@@ -125,9 +135,8 @@ public extension Bundle {
         indirect case bundle(Bundle)
         indirect case persistableBundle(Bundle)
         case binder((any IBinder)?)
-        /// Unstyled text. Styled text cannot be read.
-        case charSequence(String?)
-        case charSequenceArray([String?])
+        case charSequence(CharSequence?)
+        case charSequenceArray([CharSequence?])
         case byteArray([UInt8])
         case stringArray([String?])
         case intArray([Int32])
@@ -354,10 +363,10 @@ extension Bundle.Value {
             parcel.appendStrongBinder(value)
         case let .charSequence(value):
             parcel.append(ValueType.charSequence)
-            parcel.appendCharSequence(value)
+            try parcel.appendCharSequence(value)
         case let .charSequenceArray(values):
             parcel.append(ValueType.charSequenceArray)
-            Self.writeArray(values, to: &parcel) { $0.appendCharSequence($1) }
+            try parcel.appendCharSequenceArray(values)
         case let .byteArray(value):
             parcel.append(ValueType.byteArray)
             parcel.append(bytes: value)

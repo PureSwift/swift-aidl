@@ -7,7 +7,7 @@ import Binder
 /// then whether they are important and whether they are a bot.
 public struct Person: BinderParcelable, Equatable, Sendable {
 
-    public var name: String?
+    public var name: CharSequence?
     public var icon: Icon?
 
     /// A `tel:`, `mailto:` or contacts URI.
@@ -18,7 +18,7 @@ public struct Person: BinderParcelable, Equatable, Sendable {
     public var isImportant: Bool = false
     public var isBot: Bool = false
 
-    public init(name: String?, key: String? = nil, uri: String? = nil) {
+    public init(name: CharSequence?, key: String? = nil, uri: String? = nil) {
         self.name = name
         self.key = key
         self.uri = uri
@@ -34,7 +34,7 @@ public struct Person: BinderParcelable, Equatable, Sendable {
     }
 
     public func write(to parcel: inout Parcel) throws {
-        parcel.appendCharSequence(name)
+        try parcel.appendCharSequence(name)
         if let icon {
             parcel.append(Int32(1))
             try icon.write(to: &parcel)

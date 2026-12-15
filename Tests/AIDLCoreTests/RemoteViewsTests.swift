@@ -577,16 +577,17 @@ import Testing
 
     // MARK: Limits
 
-    @Test func rejectsStyledText() throws {
+    @Test func rejectsUnknownSpans() throws {
         try AndroidRelease.$scoped.withValue(.android16) {
             var parcel = Parcel()
             try appendRoot(0, to: &parcel, .android16)
             try appendApplication(to: &parcel, .android16)
             appendLayout(1, to: &parcel, .android16)
             for value: Int32 in [1, 2, 9] { parcel.append(value) }
-            parcel.appendString8("setText"); parcel.append(Int32(10)); parcel.append(Int32(0))
+            parcel.appendString8("setText"); parcel.append(Int32(10))
+            parcel.append(Int32(0)); parcel.appendString8("styled"); parcel.append(Int32(99))
             var reader = parcel.reader()
-            #expect(throws: ParcelError.invalidLength(0)) { try RemoteViews(from: &reader) }
+            #expect(throws: CharSequence.UnknownSpanError(type: 99)) { try RemoteViews(from: &reader) }
         }
     }
 

@@ -5,7 +5,7 @@ import Binder
 ///
 /// Matches `ConversationStatus.writeToParcel`, unchanged from Android 12
 /// through 16: the id as a string, the activity and availability as `int32`s,
-/// the description as a `CharSequence` (plain text only), the icon as
+/// the description as a `CharSequence`, the icon as
 /// `writeParcelable` writes an ``Icon``, then the start and end times as
 /// `int64`s.
 public struct ConversationStatus: BinderParcelable, Equatable, Sendable {
@@ -18,7 +18,7 @@ public struct ConversationStatus: BinderParcelable, Equatable, Sendable {
     /// `AVAILABILITY_*`, such as `AVAILABILITY_AVAILABLE` (`0`); `-1` is
     /// unknown.
     public var availability: Int32
-    public var description: String?
+    public var description: CharSequence?
     public var icon: Icon?
 
     /// Milliseconds since the Unix epoch, or `-1` if not set.
@@ -26,7 +26,7 @@ public struct ConversationStatus: BinderParcelable, Equatable, Sendable {
     public var endTimeMillis: Int64
 
     public init(
-        id: String?, activity: Int32, availability: Int32 = -1, description: String? = nil, icon: Icon? = nil,
+        id: String?, activity: Int32, availability: Int32 = -1, description: CharSequence? = nil, icon: Icon? = nil,
         startTimeMillis: Int64 = -1, endTimeMillis: Int64 = -1
     ) {
         self.id = id
@@ -52,7 +52,7 @@ public struct ConversationStatus: BinderParcelable, Equatable, Sendable {
         parcel.appendOptionalString(id)
         parcel.append(activity)
         parcel.append(availability)
-        parcel.appendCharSequence(description)
+        try parcel.appendCharSequence(description)
         try parcel.appendParcelable(icon)
         parcel.append(startTimeMillis)
         parcel.append(endTimeMillis)

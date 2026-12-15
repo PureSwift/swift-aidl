@@ -16,13 +16,6 @@ extension Parcel {
         appendRaw(utf8 + [0])
     }
 
-    /// `TextUtils.writeToParcel` for unstyled text: `1`, then the text as a
-    /// `String8`.
-    mutating func appendCharSequence(_ text: String?) {
-        append(Int32(1))
-        appendString8(text)
-    }
-
     /// `writeIntArray`: a count, then each value; `-1` for null.
     mutating func appendInt32Array(_ values: [Int32]?) {
         guard let values else {
@@ -169,15 +162,6 @@ extension Parcel.Reader {
         guard length < Int32.max else { throw ParcelError.invalidLength(length) }
         let bytes = try read(count: Int(length) + 1)
         return String(decoding: bytes.dropLast(), as: UTF8.self)
-    }
-
-    /// `TextUtils.CHAR_SEQUENCE_CREATOR` for unstyled text. Styled text (kind
-    /// `0`) is followed by spans that cannot be skipped without decoding each
-    /// span type, so it is rejected.
-    mutating func readCharSequence() throws -> String? {
-        let kind = try readInt32()
-        guard kind == 1 else { throw ParcelError.invalidLength(kind) }
-        return try readString8()
     }
 
     /// `createIntArray`.

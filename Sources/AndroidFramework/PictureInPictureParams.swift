@@ -33,10 +33,10 @@ public struct PictureInPictureParams: BinderParcelable, Equatable, Sendable {
     public var seamlessResizeEnabled: Bool?
 
     /// Android 13 and later.
-    public var title: String?
+    public var title: CharSequence?
 
     /// Android 13 and later.
-    public var subtitle: String?
+    public var subtitle: CharSequence?
 
     /// Android 13 and later.
     public var isLaunchIntoPip: Bool?
@@ -87,13 +87,13 @@ public struct PictureInPictureParams: BinderParcelable, Equatable, Sendable {
         if release >= .android13 {
             if let title {
                 parcel.append(Int32(1))
-                parcel.appendCharSequence(title)
+                try parcel.appendCharSequence(title)
             } else {
                 parcel.append(Int32(0))
             }
             if let subtitle {
                 parcel.append(Int32(1))
-                parcel.appendCharSequence(subtitle)
+                try parcel.appendCharSequence(subtitle)
             } else {
                 parcel.append(Int32(0))
             }
@@ -146,13 +146,13 @@ public struct Rational: Hashable, Sendable {
 public struct RemoteAction: BinderParcelable, Equatable, Sendable {
 
     public var icon: Icon
-    public var title: String?
-    public var contentDescription: String?
+    public var title: CharSequence?
+    public var contentDescription: CharSequence?
     public var actionIntent: PendingIntent
     public var isEnabled = true
     public var shouldShowIcon = true
 
-    public init(icon: Icon, title: String?, contentDescription: String?, actionIntent: PendingIntent) {
+    public init(icon: Icon, title: CharSequence?, contentDescription: CharSequence?, actionIntent: PendingIntent) {
         self.icon = icon
         self.title = title
         self.contentDescription = contentDescription
@@ -170,8 +170,8 @@ public struct RemoteAction: BinderParcelable, Equatable, Sendable {
 
     public func write(to parcel: inout Parcel) throws {
         try icon.write(to: &parcel)
-        parcel.appendCharSequence(title)
-        parcel.appendCharSequence(contentDescription)
+        try parcel.appendCharSequence(title)
+        try parcel.appendCharSequence(contentDescription)
         try actionIntent.write(to: &parcel)
         parcel.append(isEnabled)
         parcel.append(shouldShowIcon)

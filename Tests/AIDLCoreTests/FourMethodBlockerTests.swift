@@ -142,7 +142,7 @@ import Testing
                 var expected = Parcel()
                 expected.append("android.util.RecurrenceRule")
                 expected.append("2024-01-01T00:00Z[UTC]"); expected.appendNullString(); expected.append("P1M")
-                expected.appendCharSequence("Plan"); expected.appendCharSequence(nil)
+                try expected.appendCharSequence("Plan"); try expected.appendCharSequence(nil)
                 expected.append(Int64(5_000_000_000)); expected.append(Int32(1))
                 expected.append(Int64(1_000)); expected.append(Int64(1_700_000_000_000))
                 expected.appendInt32Array([13, 20])

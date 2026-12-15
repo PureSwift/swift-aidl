@@ -110,17 +110,12 @@ import Testing
         #expect(throws: ParcelError.self) { try Uri(from: &reader) }
     }
 
-    @Test func charSequenceIsUnstyledText() throws {
+    @Test func unstyledCharSequenceMatchesJava() throws {
         var parcel = Parcel()
         try AndroidFramework.CharSequence("hé").write(to: &parcel)
         #expect(Array(parcel.bytes) == [1, 0, 0, 0, 3, 0, 0, 0, 0x68, 0xC3, 0xA9, 0])
         var reader = parcel.reader()
         #expect(try AndroidFramework.CharSequence(from: &reader) == "hé")
-
-        var styled = Parcel()
-        styled.append(Int32(0))
-        reader = styled.reader()
-        #expect(throws: ParcelError.self) { try AndroidFramework.CharSequence(from: &reader) }
     }
 
     @Test func generatedBindingsUseBuiltinCharSequence() async throws {

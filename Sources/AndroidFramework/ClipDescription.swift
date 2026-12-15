@@ -8,11 +8,9 @@ import Binder
 /// |---|---|
 /// | 11 | the label, MIME types, extras and time stamp |
 /// | 12 | adds whether the text is styled, the classification status, and the entity confidences as a `Bundle` of floats |
-///
-/// The label is a plain `CharSequence`; a styled one cannot be read.
 public struct ClipDescription: BinderParcelable, Equatable, Sendable {
 
-    public var label: String?
+    public var label: CharSequence?
     public var mimeTypes: [String]
     public var extras: PersistableBundle?
 
@@ -28,7 +26,7 @@ public struct ClipDescription: BinderParcelable, Equatable, Sendable {
     /// Text classifier entity types, such as `"url"`, and their confidence.
     public var entityConfidences: [String: Float] = [:]
 
-    public init(label: String?, mimeTypes: [String]) {
+    public init(label: CharSequence?, mimeTypes: [String]) {
         self.label = label
         self.mimeTypes = mimeTypes
     }
@@ -50,7 +48,7 @@ public struct ClipDescription: BinderParcelable, Equatable, Sendable {
     }
 
     public func write(to parcel: inout Parcel) throws {
-        parcel.appendCharSequence(label)
+        try parcel.appendCharSequence(label)
         parcel.appendStringArray(mimeTypes)
         if let extras { try extras.write(to: &parcel) } else { parcel.append(Int32(-1)) }
         parcel.append(timeStamp)

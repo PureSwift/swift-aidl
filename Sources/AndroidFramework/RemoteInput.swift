@@ -12,11 +12,11 @@ public struct RemoteInput: BinderParcelable, Equatable, Sendable {
     /// The key of the result in the bundle sent with the intent.
     public var resultKey: String?
 
-    /// Shown to the user, such as "Reply". Styled text cannot be read.
-    public var label: String?
+    /// Shown to the user, such as "Reply".
+    public var label: CharSequence?
 
     /// Replies to choose from.
-    public var choices: [String?]?
+    public var choices: [CharSequence?]?
 
     /// `FLAG_ALLOW_FREE_FORM_INPUT` (`1`) by default.
     public var flags: Int32 = 1
@@ -29,7 +29,7 @@ public struct RemoteInput: BinderParcelable, Equatable, Sendable {
     /// The MIME types of data the action accepts.
     public var allowedDataTypes: [String]? = []
 
-    public init(resultKey: String?, label: String? = nil, choices: [String?]? = nil) {
+    public init(resultKey: String?, label: CharSequence? = nil, choices: [CharSequence?]? = nil) {
         self.resultKey = resultKey
         self.label = label
         self.choices = choices
@@ -47,8 +47,8 @@ public struct RemoteInput: BinderParcelable, Equatable, Sendable {
 
     public func write(to parcel: inout Parcel) throws {
         parcel.appendOptionalString(resultKey)
-        parcel.appendCharSequence(label)
-        parcel.appendCharSequenceArray(choices)
+        try parcel.appendCharSequence(label)
+        try parcel.appendCharSequenceArray(choices)
         parcel.append(flags)
         parcel.append(editChoicesBeforeSending)
         try parcel.appendBundle(extras)

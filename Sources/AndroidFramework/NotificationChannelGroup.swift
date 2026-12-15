@@ -18,9 +18,9 @@ public struct NotificationChannelGroup: BinderParcelable, Sendable {
 
     public var id: String?
 
-    /// The user-visible name. From Android 14, Java reads a missing name as
-    /// empty.
-    public var name: String?
+    /// The user-visible name. From Android 14, its styles are not sent, and
+    /// Java reads a missing name as empty.
+    public var name: CharSequence?
 
     public var description: String?
 
@@ -38,7 +38,7 @@ public struct NotificationChannelGroup: BinderParcelable, Sendable {
     private var channelSlice: ParceledListSlice?
 
     public init(
-        id: String?, name: String?, description: String? = nil, channels: [NotificationChannel] = [],
+        id: String?, name: CharSequence?, description: String? = nil, channels: [NotificationChannel] = [],
         isBlocked: Bool = false, userLockedFields: Int32 = 0
     ) {
         self.id = id
@@ -66,7 +66,7 @@ public struct NotificationChannelGroup: BinderParcelable, Sendable {
         self.init(id: nil, name: nil)
         id = try reader.readByteMarkedString()
         if AndroidRelease.current >= .android14 {
-            name = try reader.readByteMarkedString() ?? ""
+            name = CharSequence(try reader.readByteMarkedString() ?? "")
             description = try reader.readByteMarkedString()
             if try reader.readInt32() != 0 {
                 // `readParcelable(…, ParceledListSlice.class).getList()`.
@@ -92,13 +92,13 @@ public struct NotificationChannelGroup: BinderParcelable, Sendable {
     public func write(to parcel: inout Parcel) throws {
         parcel.appendByteMarkedString(id)
         if AndroidRelease.current >= .android14 {
-            parcel.appendByteMarkedString(name)
+            parcel.appendByteMarkedString(name?.string)
             parcel.appendByteMarkedString(description)
             parcel.append(Int32(1))
             parcel.append(Self.sliceClassName)
             try ParceledListSlice(channels).write(to: &parcel)
         } else {
-            parcel.appendCharSequence(name)
+            try parcel.appendCharSequence(name)
             parcel.appendByteMarkedString(description)
             try parcel.appendParcelableArray(channels)
         }

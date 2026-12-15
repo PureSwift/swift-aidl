@@ -10,8 +10,7 @@ extension Notification {
 
         public var icon: Icon?
 
-        /// Styled text cannot be read.
-        public var title: String?
+        public var title: CharSequence?
 
         /// Sent when the user chooses the action.
         public var intent: PendingIntent?
@@ -34,7 +33,7 @@ extension Notification {
         /// Whether the device must be unlocked first. Android 12 added it.
         public var isAuthenticationRequired = false
 
-        public init(icon: Icon? = nil, title: String?, intent: PendingIntent? = nil) {
+        public init(icon: Icon? = nil, title: CharSequence?, intent: PendingIntent? = nil) {
             self.icon = icon
             self.title = title
             self.intent = intent
@@ -54,7 +53,7 @@ extension Notification {
 
         public func write(to parcel: inout Parcel) throws {
             try parcel.appendPresent(icon)
-            parcel.appendCharSequence(title)
+            try parcel.appendCharSequence(title)
             try parcel.appendPresent(intent)
             try parcel.appendBundle(extras)
             try parcel.appendTypedArray(remoteInputs)

@@ -4,10 +4,9 @@ import Binder
 /// Settings app shows.
 ///
 /// Matches `Suggestion.writeToParcel`, unchanged from Android 11 through 16:
-/// the id as a string, the title and summary as `CharSequence`s (plain text
-/// only), the icon as `writeParcelable` writes an ``Icon``, the flags as an
-/// `int32`, then the pending intent as `writeParcelable` writes a
-/// ``PendingIntent``.
+/// the id as a string, the title and summary as `CharSequence`s, the icon as
+/// `writeParcelable` writes an ``Icon``, the flags as an `int32`, then the
+/// pending intent as `writeParcelable` writes a ``PendingIntent``.
 public struct Suggestion: BinderParcelable, Sendable {
 
     /// `FLAG_HAS_BUTTON`: show the suggestion with a button.
@@ -17,8 +16,8 @@ public struct Suggestion: BinderParcelable, Sendable {
     public static let flagIconTintable: Int32 = 1 << 1
 
     public var id: String?
-    public var title: String?
-    public var summary: String?
+    public var title: CharSequence?
+    public var summary: CharSequence?
     public var icon: Icon?
     public var flags: Int32
 
@@ -26,7 +25,7 @@ public struct Suggestion: BinderParcelable, Sendable {
     public var pendingIntent: PendingIntent?
 
     public init(
-        id: String?, title: String? = nil, summary: String? = nil, icon: Icon? = nil, flags: Int32 = 0,
+        id: String?, title: CharSequence? = nil, summary: CharSequence? = nil, icon: Icon? = nil, flags: Int32 = 0,
         pendingIntent: PendingIntent? = nil
     ) {
         self.id = id
@@ -47,8 +46,8 @@ public struct Suggestion: BinderParcelable, Sendable {
 
     public func write(to parcel: inout Parcel) throws {
         parcel.appendOptionalString(id)
-        parcel.appendCharSequence(title)
-        parcel.appendCharSequence(summary)
+        try parcel.appendCharSequence(title)
+        try parcel.appendCharSequence(summary)
         try parcel.appendParcelable(icon)
         parcel.append(flags)
         try parcel.appendParcelable(pendingIntent)

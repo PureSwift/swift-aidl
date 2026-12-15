@@ -13,7 +13,7 @@ import Binder
 /// - Android 15 added the collection cache and drawing instructions.
 ///
 /// Nothing in the parcel gives the length of an action, so one that cannot be
-/// read, such as one setting styled text, makes the whole value unreadable.
+/// read, such as one of a kind Java does not have, makes the whole value unreadable.
 public struct RemoteViews: BinderParcelable, Equatable, Sendable {
 
     /// What to show.

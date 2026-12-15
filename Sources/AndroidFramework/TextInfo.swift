@@ -3,15 +3,15 @@ import Binder
 /// `android.view.textservice.TextInfo`: text to spell check.
 ///
 /// Matches `TextInfo.writeToParcel`, unchanged from Android 11 through 16:
-/// the text as a `CharSequence` (plain text only), then the cookie and
+/// the text as a `CharSequence`, then the cookie and
 /// sequence number as `int32`s.
 public struct TextInfo: BinderParcelable, Hashable, Sendable {
 
-    public var text: String?
+    public var text: CharSequence?
     public var cookie: Int32
     public var sequenceNumber: Int32
 
-    public init(text: String?, cookie: Int32 = 0, sequenceNumber: Int32 = 0) {
+    public init(text: CharSequence?, cookie: Int32 = 0, sequenceNumber: Int32 = 0) {
         self.text = text
         self.cookie = cookie
         self.sequenceNumber = sequenceNumber
@@ -24,7 +24,7 @@ public struct TextInfo: BinderParcelable, Hashable, Sendable {
     }
 
     public func write(to parcel: inout Parcel) throws {
-        parcel.appendCharSequence(text)
+        try parcel.appendCharSequence(text)
         parcel.append(cookie)
         parcel.append(sequenceNumber)
     }

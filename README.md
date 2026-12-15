@@ -271,19 +271,19 @@ release before the first transaction, for example
   and `PendingIntent`, can be read there. `PersistableBundle` has the same
   layout and values.
 - `Notification`, `StatusBarNotification` and `NotificationRankingUpdate`.
-  Extras that cannot be decoded, such as ones with styled text, are kept as
+  Extras that cannot be decoded, such as ones nested too deeply, are kept as
   their bytes in `undecodedExtras`. Ranking updates are read in both of Java's
   forms but can only be written for Android 11 through 14, since later releases
   use shared memory.
 - `RemoteViews`, for widgets and custom notification layouts: a layout and the
   `RemoteViews.Action`s to run on it. Bitmaps are given to the actions that
-  show them and written once. Views that set styled text cannot be read, nor
-  can a notification with such a layout.
+  show them and written once.
 - `ParcelFileDescriptor` and `CharSequence`, which also implement AIDL's
   built-in types of those names. `ParcelFileDescriptor` does not own its
   descriptors: close the ones you read from a parcel that came through the
-  driver. `CharSequence`, like text in a `Bundle`, is sent unstyled, and styled
-  text cannot be read.
+  driver. `CharSequence` carries every span Java can send, such as bold text,
+  colors and links, and can be written as a string literal when it has none.
+  Use its `string` for the text alone.
 
 Types that can contain their own kind, such as bundles in bundles or an intent
 in another's clip data, are read up to 24 levels deep. Anything deeper throws

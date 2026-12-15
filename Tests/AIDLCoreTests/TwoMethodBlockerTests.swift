@@ -65,13 +65,13 @@ import Testing
 
     @Test func moduleInfoAddsApkPackagesInAndroid15() throws {
         var module = ModuleInfo(name: "Wi-Fi", packageName: "com.android.wifi", isHidden: true, apexModuleName: "wifi")
-        func head(_ parcel: inout Parcel) {
-            parcel.appendCharSequence("Wi-Fi"); parcel.append("com.android.wifi"); parcel.append(true); parcel.append("wifi")
+        func head(_ parcel: inout Parcel) throws {
+            try parcel.appendCharSequence("Wi-Fi"); parcel.append("com.android.wifi"); parcel.append(true); parcel.append("wifi")
         }
-        try Self.check(module, on: .android14) { head(&$0) }
+        try Self.check(module, on: .android14) { try head(&$0) }
         module.apkInApexPackageNames = ["com.android.wifi.resources"]
         try Self.check(module, on: .android15) {
-            head(&$0); $0.append(Int32(1)); $0.append("com.android.wifi.resources")
+            try head(&$0); $0.append(Int32(1)); $0.append("com.android.wifi.resources")
         }
     }
 
@@ -114,10 +114,10 @@ import Testing
 
     @Test func textTypes() throws {
         try Self.check(TextInfo(text: "helo", cookie: 7, sequenceNumber: 8)) {
-            $0.appendCharSequence("helo"); $0.append(Int32(7)); $0.append(Int32(8))
+            try $0.appendCharSequence("helo"); $0.append(Int32(7)); $0.append(Int32(8))
         }
         try Self.check(CompletionInfo(id: 1, position: 2, text: "hello")) {
-            $0.append(Int64(1)); $0.append(Int32(2)); $0.appendCharSequence("hello"); $0.appendCharSequence(nil)
+            $0.append(Int64(1)); $0.append(Int32(2)); try $0.appendCharSequence("hello"); try $0.appendCharSequence(nil)
         }
     }
 }

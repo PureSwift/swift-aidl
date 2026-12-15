@@ -9,7 +9,7 @@ import Binder
 ///
 /// Notifications in the system's own templates have none of the four
 /// ``RemoteViews``. Custom layouts have no length to skip them by, so one that
-/// cannot be read, such as one setting styled text, makes the whole
+/// cannot be read, such as one with an action Java does not have, makes the whole
 /// notification unreadable.
 public struct Notification: BinderParcelable, Equatable, Sendable {
 
@@ -32,8 +32,8 @@ public struct Notification: BinderParcelable, Equatable, Sendable {
     /// Sent when the user dismisses the notification.
     public var deleteIntent: PendingIntent?
 
-    /// Read aloud by accessibility services. Styled text cannot be read.
-    public var tickerText: String?
+    /// Read aloud by accessibility services.
+    public var tickerText: CharSequence?
 
     /// No longer shown.
     public var tickerView: RemoteViews?
@@ -77,9 +77,10 @@ public struct Notification: BinderParcelable, Equatable, Sendable {
     /// or could not be decoded; see ``undecodedExtras``.
     public var extras: Bundle? = Bundle()
 
-    /// The entries of extras that ``Bundle`` cannot read, such as ones with
-    /// styled text, as their bytes. Written back unchanged while ``extras`` is
-    /// `nil`, without any binders they contain.
+    /// The entries of extras that ``Bundle`` cannot read, such as ones nested
+    /// more than ``ParcelNestingError/limit`` deep, as their bytes. Written
+    /// back unchanged while ``extras`` is `nil`, without any binders they
+    /// contain.
     public var undecodedExtras: [UInt8]?
 
     public var actions: [Action]?
@@ -117,8 +118,7 @@ public struct Notification: BinderParcelable, Equatable, Sendable {
     /// `BADGE_ICON_*`.
     public var badgeIcon: Int32 = 0
 
-    /// Styled text cannot be read.
-    public var settingsText: String?
+    public var settingsText: CharSequence?
 
     /// `GROUP_ALERT_*`.
     public var groupAlertBehavior: Int32 = 0
@@ -233,7 +233,7 @@ public struct Notification: BinderParcelable, Equatable, Sendable {
         parcel.append(number)
         try parcel.appendPresent(contentIntent)
         try parcel.appendPresent(deleteIntent)
-        parcel.appendPresentCharSequence(tickerText)
+        try parcel.appendPresentCharSequence(tickerText)
         try parcel.appendPresent(tickerView)
         try parcel.appendPresent(contentView)
         try parcel.appendPresent(largeIcon)
@@ -273,7 +273,7 @@ public struct Notification: BinderParcelable, Equatable, Sendable {
         parcel.appendPresentString8(shortcutId)
         try parcel.appendPresent(locusId)
         parcel.append(badgeIcon)
-        parcel.appendPresentCharSequence(settingsText)
+        try parcel.appendPresentCharSequence(settingsText)
         parcel.append(groupAlertBehavior)
         try parcel.appendPresent(bubbleMetadata)
         parcel.append(allowSystemGeneratedContextualActions)
@@ -314,9 +314,9 @@ public struct Notification: BinderParcelable, Equatable, Sendable {
 
 extension Parcel {
 
-    /// `1` and the unstyled text, or `0`.
-    mutating func appendPresentCharSequence(_ text: String?) {
+    /// `1` and the text, or `0`.
+    mutating func appendPresentCharSequence(_ text: CharSequence?) throws {
         append(Int32(text == nil ? 0 : 1))
-        if let text { appendCharSequence(text) }
+        if let text { try appendCharSequence(text) }
     }
 }

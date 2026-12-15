@@ -42,7 +42,7 @@ import Testing
             id: "wifi", title: "Turn on Wi-Fi", summary: nil, icon: icon, flags: Suggestion.flagHasButton
         )
         var expected = Parcel()
-        expected.append("wifi"); expected.appendCharSequence("Turn on Wi-Fi"); expected.appendCharSequence(nil)
+        expected.append("wifi"); try expected.appendCharSequence("Turn on Wi-Fi"); try expected.appendCharSequence(nil)
         try expected.appendParcelable(icon)
         expected.append(Int32(1))
         expected.appendNullString()
@@ -69,7 +69,7 @@ import Testing
         try Self.check(adjustment) {
             $0.append(Int32(1)); $0.append("com.example")
             $0.append(Int32(1)); $0.append("0|com.example|1|null|10123")
-            $0.append(Int32(1)); $0.appendCharSequence("Quieter")
+            $0.append(Int32(1)); try $0.appendCharSequence("Quieter")
             try $0.appendBundle(signals)
             $0.append(Int32(0)); $0.append("android.ext.services")
         }

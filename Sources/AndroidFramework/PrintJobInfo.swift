@@ -34,9 +34,9 @@ public struct PrintJobInfo: BinderParcelable, Equatable, Sendable {
     /// Progress from `0` to `1`, or `-1` when unknown.
     public var progress: Float = -1
 
-    public var status: String?
+    public var status: CharSequence?
     public var statusRes: Int32 = 0
-    public var statusResAppPackageName: String?
+    public var statusResAppPackageName: CharSequence?
     public var canceling = false
     public var advancedOptions: Bundle?
 
@@ -81,9 +81,9 @@ public struct PrintJobInfo: BinderParcelable, Equatable, Sendable {
         try parcel.appendParcelable(attributes)
         try parcel.appendParcelable(documentInfo)
         parcel.appendFloat(progress)
-        parcel.appendCharSequence(status)
+        try parcel.appendCharSequence(status)
         parcel.append(statusRes)
-        parcel.appendCharSequence(statusResAppPackageName)
+        try parcel.appendCharSequence(statusResAppPackageName)
         parcel.append(canceling)
         try parcel.appendBundle(advancedOptions)
     }

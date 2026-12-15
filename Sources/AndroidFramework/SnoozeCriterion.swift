@@ -9,13 +9,13 @@ public struct SnoozeCriterion: BinderParcelable, Hashable, Sendable {
 
     public var id: String?
 
-    /// Shown to the user as a choice. Styled text cannot be read.
-    public var explanation: String?
+    /// Shown to the user as a choice.
+    public var explanation: CharSequence?
 
-    /// Shown once the user has chosen it. Styled text cannot be read.
-    public var confirmation: String?
+    /// Shown once the user has chosen it.
+    public var confirmation: CharSequence?
 
-    public init(id: String?, explanation: String?, confirmation: String?) {
+    public init(id: String?, explanation: CharSequence?, confirmation: CharSequence?) {
         self.id = id
         self.explanation = explanation
         self.confirmation = confirmation
@@ -30,7 +30,7 @@ public struct SnoozeCriterion: BinderParcelable, Hashable, Sendable {
     public func write(to parcel: inout Parcel) throws {
         parcel.append(byte: id == nil ? 0 : 1)
         if let id { parcel.append(id) }
-        parcel.appendPresentCharSequence(explanation)
-        parcel.appendPresentCharSequence(confirmation)
+        try parcel.appendPresentCharSequence(explanation)
+        try parcel.appendPresentCharSequence(confirmation)
     }
 }

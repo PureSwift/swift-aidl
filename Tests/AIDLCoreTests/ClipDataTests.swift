@@ -119,11 +119,4 @@ import Testing
             #expect(reader.isAtEnd)
         }
     }
-
-    @Test func styledTextCannotBeRead() throws {
-        var parcel = Parcel()
-        parcel.append(Int32(0)); parcel.appendString8("styled")  // a Spanned label
-        var reader = parcel.reader()
-        #expect(throws: ParcelError.self) { try ClipDescription(from: &reader) }
-    }
 }

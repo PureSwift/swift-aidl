@@ -5,7 +5,7 @@ import Binder
 ///
 /// Matches `CursorAnchorInfo.writeToParcel` for ``AndroidRelease/current``:
 /// the hash code, selection start and end and composing text start as
-/// `int32`s, the composing text as a `CharSequence` (plain text only), the
+/// `int32`s, the composing text as a `CharSequence`, the
 /// insertion marker flags as an `int32` and its horizontal, top, baseline
 /// and bottom as `float`s, the character bounds (with `writeParcelable`
 /// before Android 14, `writeTypedObject` from Android 14), from Android 13
@@ -20,7 +20,7 @@ public struct CursorAnchorInfo: BinderParcelable, Hashable, Sendable {
     public var selectionStart: Int32
     public var selectionEnd: Int32
     public var composingTextStart: Int32
-    public var composingText: String?
+    public var composingText: CharSequence?
 
     /// `FLAG_HAS_VISIBLE_REGION` (`1`), `FLAG_HAS_INVISIBLE_REGION` (`2`)
     /// and `FLAG_IS_RTL` (`4`).
@@ -46,7 +46,7 @@ public struct CursorAnchorInfo: BinderParcelable, Hashable, Sendable {
 
     public init(
         hashCode: Int32 = 0, selectionStart: Int32 = -1, selectionEnd: Int32 = -1, composingTextStart: Int32 = -1,
-        composingText: String? = nil, insertionMarkerFlags: Int32 = 0, insertionMarkerHorizontal: Float = .nan,
+        composingText: CharSequence? = nil, insertionMarkerFlags: Int32 = 0, insertionMarkerHorizontal: Float = .nan,
         insertionMarkerTop: Float = .nan, insertionMarkerBaseline: Float = .nan,
         insertionMarkerBottom: Float = .nan, characterBounds: SparseRectFArray? = nil,
         editorBoundsInfo: EditorBoundsInfo? = nil, matrixValues: [Float]? = nil, visibleLineBounds: [Float]? = nil,
@@ -92,7 +92,7 @@ public struct CursorAnchorInfo: BinderParcelable, Hashable, Sendable {
     public func write(to parcel: inout Parcel) throws {
         let release = AndroidRelease.current
         for value in [hashCode, selectionStart, selectionEnd, composingTextStart] { parcel.append(value) }
-        parcel.appendCharSequence(composingText)
+        try parcel.appendCharSequence(composingText)
         parcel.append(insertionMarkerFlags)
         for value in [insertionMarkerHorizontal, insertionMarkerTop, insertionMarkerBaseline, insertionMarkerBottom] {
             parcel.appendFloat(value)
