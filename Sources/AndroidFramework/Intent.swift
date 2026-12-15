@@ -126,8 +126,36 @@ public struct Intent: BinderParcelable, Sendable, Equatable {
     }
 
     public init(from reader: inout Parcel.Reader) throws {
-        let layout = Layout.current
+        self = try Nesting.deeper(&reader) { try Self(contentsFrom: &$0) }
+    }
+
+    private init(contentsFrom reader: inout Parcel.Reader) throws {
+        // In parts, so that nested intents take little stack.
         self.init()
+        try readStart(from: &reader)
+        if try reader.readInt32() != 0 { try readNested(.selector, from: &reader) }
+        if try reader.readInt32() != 0 { try readClipData(from: &reader) }
+        contentUserHint = try reader.readInt32()
+        extras = try Self.readBundle(from: &reader)
+        let layout = Layout.current
+        if layout >= .android13, try reader.readInt32() != 0 { try readNested(.originalIntent, from: &reader) }
+        if layout >= .android16, try reader.readInt32() != 0 { creatorToken = try CreatorToken(from: &reader) }
+    }
+
+    @inline(never)
+    private mutating func readNested(_ slot: Slot, from reader: inout Parcel.Reader) throws {
+        nested[slot] = try Intent(from: &reader)
+    }
+
+    @inline(never)
+    private mutating func readClipData(from reader: inout Parcel.Reader) throws {
+        clipData = try ClipData(from: &reader)
+    }
+
+    /// The fields before the selector.
+    @inline(never)
+    private mutating func readStart(from reader: inout Parcel.Reader) throws {
+        let layout = Layout.current
         action = try reader.readString8()
         data = try Self.readUri(from: &reader)
         type = try reader.readString8()
@@ -142,12 +170,6 @@ public struct Intent: BinderParcelable, Sendable, Equatable {
             guard let category = try reader.readString8() else { throw ParcelError.invalidLength(-1) }
             categories.append(category)
         }
-        if try reader.readInt32() != 0 { selector = try Intent(from: &reader) }
-        if try reader.readInt32() != 0 { clipData = try ClipData(from: &reader) }
-        contentUserHint = try reader.readInt32()
-        extras = try Self.readBundle(from: &reader)
-        if layout >= .android13, try reader.readInt32() != 0 { originalIntent = try Intent(from: &reader) }
-        if layout >= .android16, try reader.readInt32() != 0 { creatorToken = try CreatorToken(from: &reader) }
     }
 
     public func write(to parcel: inout Parcel) throws {
