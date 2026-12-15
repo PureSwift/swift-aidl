@@ -17,7 +17,7 @@ public struct PackageItemInfo: BinderParcelable, Equatable, Sendable {
     public var labelRes: Int32 = 0
 
     /// A label given in the manifest as text rather than a resource.
-    public var nonLocalizedLabel: String?
+    public var nonLocalizedLabel: CharSequence?
 
     /// The icon's drawable resource, or `0`.
     public var icon: Int32 = 0
@@ -61,7 +61,7 @@ public struct PackageItemInfo: BinderParcelable, Equatable, Sendable {
         parcel.appendString8(name)
         parcel.appendString8(packageName)
         parcel.append(labelRes)
-        parcel.appendCharSequence(nonLocalizedLabel)
+        try parcel.appendCharSequence(nonLocalizedLabel)
         parcel.append(icon)
         parcel.append(logo)
         try parcel.appendBundle(metaData)
