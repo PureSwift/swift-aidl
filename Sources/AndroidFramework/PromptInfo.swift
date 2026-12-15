@@ -13,22 +13,22 @@ public struct PromptInfo: BinderParcelable, Equatable, Sendable {
     public var logoRes: Int32 = 0
     public var logoBitmap: Bitmap?
     public var logoDescription: String?
-    public var title: String?
+    public var title: CharSequence?
     public var usesDefaultTitle = false
-    public var subtitle: String?
+    public var subtitle: CharSequence?
 
     /// Not written before Android 14.
     public var usesDefaultSubtitle = false
-    public var description: String?
+    public var description: CharSequence?
 
     /// Shown in place of ``description``. Not written before Android 15.
     public var contentView: PromptContentView?
 
     /// Shown when asking for the PIN, pattern or password, like the next two.
-    public var deviceCredentialTitle: String?
-    public var deviceCredentialSubtitle: String?
-    public var deviceCredentialDescription: String?
-    public var negativeButtonText: String?
+    public var deviceCredentialTitle: CharSequence?
+    public var deviceCredentialSubtitle: CharSequence?
+    public var deviceCredentialDescription: CharSequence?
+    public var negativeButtonText: CharSequence?
 
     /// Whether to wait for a tap after a face is recognized.
     public var isConfirmationRequested = true
@@ -102,16 +102,16 @@ public struct PromptInfo: BinderParcelable, Equatable, Sendable {
             try parcel.appendPresent(logoBitmap)
             parcel.appendOptionalString(logoDescription)
         }
-        parcel.appendCharSequence(title)
+        try parcel.appendCharSequence(title)
         parcel.append(usesDefaultTitle)
-        parcel.appendCharSequence(subtitle)
+        try parcel.appendCharSequence(subtitle)
         if AndroidRelease.current >= .android14 { parcel.append(usesDefaultSubtitle) }
-        parcel.appendCharSequence(description)
+        try parcel.appendCharSequence(description)
         if AndroidRelease.current >= .android15 { try PromptContentView.write(contentView, to: &parcel) }
-        parcel.appendCharSequence(deviceCredentialTitle)
-        parcel.appendCharSequence(deviceCredentialSubtitle)
-        parcel.appendCharSequence(deviceCredentialDescription)
-        parcel.appendCharSequence(negativeButtonText)
+        try parcel.appendCharSequence(deviceCredentialTitle)
+        try parcel.appendCharSequence(deviceCredentialSubtitle)
+        try parcel.appendCharSequence(deviceCredentialDescription)
+        try parcel.appendCharSequence(negativeButtonText)
         parcel.append(isConfirmationRequested)
         parcel.append(isDeviceCredentialAllowed)
         parcel.append(authenticators)
