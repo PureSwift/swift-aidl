@@ -5,9 +5,9 @@ import Binder
 ///
 /// Matches `Adjustment.writeToParcel`, unchanged from Android 11 through 16:
 /// the package, the notification key and the explanation, each as `1`
-/// followed by a string (a `CharSequence` for the explanation, plain text
-/// only) or `0` for none; the signals as a ``Bundle``; the user id as an
-/// `int32`; then the issuer as a string.
+/// followed by a string (a `CharSequence` for the explanation) or `0` for
+/// none; the signals as a ``Bundle``; the user id as an `int32`; then the
+/// issuer as a string.
 public struct Adjustment: BinderParcelable, Equatable, Sendable {
 
     public var package: String?
@@ -16,7 +16,7 @@ public struct Adjustment: BinderParcelable, Equatable, Sendable {
     public var key: String?
 
     /// Why the assistant made the adjustment.
-    public var explanation: String?
+    public var explanation: CharSequence?
 
     /// The adjustments, keyed by `Adjustment.KEY_*`, such as
     /// `key_importance`.
@@ -28,7 +28,7 @@ public struct Adjustment: BinderParcelable, Equatable, Sendable {
     public var issuer: String?
 
     public init(
-        package: String?, key: String?, explanation: String? = nil, signals: Bundle? = nil, user: Int32,
+        package: String?, key: String?, explanation: CharSequence? = nil, signals: Bundle? = nil, user: Int32,
         issuer: String? = nil
     ) {
         self.package = package
@@ -59,7 +59,7 @@ public struct Adjustment: BinderParcelable, Equatable, Sendable {
         }
         if let explanation {
             parcel.append(Int32(1))
-            parcel.appendCharSequence(explanation)
+            try parcel.appendCharSequence(explanation)
         } else {
             parcel.append(Int32(0))
         }
