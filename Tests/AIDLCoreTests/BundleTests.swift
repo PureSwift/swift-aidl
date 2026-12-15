@@ -1,4 +1,4 @@
-import AndroidFramework
+@testable import AndroidFramework
 import Binder
 import Testing
 
@@ -134,6 +134,60 @@ import Testing
 
         // A count far beyond the parcel fails instead of allocating.
         #expect(throws: ParcelError.self) { try read(oneValue { $0.append(Int32(18)); $0.append(Int32.max) }) }
+    }
+
+    /// Before Android 13 parcelables and containers have no length, so they
+    /// are read by decoding them.
+    @Test(arguments: AndroidRelease.allCases)
+    func containersMatchJava(release: AndroidRelease) throws {
+        try AndroidRelease.$scoped.withValue(release) {
+            let hasLength = release >= .android13
+            var account = Parcel()
+            account.append("android.accounts.Account")
+            try Account(name: "a", type: "t").write(to: &account)
+            var list = Parcel()
+            list.append(Int32(2))
+            list.append(Int32(1)); list.append(Int32(7))  // an integer
+            list.append(Int32(4))  // a parcelable
+            if hasLength { list.append(Int32(account.bytes.count)) }
+            list.appendRaw(account.bytes)
+            var map = Parcel()
+            map.append(Int32(1))
+            map.append(Int32(0)); map.append("key"); map.append(Int32(9)); map.append(Int32(1))
+            var sparse = Parcel()
+            sparse.append(Int32(1))
+            sparse.append(Int32(5)); sparse.append(Int32(1)); sparse.append(Int32(8))
+            var array = Parcel()
+            array.append(Int32(2)); array.appendRaw(account.bytes); array.appendNullString()
+            var serializable = Parcel()
+            serializable.append("java.util.Date"); serializable.append(bytes: [0xAC, 0xED, 0])
+
+            for (type, contents): (Int32, Parcel) in [
+                (4, account), (11, list), (2, map), (12, sparse), (16, array), (17, list), (21, serializable),
+            ] {
+                let parcel = oneValue {
+                    $0.append(type)
+                    if hasLength { $0.append(Int32(contents.bytes.count)) }
+                    $0.appendRaw(contents.bytes)
+                }
+                let bundle = try read(parcel)
+                #expect(bundle == Bundle(["k": .lengthPrefixed(type: type, bytes: contents.bytes)]))
+                var written = Parcel()
+                try bundle.write(to: &written)
+                #expect(written.bytes == parcel.bytes)
+            }
+        }
+    }
+
+    @Test func unknownParcelablesNeedALength() throws {
+        var contents = Parcel()
+        contents.append("com.example.Custom")
+        contents.append(Int32(3))
+        try AndroidRelease.$scoped.withValue(.android12) {
+            #expect(throws: ParcelableClassError(expected: "a known parcelable", actual: "com.example.Custom")) {
+                try read(oneValue { $0.append(Int32(4)); $0.appendRaw(contents.bytes) })
+            }
+        }
     }
 
     private func oneValue(_ value: (inout Parcel) -> Void) -> Parcel {

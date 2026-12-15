@@ -153,10 +153,12 @@ release before the first transaction, for example
   `MacAddress`, `MagnificationSpec`, `ManualTimeSuggestion`,
   `ManualTimeZoneSuggestion`, `MediaSyncEvent`, `Messenger`, `ModuleInfo`,
   `NanoAppMessage`, `Network`, `NetworkKey` (with `WifiKey`), `NetworkPolicy`,
-  `NetworkScorerAppData`, `NetworkTemplate`, `NotificationListenerFilter`,
-  `NotificationManager.Policy`, `ObservingDevicePresenceRequest`,
-  `OptionsCapInfo`, `OptionsCmdId`, `OptionsCmdStatus`, `OptionsSipResponse`,
-  `OuiKeyedData`, `OverlayInfo` (with `OverlayConstraint`),
+  `NetworkScorerAppData`, `NetworkTemplate`, `Notification`,
+  `Notification.Action`, `NotificationListenerFilter`,
+  `NotificationManager.Policy`, `NotificationRankingUpdate`,
+  `NotificationStats`, `ObservingDevicePresenceRequest`, `OptionsCapInfo`,
+  `OptionsCmdId`, `OptionsCmdStatus`, `OptionsSipResponse`, `OuiKeyedData`,
+  `OverlayInfo` (with `OverlayConstraint`),
   `PackageInstaller.InstallConstraints`, `ParcelableException`,
   `ParcelDuration`, `ParcelUuid`, `PendingIntent`,
   `PeriodicAdvertisingParameters`, `Person`, `PresCapInfo`, `PresCmdId`,
@@ -167,12 +169,12 @@ release before the first transaction, for example
   `ProgramSelector`, `PromptInfo`, `PublishConfig` (with
   `WifiAwareDataPathSecurityConfig`), `Query` (search),
   `RadioManager.BandConfig`, `RangingResult`, `RecommendationInfo`, `Rect`,
-  `RectF`, `Region`, `RemoteLockscreenValidationResult`, `ResolverTarget`,
-  `ResponderLocation`, `RouteInfo`, `RssiCurve`, `ScoredNetwork`,
-  `SearchableInfo`, `SearchContext`, `SearchSessionId`, `SearchTargetEvent`,
-  `SelectionsRequest`, `SensorPropertiesInternal` (with
+  `RectF`, `Region`, `RemoteInput`, `RemoteLockscreenValidationResult`,
+  `ResolverTarget`, `ResponderLocation`, `RouteInfo`, `RssiCurve`,
+  `ScoredNetwork`, `SearchableInfo`, `SearchContext`, `SearchSessionId`,
+  `SearchTargetEvent`, `SelectionsRequest`, `SensorPropertiesInternal` (with
   `ComponentInfoInternal`), `SharedMemory`, `ShortcutInfo`, `SigningDetails`,
-  `SliceSpec`, `SmartspaceConfig`, `SmartspaceSessionId`,
+  `SliceSpec`, `SmartspaceConfig`, `SmartspaceSessionId`, `SnoozeCriterion`,
   `SoftApConfiguration`, `SoundTrigger.ConfidenceLevel`,
   `SoundTrigger.GenericRecognitionEvent`, `SoundTrigger.GenericSoundModel`,
   `SoundTrigger.Keyphrase`, `SoundTrigger.KeyphraseRecognitionEvent`,
@@ -180,10 +182,10 @@ release before the first transaction, for example
   `SoundTrigger.KeyphraseSoundModel`, `SoundTrigger.ModelParamRange`,
   `SoundTrigger.ModuleProperties`, `SoundTrigger.RecognitionConfig`,
   `SoundTrigger.RecognitionEvent`, `SoundTriggerFailure`, `SpellCheckerInfo`,
-  `SpellCheckerSubtype`, `StatusCode` (IMS UCE), `StorageStats`,
-  `SubscribeConfig`, `SubscriptionPlan` (with `RecurrenceRule`), `Suggestion`,
-  `SyncableFlag`, `SyncAdapterType`, `SyncInfo`, `SyncRequest`,
-  `SyncStatusInfo`, `TaskFragmentOperation` (with
+  `SpellCheckerSubtype`, `StatusBarNotification`, `StatusCode` (IMS UCE),
+  `StorageStats`, `SubscribeConfig`, `SubscriptionPlan` (with
+  `RecurrenceRule`), `Suggestion`, `SyncableFlag`, `SyncAdapterType`,
+  `SyncInfo`, `SyncRequest`, `SyncStatusInfo`, `TaskFragmentOperation` (with
   `TaskFragmentCreationParams`, `TaskFragmentAnimationParams` and
   `TaskFragmentOrganizerToken`), `Temperature`, `TextAttribute`,
   `TextClassificationSessionId`, `TextInfo`, `TextLinks`, `TexturedMesh`,
@@ -263,8 +265,16 @@ release before the first transaction, for example
   result, or used to send one with `sendResult(_:)`.
 - `Bundle`, which decodes every value type `Parcel` can write without Java
   classes. Parcelables, lists and maps inside it are kept as their bytes,
-  without any binders they contain. `PersistableBundle` has the same layout
-  and values.
+  without any binders they contain. On Android 11 and 12 these have no length
+  on the wire, so only common parcelables, such as `ApplicationInfo`, `Icon`
+  and `PendingIntent`, can be read there. `PersistableBundle` has the same
+  layout and values.
+- `Notification`, `StatusBarNotification` and `NotificationRankingUpdate`. A
+  notification with a custom layout (`RemoteViews`) cannot be read. Extras that
+  cannot be decoded, such as ones with styled text, are kept as their bytes in
+  `undecodedExtras`. Ranking updates are read in both of Java's forms but can
+  only be written for Android 11 through 14, since later releases use shared
+  memory.
 - `ParcelFileDescriptor` and `CharSequence`, which also implement AIDL's
   built-in types of those names. `ParcelFileDescriptor` does not own its
   descriptors: close the ones you read from a parcel that came through the
@@ -275,7 +285,7 @@ Pass `--framework-parcelables`, or set the plugin's `frameworkParcelables` to
 `true`, to register all of them and import `AndroidFramework` in the generated
 source. Add the `AndroidFramework` product to the target that compiles the
 bindings. In a file that also imports Foundation, write
-`AndroidFramework.Bundle`.
+`AndroidFramework.Bundle` and `AndroidFramework.Notification`.
 
 AIDL enums generate `RawRepresentable` Swift structs with named static values.
 Their `byte`, `int`, or `long` backing determines the wire encoding, and unknown
