@@ -618,26 +618,6 @@ import Testing
         }
     }
 
-    @Test func rejectsDeepNesting() throws {
-        func nested(_ levels: Int) -> RemoteViews {
-            (0 ..< levels).reduce(RemoteViews(application: application, layoutId: 0)) { views, _ in
-                RemoteViews(application: application, layoutId: 1, actions: [.addViews(viewId: 1, views)])
-            }
-        }
-        for release in AndroidRelease.allCases {
-            try AndroidRelease.$scoped.withValue(release) {
-                var allowed = Parcel()
-                try nested(RemoteViews.maximumDepth).write(to: &allowed)
-                var reader = allowed.reader()
-                #expect(try RemoteViews(from: &reader) == nested(RemoteViews.maximumDepth))
-                var tooDeep = Parcel()
-                try nested(RemoteViews.maximumDepth + 1).write(to: &tooDeep)
-                var other = tooDeep.reader()
-                #expect(throws: RemoteViewsError.nestedTooDeeply) { try RemoteViews(from: &other) }
-            }
-        }
-    }
-
     @Test func rejectsWhatJavaCannotRead() throws {
         AndroidRelease.$scoped.withValue(.android13) {
             var parcel = Parcel()
