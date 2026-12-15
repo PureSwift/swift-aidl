@@ -113,10 +113,8 @@ length prefix and gained fields in most Android releases, so both sides must
 use the same release's layout. Set `AndroidRelease.current` to the device's
 release before the first transaction, for example
 `AndroidRelease.current = AndroidRelease(apiLevel: 34)!`. Android 11 through
-16 are supported, and the default is Android 16. Android 12L (API 32) is only
-partly supported: most types are the same as on Android 12, but
-`AndroidRelease.android12L` lists several that it changed and that are still
-read as on 12.
+16 are supported, and the default is Android 16. Android 12L (API 32) is
+a release of its own, since it changed several layouts.
 
 - `Account`, `ActivityPolicyExemption`, `Adjustment`, `AdvertiseData` (with
   `TransportDiscoveryData` and `TransportBlock`), `AdvertisingSetParameters`,
