@@ -1007,6 +1007,70 @@ extension AppWidgetProviderInfo: JavaParcelable {
     public static var javaClassName: String { "android.appwidget.AppWidgetProviderInfo" }
 }
 
+extension SoundTrigger.ConfidenceLevel: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.soundtrigger.SoundTrigger$ConfidenceLevel" }
+}
+
+extension SoundTrigger.Keyphrase: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.soundtrigger.SoundTrigger$Keyphrase" }
+}
+
+extension SoundTrigger.RecognitionEvent: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.soundtrigger.SoundTrigger$RecognitionEvent" }
+}
+
+extension SoundTrigger.KeyphraseRecognitionEvent: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.soundtrigger.SoundTrigger$KeyphraseRecognitionEvent" }
+}
+
+extension SoundTrigger.GenericRecognitionEvent: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.soundtrigger.SoundTrigger$GenericRecognitionEvent" }
+}
+
+extension SoundTrigger.KeyphraseRecognitionExtra: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.soundtrigger.SoundTrigger$KeyphraseRecognitionExtra" }
+}
+
+extension SoundTrigger.KeyphraseSoundModel: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.soundtrigger.SoundTrigger$KeyphraseSoundModel" }
+}
+
+extension SoundTrigger.ModelParamRange: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.soundtrigger.SoundTrigger$ModelParamRange" }
+}
+
+extension SoundTrigger.ModuleProperties: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.soundtrigger.SoundTrigger$ModuleProperties" }
+}
+
+extension SoundTrigger.RecognitionConfig: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.soundtrigger.SoundTrigger$RecognitionConfig" }
+}
+
+extension AudioFormat: JavaParcelable {
+    public static var javaClassName: String { "android.media.AudioFormat" }
+}
+
+extension AudioTimestamp: JavaParcelable {
+    public static var javaClassName: String { "android.media.AudioTimestamp" }
+}
+
+extension MediaSyncEvent: JavaParcelable {
+    public static var javaClassName: String { "android.media.MediaSyncEvent" }
+}
+
+extension HotwordAudioStream: JavaParcelable {
+    public static var javaClassName: String { "android.service.voice.HotwordAudioStream" }
+}
+
+extension HotwordDetectedResult: JavaParcelable {
+    public static var javaClassName: String { "android.service.voice.HotwordDetectedResult" }
+}
+
+extension SoundTriggerFailure: JavaParcelable {
+    public static var javaClassName: String { "android.service.voice.SoundTriggerFailure" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
