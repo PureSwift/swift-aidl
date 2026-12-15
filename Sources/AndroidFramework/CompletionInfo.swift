@@ -5,15 +5,15 @@ import Binder
 ///
 /// Matches `CompletionInfo.writeToParcel`, unchanged from Android 11 through
 /// 16: the id as an `int64`, the position as an `int32`, then the text and
-/// label as `CharSequence`s (plain text only).
+/// label as `CharSequence`s.
 public struct CompletionInfo: BinderParcelable, Hashable, Sendable {
 
     public var id: Int64
     public var position: Int32
-    public var text: String?
-    public var label: String?
+    public var text: CharSequence?
+    public var label: CharSequence?
 
-    public init(id: Int64, position: Int32, text: String?, label: String? = nil) {
+    public init(id: Int64, position: Int32, text: CharSequence?, label: CharSequence? = nil) {
         self.id = id
         self.position = position
         self.text = text
@@ -30,7 +30,7 @@ public struct CompletionInfo: BinderParcelable, Hashable, Sendable {
     public func write(to parcel: inout Parcel) throws {
         parcel.append(id)
         parcel.append(position)
-        parcel.appendCharSequence(text)
-        parcel.appendCharSequence(label)
+        try parcel.appendCharSequence(text)
+        try parcel.appendCharSequence(label)
     }
 }
