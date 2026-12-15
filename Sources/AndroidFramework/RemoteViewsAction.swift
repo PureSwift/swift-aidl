@@ -141,8 +141,7 @@ extension RemoteViews {
         case char(UInt16)
         case string(String?)
 
-        /// A `CharSequence`. Styled text cannot be read.
-        case text(String?)
+        case text(CharSequence?)
         case uri(Uri?)
         case bitmap(Bitmap?)
         case bundle(Bundle?)
@@ -749,7 +748,7 @@ extension RemoteViews.Value {
         case let .double(value): parcel.appendDouble(value)
         case let .char(value): parcel.append(Int32(value))
         case let .string(value): parcel.appendString8(value)
-        case let .text(value): parcel.appendCharSequence(value)
+        case let .text(value): try parcel.appendCharSequence(value)
         case let .uri(value): try parcel.appendPresent(value)
         case let .bitmap(value): try parcel.appendPresent(value)
         case let .bundle(value): try parcel.appendBundle(value)
