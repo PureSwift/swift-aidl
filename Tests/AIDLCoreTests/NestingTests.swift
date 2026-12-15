@@ -176,6 +176,18 @@ private typealias Bundle = AndroidFramework.Bundle
         }
     }
 
+    /// Text whose spoken replacement is text.
+    @Test func styledText() {
+        // The outermost text takes no level.
+        check(CharSequence("a", spans: [.init(.accessibilityReplacement("b"), start: 0, end: 1)])) {
+            CharSequence("a", spans: [.init(.accessibilityReplacement($0), start: 0, end: 1)])
+        }
+        check(CharSequence("a", spans: [.init(.textToSpeech(type: "t", arguments: PersistableBundle(["k": .int(1)])), start: 0, end: 1)])) {
+            let arguments = PersistableBundle(["k": .charSequence($0)])
+            return CharSequence("a", spans: [.init(.textToSpeech(type: "t", arguments: arguments), start: 0, end: 1)])
+        }
+    }
+
     @Test func errorCauses() throws {
         typealias RemoteError = AndroidFuture.RemoteError
         func chain(_ count: Int) -> RemoteError {
