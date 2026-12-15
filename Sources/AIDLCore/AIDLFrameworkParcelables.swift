@@ -12,8 +12,9 @@ public enum AIDLFrameworkParcelables {
 
     /// Swift names that differ from the Java simple name, for types whose name
     /// says too little: both scan results are `ScanResult` in Java, and both
-    /// scan settings `ScanSettings`.
+    /// scan settings `ScanSettings`. Bluetooth's `ScanFilter` is named to match.
     public static let swiftNames: [String: String] = [
+        "android.bluetooth.le.ScanFilter": "BluetoothLeScanFilter",
         "android.bluetooth.le.ScanResult": "BluetoothLeScanResult",
         "android.bluetooth.le.ScanSettings": "BluetoothLeScanSettings",
         "android.net.wifi.ScanResult": "WifiScanResult",
@@ -91,12 +92,18 @@ public enum AIDLFrameworkParcelables {
         "android.bluetooth.le.AdvertiseData",
         "android.bluetooth.le.AdvertisingSetParameters",
         "android.bluetooth.le.PeriodicAdvertisingParameters",
+        "android.bluetooth.le.ScanFilter",
         "android.bluetooth.le.ScanResult",
         "android.bluetooth.le.ScanSettings",
+        "android.bluetooth.le.TransportBlockFilter",
         "android.companion.AssociatedDevice",
         "android.companion.AssociationInfo",
+        "android.companion.AssociationRequest",
+        "android.companion.BluetoothDeviceFilter",
+        "android.companion.BluetoothLeDeviceFilter",
         "android.companion.DeviceId",
         "android.companion.ObservingDevicePresenceRequest",
+        "android.companion.WifiDeviceFilter",
         "android.companion.virtual.ActivityPolicyExemption",
         "android.companion.virtual.VirtualDevice",
         "android.content.AttributionSource",
@@ -132,6 +139,7 @@ public enum AIDLFrameworkParcelables {
         "android.content.pm.ServiceInfo",
         "android.content.pm.ShortcutInfo",
         "android.content.pm.Signature",
+        "android.content.pm.SigningDetails",
         "android.content.pm.SigningInfo",
         "android.content.pm.UserInfo",
         "android.content.pm.VersionedPackage",
@@ -153,6 +161,7 @@ public enum AIDLFrameworkParcelables {
         "android.graphics.drawable.Icon",
         "android.hardware.biometrics.BiometricSourceType",
         "android.hardware.biometrics.ComponentInfoInternal",
+        "android.hardware.biometrics.PromptInfo",
         "android.hardware.biometrics.SensorPropertiesInternal",
         "android.hardware.contexthub.HubEndpointInfo",
         "android.hardware.contexthub.HubMessage",
@@ -213,6 +222,7 @@ public enum AIDLFrameworkParcelables {
         "android.net.StaticIpConfiguration",
         "android.net.Uri",
         "android.net.wifi.CoexUnsafeChannel",
+        "android.net.wifi.OuiKeyedData",
         "android.net.wifi.ScanResult",
         "android.net.wifi.SecurityParams",
         "android.net.wifi.SoftApConfiguration",
@@ -228,6 +238,9 @@ public enum AIDLFrameworkParcelables {
         "android.net.wifi.p2p.WifiP2pDevice",
         "android.net.wifi.p2p.WifiP2pGroup",
         "android.net.wifi.p2p.WifiP2pInfo",
+        "android.net.wifi.rtt.CivicLocation",
+        "android.net.wifi.rtt.RangingResult",
+        "android.net.wifi.rtt.ResponderLocation",
         "android.os.BatterySaverPolicyConfig",
         "android.os.Bundle",
         "android.os.CoolingDevice",
