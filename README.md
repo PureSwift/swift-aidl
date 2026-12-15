@@ -107,10 +107,10 @@ release before the first transaction, for example
   `TransportDiscoveryData` and `TransportBlock`), `AdvertisingSetParameters`,
   `AmbientContextEventRequest`, `AppPredictionContext`,
   `AppPredictionSessionId`, `AppTarget`, `AppTargetEvent`, `AppTargetId`,
-  `AssociationInfo` (with `AssociatedDevice` and `DeviceId`),
-  `AttributionSource`, `AutofillId`, `AutofillValue`, `AutomaticZenRule` (with
-  `ZenPolicy` and `ZenDeviceEffects`), `AwarePairingConfig`,
-  `BatterySaverPolicyConfig`, `BiometricSourceType`,
+  `AppWidgetProviderInfo`, `AssociationInfo` (with `AssociatedDevice` and
+  `DeviceId`), `AttributionSource`, `AutofillId`, `AutofillValue`,
+  `AutomaticZenRule` (with `ZenPolicy` and `ZenDeviceEffects`),
+  `AwarePairingConfig`, `BatterySaverPolicyConfig`, `BiometricSourceType`,
   `BluetoothActivityEnergyInfo` (with `UidTraffic`),
   `BluetoothAvrcpPlayerSettings`, `BluetoothDevice`, `BluetoothGattService`
   (with its characteristics, descriptors and included services),
@@ -138,22 +138,23 @@ release before the first transaction, for example
   `InputConnectionCommandHeader`, `InputDeviceIdentifier`,
   `InputMethodSubtype`, `Insets`, `InstanceId`, `InstantAppRequestInfo`,
   `IntentSender`, `InterfaceConfiguration`, `IpConfiguration` (with
-  `StaticIpConfiguration`, `LinkAddress` and `ProxyInfo`), `KeyboardLayout`,
-  `KeyEvent`, `KeyguardState`, `Light`, `LightState`, `LocaleConfig`,
-  `LockscreenCredential`, `KeySet`, `MacAddress`, `MagnificationSpec`,
-  `ManualTimeSuggestion`, `ManualTimeZoneSuggestion`, `Messenger`,
-  `ModuleInfo`, `NanoAppMessage`, `Network`, `NetworkKey` (with `WifiKey`),
-  `NetworkScorerAppData`, `NotificationListenerFilter`,
-  `NotificationManager.Policy`, `ObservingDevicePresenceRequest`,
-  `OverlayInfo` (with `OverlayConstraint`), `ParcelableException`,
-  `ParcelDuration`, `ParcelUuid`, `PendingIntent`,
+  `StaticIpConfiguration`, `LinkAddress` and `ProxyInfo`), `IpPrefix`,
+  `KeyboardLayout`, `KeyEvent`, `KeyguardState`, `Light`, `LightState`,
+  `LocaleConfig`, `LockscreenCredential`, `KeySet`, `MacAddress`,
+  `MagnificationSpec`, `ManualTimeSuggestion`, `ManualTimeZoneSuggestion`,
+  `Messenger`, `ModuleInfo`, `NanoAppMessage`, `Network`, `NetworkKey` (with
+  `WifiKey`), `NetworkPolicy`, `NetworkScorerAppData`, `NetworkTemplate`,
+  `NotificationListenerFilter`, `NotificationManager.Policy`,
+  `ObservingDevicePresenceRequest`, `OverlayInfo` (with `OverlayConstraint`),
+  `ParcelableException`, `ParcelDuration`, `ParcelUuid`, `PendingIntent`,
   `PeriodicAdvertisingParameters`, `Person`, `PrintJobId`, `PrintJobInfo`
   (with `PrintAttributes`, `PageRange` and `PrintDocumentInfo`), `PrinterId`,
   `ProgramSelector`, `PublishConfig` (with `WifiAwareDataPathSecurityConfig`),
   `Query` (search), `RadioManager.BandConfig`, `RecommendationInfo`, `Rect`,
   `RectF`, `Region`, `RemoteLockscreenValidationResult`, `ResolverTarget`,
-  `RssiCurve`, `ScoredNetwork`, `SearchContext`, `SearchSessionId`,
-  `SearchTargetEvent`, `SelectionsRequest`, `SensorPropertiesInternal` (with
+  `RouteInfo`, `RssiCurve`, `ScoredNetwork`, `SearchableInfo`,
+  `SearchContext`, `SearchSessionId`, `SearchTargetEvent`,
+  `SelectionsRequest`, `SensorPropertiesInternal` (with
   `ComponentInfoInternal`), `SharedMemory`, `ShortcutInfo`, `SliceSpec`,
   `SmartspaceConfig`, `SmartspaceSessionId`, `SoftApConfiguration`,
   `SoundTrigger.GenericSoundModel`, `SpellCheckerInfo`, `SpellCheckerSubtype`,
@@ -170,10 +171,11 @@ release before the first transaction, for example
   `VirtualDevice`, `VirtualKeyEvent`, `VisualQueryAttentionResult`,
   `VisualQueryDetectedResult`, `VisualQueryDetectionServiceFailure`,
   `VoiceInteractor.PickOptionRequest.Option`, `VoiceInteractor.Prompt`,
-  `WalletServiceEventListenerRequest`, `WallpaperColors`, `WallpaperInfo`,
-  `WebViewProviderInfo`, `WifiActivityEnergyInfo`, `WifiConfiguration` (with
-  `WifiEnterpriseConfig` and `SecurityParams`), `WifiNetworkSelectionConfig`,
-  `WifiP2pInfo`, `WifiP2pGroup` (with `WifiP2pDevice` and `WifiP2pWfdInfo`),
+  `VpnConfig`, `VpnProfile`, `WalletServiceEventListenerRequest`,
+  `WallpaperColors`, `WallpaperInfo`, `WebViewProviderInfo`,
+  `WifiActivityEnergyInfo`, `WifiConfiguration` (with `WifiEnterpriseConfig`
+  and `SecurityParams`), `WifiNetworkSelectionConfig`, `WifiP2pInfo`,
+  `WifiP2pGroup` (with `WifiP2pDevice` and `WifiP2pWfdInfo`),
   `WifiScanner.ScanSettings`, `WifiScanResult` (with `MloLink`), `WifiSsid`,
   `WindowContainerTransaction` (with `InsetsFrameProvider`), and `WorkSource`.
   The two `ScanResult`s and Bluetooth's `ScanSettings` are named for their
