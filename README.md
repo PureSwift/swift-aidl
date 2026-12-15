@@ -137,15 +137,18 @@ release before the first transaction, for example
   `CredentialProviderInfo`, `CursorAnchorInfo` (with `SparseRectFArray`,
   `EditorBoundsInfo` and `TextAppearanceInfo`), `DataRemovalRequest`,
   `DataShareRequest`, `DeviceStateInfo` (with `DeviceState`), `DiskInfo`,
-  `DomainSet`, `DropBoxManager.Entry`, `Face`, `FaceAuthenticateOptions`,
-  `FaceSensorPropertiesInternal`, `Fingerprint`, `GameState`,
-  `GeofenceHardwareRequestParcelable`, `GetCredentialRequest` (with
-  `CredentialOption`), `GetCredentialResponse`, `HdmiDeviceInfo`,
-  `HealthStatsParceler`, `HotwordAudioStream`, `HotwordDetectedResult`,
-  `HotwordDetectionServiceFailure`, `HotwordRejectedResult`, `HubEndpointInfo`
-  (with `HubServiceInfo`), `HubMessage`, `ImeTracker.Token`,
-  `InputConnectionCommandHeader`, `InputDeviceIdentifier`, `InputMethodInfo`,
-  `InputMethodInfoSafeList`, `InputMethodSubtype`, `Insets`, `InstanceId`,
+  `DisplayAreaInfo`, `DisplayShape`, `DomainSet`, `DropBoxManager.Entry`,
+  `Face`, `FaceAuthenticateOptions`, `FaceSensorPropertiesInternal`,
+  `Fingerprint`, `GameState`, `GeofenceHardwareRequestParcelable`,
+  `GetCredentialRequest` (with `CredentialOption`), `GetCredentialResponse`,
+  `HdmiDeviceInfo`, `HealthStatsParceler`, `HotwordAudioStream`,
+  `HotwordDetectedResult`, `HotwordDetectionServiceFailure`,
+  `HotwordRejectedResult`, `HubEndpointInfo` (with `HubServiceInfo`),
+  `HubMessage`, `ImeTracker.Token`, `InputConnectionCommandHeader`,
+  `InputDeviceIdentifier`, `InputMethodInfo`, `InputMethodInfoSafeList`,
+  `InputMethodSubtype`, `InputTransferToken`, `Insets`, `InsetsSourceControl`,
+  `InsetsSourceControl.Array`, `InsetsState` (with `InsetsSource`,
+  `DisplayCutout` and `PrivacyIndicatorBounds`), `InstanceId`,
   `InstantAppRequestInfo`, `IntentSender`, `InterfaceConfiguration`,
   `IpConfiguration` (with `StaticIpConfiguration`, `LinkAddress` and
   `ProxyInfo`), `IpPrefix`, `KeyboardLayout`, `KeyEvent`, `KeyguardState`,
@@ -171,21 +174,23 @@ release before the first transaction, for example
   `RadioManager.BandConfig`, `RangingResult`, `RecommendationInfo`, `Rect`,
   `RectF`, `Region`, `RemoteInput`, `RemoteLockscreenValidationResult`,
   `RemoteViews`, `RemoteViews.RemoteCollectionItems`, `ResolverTarget`,
-  `ResponderLocation`, `RouteInfo`, `RssiCurve`, `ScoredNetwork`,
-  `SearchableInfo`, `SearchContext`, `SearchSessionId`, `SearchTargetEvent`,
-  `SelectionsRequest`, `SensorPropertiesInternal` (with
-  `ComponentInfoInternal`), `SharedMemory`, `ShortcutInfo`, `SigningDetails`,
-  `SliceSpec`, `SmartspaceConfig`, `SmartspaceSessionId`, `SnoozeCriterion`,
-  `SoftApConfiguration`, `SoundTrigger.ConfidenceLevel`,
-  `SoundTrigger.GenericRecognitionEvent`, `SoundTrigger.GenericSoundModel`,
-  `SoundTrigger.Keyphrase`, `SoundTrigger.KeyphraseRecognitionEvent`,
+  `ResponderLocation`, `RoundedCorners` (with `RoundedCorner`), `RouteInfo`,
+  `RssiCurve`, `ScoredNetwork`, `SearchableInfo`, `SearchContext`,
+  `SearchSessionId`, `SearchTargetEvent`, `SelectionsRequest`,
+  `SensorPropertiesInternal` (with `ComponentInfoInternal`), `SharedMemory`,
+  `ShortcutInfo`, `SigningDetails`, `SliceSpec`, `SmartspaceConfig`,
+  `SmartspaceSessionId`, `SnoozeCriterion`, `SoftApConfiguration`,
+  `SoundTrigger.ConfidenceLevel`, `SoundTrigger.GenericRecognitionEvent`,
+  `SoundTrigger.GenericSoundModel`, `SoundTrigger.Keyphrase`,
+  `SoundTrigger.KeyphraseRecognitionEvent`,
   `SoundTrigger.KeyphraseRecognitionExtra`,
   `SoundTrigger.KeyphraseSoundModel`, `SoundTrigger.ModelParamRange`,
   `SoundTrigger.ModuleProperties`, `SoundTrigger.RecognitionConfig`,
   `SoundTrigger.RecognitionEvent`, `SoundTriggerFailure`, `SpellCheckerInfo`,
   `SpellCheckerSubtype`, `StatusBarNotification`, `StatusCode` (IMS UCE),
   `StorageStats`, `SubscribeConfig`, `SubscriptionPlan` (with
-  `RecurrenceRule`), `Suggestion`, `SyncableFlag`, `SyncAdapterType`,
+  `RecurrenceRule`), `Suggestion`, `Surface`, `SurfaceControl`,
+  `SurfaceControlViewHost.SurfacePackage`, `SyncableFlag`, `SyncAdapterType`,
   `SyncInfo`, `SyncRequest`, `SyncStatusInfo`, `TaskFragmentOperation` (with
   `TaskFragmentCreationParams`, `TaskFragmentAnimationParams` and
   `TaskFragmentOrganizerToken`), `Temperature`, `TextAttribute`,
@@ -205,10 +210,10 @@ release before the first transaction, for example
   `WifiP2pInfo`, `WifiP2pGroup` (with `WifiP2pDevice` and `WifiP2pWfdInfo`),
   `WifiScanner.ScanData`, `WifiScanner.ScanSettings`, `WifiScanResult` (with
   `MloLink`), `WifiSsid`, `WindowContainerTransaction` (with
-  `InsetsFrameProvider`), and `WorkSource`. The two `ScanResult`s and
-  Bluetooth's `ScanSettings` are named for their package, since Java uses each
-  name in both Bluetooth and Wi-Fi, and Bluetooth's `ScanFilter` is named to
-  match.
+  `InsetsFrameProvider`), `WindowManager.LayoutParams`, and `WorkSource`. The
+  two `ScanResult`s and Bluetooth's `ScanSettings` are named for their
+  package, since Java uses each name in both Bluetooth and Wi-Fi, and
+  Bluetooth's `ScanFilter` is named to match.
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
   `ServiceInfo`, `ProviderInfo`, `ApplicationInfo` and `IntentFilter`, which
   are also usable on their own. An `ApplicationInfo` carrying shared library
