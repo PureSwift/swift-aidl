@@ -24,13 +24,7 @@ public struct ManualTimeSuggestion: BinderParcelable, Hashable, Sendable {
             : try reader.readParcelable(TimestampedTime.self)?.time
         guard let time else { throw ParcelError.invalidLength(-1) }
         unixEpochTime = time
-        debugInfo = try reader.readArray { reader in
-            let value = try Bundle.Value(from: &reader)
-            guard case let .string(line) = value else {
-                throw ParcelableClassError(expected: "java.lang.String", actual: "\(value)")
-            }
-            return line
-        }
+        debugInfo = try reader.readStringValueList()
     }
 
     public func write(to parcel: inout Parcel) throws {
@@ -39,12 +33,7 @@ public struct ManualTimeSuggestion: BinderParcelable, Hashable, Sendable {
         } else {
             try parcel.appendParcelable(TimestampedTime(time: unixEpochTime))
         }
-        guard let debugInfo else {
-            parcel.append(Int32(-1))
-            return
-        }
-        parcel.append(Int32(debugInfo.count))
-        for line in debugInfo { try Bundle.Value.string(line).write(to: &parcel) }
+        try parcel.appendStringValueList(debugInfo)
     }
 }
 
