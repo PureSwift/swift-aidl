@@ -90,7 +90,12 @@ the nested Swift type of the same path.
 Register its fully qualified AIDL name with `--manual-parcelable` or the
 plugin's `manualParcelables` array. The binding writes the presence marker,
 and the manual type handles the payload layout. Methods can use the registered
-type directly or in arrays and lists, including nullable collections and elements.
+type directly or in arrays and lists, including nullable collections and elements,
+or as the values of a string-keyed map.
+
+Fields of structured parcelables and union variants can use registered types
+too. Such a field is always optional in Swift and starts as `nil`, as it starts
+as null in Java. `ParceledListSlice` is not supported as a field.
 
 The `AndroidFramework` library implements common Android framework
 parcelables whose layout AOSP defines only in Java. Each one writes what its
@@ -139,16 +144,16 @@ release before the first transaction, for example
   `HealthStatsParceler`, `HotwordAudioStream`, `HotwordDetectedResult`,
   `HotwordDetectionServiceFailure`, `HotwordRejectedResult`, `HubEndpointInfo`
   (with `HubServiceInfo`), `HubMessage`, `ImeTracker.Token`,
-  `InputConnectionCommandHeader`, `InputDeviceIdentifier`,
-  `InputMethodSubtype`, `Insets`, `InstanceId`, `InstantAppRequestInfo`,
-  `IntentSender`, `InterfaceConfiguration`, `IpConfiguration` (with
-  `StaticIpConfiguration`, `LinkAddress` and `ProxyInfo`), `IpPrefix`,
-  `KeyboardLayout`, `KeyEvent`, `KeyguardState`, `Light`, `LightState`,
-  `LocaleConfig`, `LockscreenCredential`, `KeySet`, `MacAddress`,
-  `MagnificationSpec`, `ManualTimeSuggestion`, `ManualTimeZoneSuggestion`,
-  `MediaSyncEvent`, `Messenger`, `ModuleInfo`, `NanoAppMessage`, `Network`,
-  `NetworkKey` (with `WifiKey`), `NetworkPolicy`, `NetworkScorerAppData`,
-  `NetworkTemplate`, `NotificationListenerFilter`,
+  `InputConnectionCommandHeader`, `InputDeviceIdentifier`, `InputMethodInfo`,
+  `InputMethodInfoSafeList`, `InputMethodSubtype`, `Insets`, `InstanceId`,
+  `InstantAppRequestInfo`, `IntentSender`, `InterfaceConfiguration`,
+  `IpConfiguration` (with `StaticIpConfiguration`, `LinkAddress` and
+  `ProxyInfo`), `IpPrefix`, `KeyboardLayout`, `KeyEvent`, `KeyguardState`,
+  `Light`, `LightState`, `LocaleConfig`, `LockscreenCredential`, `KeySet`,
+  `MacAddress`, `MagnificationSpec`, `ManualTimeSuggestion`,
+  `ManualTimeZoneSuggestion`, `MediaSyncEvent`, `Messenger`, `ModuleInfo`,
+  `NanoAppMessage`, `Network`, `NetworkKey` (with `WifiKey`), `NetworkPolicy`,
+  `NetworkScorerAppData`, `NetworkTemplate`, `NotificationListenerFilter`,
   `NotificationManager.Policy`, `ObservingDevicePresenceRequest`,
   `OptionsCapInfo`, `OptionsCmdId`, `OptionsCmdStatus`, `OptionsSipResponse`,
   `OuiKeyedData`, `OverlayInfo` (with `OverlayConstraint`),
