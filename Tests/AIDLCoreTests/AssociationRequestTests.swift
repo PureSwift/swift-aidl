@@ -147,7 +147,7 @@ import Testing
         request.displayName = "Watch"; request.userId = 10
         try Self.check(request, on: [.android13]) {
             $0.append(Int32(0x57D)); try appendFilters(to: &$0)
-            $0.append("watch"); $0.appendCharSequence("Watch"); $0.append("com.example"); $0.append(Int32(10))
+            $0.append("watch"); try $0.appendCharSequence("Watch"); $0.append("com.example"); $0.append(Int32(10))
             $0.append("can"); $0.append(Int64(5))
         }
 
@@ -155,7 +155,7 @@ import Testing
         request.associatedDevice = device
         func append14(flags: Int32, to parcel: inout Parcel) throws {
             parcel.append(flags); try appendFilters(to: &parcel)
-            parcel.append("watch"); parcel.appendCharSequence("Watch")
+            parcel.append("watch"); try parcel.appendCharSequence("Watch")
             parcel.append(Int32(1)); try device.write(to: &parcel)
             parcel.append("com.example"); parcel.append(Int32(10)); parcel.appendString8("can"); parcel.append(Int64(5))
         }
