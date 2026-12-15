@@ -91,6 +91,7 @@ import Testing
             parcel.append(Int32(0))
         }
         try Self.check(info, on: .android12) { head(&$0); try ResolveInfo().write(to: &$0) }
+        try Self.check(info, on: .android12L) { head(&$0); $0.append(Int32(1)); try ResolveInfo().write(to: &$0) }
         try Self.check(info, on: .android13) { head(&$0); $0.append(Int32(1)); try ResolveInfo().write(to: &$0) }
     }
 
