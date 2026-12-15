@@ -35,8 +35,7 @@ extension NotificationListenerService {
         /// `IMPORTANCE_*`.
         public var importance: Int32 = 0
 
-        /// Styled text cannot be read.
-        public var importanceExplanation: String?
+        public var importanceExplanation: CharSequence?
 
         /// Android 12 added it.
         public var rankingScore: Float = 0
@@ -59,9 +58,8 @@ extension NotificationListenerService {
         /// Actions the notification assistant suggests.
         public var smartActions: [Notification.Action]?
 
-        /// Replies the notification assistant suggests. Styled text cannot be
-        /// read.
-        public var smartReplies: [String?]?
+        /// Replies the notification assistant suggests.
+        public var smartReplies: [CharSequence?]?
         public var canBubble = false
 
         /// Whether an update changed the text. Android 11 and 12 call it visually
@@ -133,7 +131,7 @@ extension NotificationListenerService {
             parcel.append(visibilityOverride)
             parcel.append(suppressedVisualEffects)
             parcel.append(importance)
-            parcel.appendCharSequence(importanceExplanation)
+            try parcel.appendCharSequence(importanceExplanation)
             if AndroidRelease.current >= .android12 { parcel.appendFloat(rankingScore) }
             parcel.appendOptionalString(overrideGroupKey)
             try parcel.appendParcelable(channel)
@@ -145,7 +143,7 @@ extension NotificationListenerService {
             parcel.append(lastAudiblyAlerted)
             parcel.append(isNoisy)
             try parcel.appendTypedArray(smartActions)
-            parcel.appendCharSequenceArray(smartReplies)
+            try parcel.appendCharSequenceArray(smartReplies)
             parcel.append(canBubble)
             parcel.append(isTextChanged)
             parcel.append(isConversation)
