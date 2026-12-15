@@ -11,7 +11,8 @@ public enum WindowManager {
     /// | Release | Change |
     /// |---|---|
     /// | 12 | the context token, refresh rate range, ``receivesInsetsIgnoringZOrder`` and ``blurBehindRadius`` added |
-    /// | 13 | the provided insets' sizes, ``insetsRoundedCornerFrame`` and ``paramsForRotation`` added |
+    /// | 12L | one size for the provided insets, and ``paramsForRotation``, added |
+    /// | 13 | a size for each of the provided insets; ``insetsRoundedCornerFrame`` added |
     /// | 14 | ``providedInsets`` replaces the provided types and sizes; ``wallpaperTouchEventsEnabled`` and ``displayFlags`` added |
     /// | 15 | no ``insetsRoundedCornerFrame``; ``forciblyShownTypes``, ``desiredHdrHeadroom`` and the frame rate settings added |
     ///
@@ -148,8 +149,11 @@ public enum WindowManager {
         public var providesInsetsTypes: [Int32]?
 
         /// How much less than its frame the window gives for each of
-        /// ``providesInsetsTypes``. Android 13 only, as is
+        /// ``providesInsetsTypes``. Android 12L and 13 only, as is
         /// ``providedInternalImeInsets``.
+        ///
+        /// Android 12L has one value for every type: the first is sent, and
+        /// zero insets, its default, are read as `nil`.
         public var providedInternalInsets: [Insets?]?
 
         /// As ``providedInternalInsets``, for the input method.
@@ -171,7 +175,7 @@ public enum WindowManager {
         public var forciblyShownTypes: Int32 = 0
 
         /// What to use instead in each `Surface.ROTATION_*`, which must not have
-        /// any of their own. Android 13 and later.
+        /// any of their own. Android 12L and later.
         public var paramsForRotation: [LayoutParams?]?
 
         /// `DISPLAY_FLAG_*`. Android 14 and later.
@@ -265,10 +269,15 @@ public enum WindowManager {
                     providesInsetsTypes = try reader.readInt32Array()
                     guard providesInsetsTypes?.count == Int(count) else { throw ParcelError.invalidLength(count) }
                 }
-                guard release >= .android13 else { return }
-                providedInternalInsets = try Self.readCounted(Insets.self, from: &reader)
-                providedInternalImeInsets = try Self.readCounted(Insets.self, from: &reader)
-                insetsRoundedCornerFrame = try reader.readBool()
+                guard release >= .android12L else { return }
+                if release >= .android13 {
+                    providedInternalInsets = try Self.readCounted(Insets.self, from: &reader)
+                    providedInternalImeInsets = try Self.readCounted(Insets.self, from: &reader)
+                    insetsRoundedCornerFrame = try reader.readBool()
+                } else {
+                    providedInternalInsets = try Self.readSingle(from: &reader)
+                    providedInternalImeInsets = try Self.readSingle(from: &reader)
+                }
                 paramsForRotation = try Self.readCounted(LayoutParams.self, from: &reader)
                 return
             }
@@ -284,7 +293,13 @@ public enum WindowManager {
             isFrameRatePowerSavingsBalanced = try reader.readBool()
         }
 
-        /// Android 13's optional arrays: a count, which is `0` for null, then
+        /// Android 12L's insets for every provided type, which are never null.
+        private static func readSingle(from reader: inout Parcel.Reader) throws -> [Insets?]? {
+            let insets = try Insets(from: &reader)
+            return insets == Insets() ? nil : [insets]
+        }
+
+        /// The optional arrays of Android 12L and 13: a count, which is `0` for null, then
         /// the array, which has the count again.
         private static func readCounted<Element: BinderParcelable>(
             _ type: Element.Type, from reader: inout Parcel.Reader
@@ -365,10 +380,16 @@ public enum WindowManager {
                 let types = providesInsetsTypes ?? []
                 parcel.append(Int32(types.count))
                 if !types.isEmpty { parcel.appendInt32Array(types) }
-                guard release >= .android13 else { return }
-                try Self.writeCounted(providedInternalInsets, to: &parcel)
-                try Self.writeCounted(providedInternalImeInsets, to: &parcel)
-                parcel.append(insetsRoundedCornerFrame)
+                guard release >= .android12L else { return }
+                if release >= .android13 {
+                    try Self.writeCounted(providedInternalInsets, to: &parcel)
+                    try Self.writeCounted(providedInternalImeInsets, to: &parcel)
+                    parcel.append(insetsRoundedCornerFrame)
+                } else {
+                    for insets in [providedInternalInsets, providedInternalImeInsets] {
+                        try ((insets?.first ?? nil) ?? Insets()).write(to: &parcel)
+                    }
+                }
                 try Self.writeCounted(paramsForRotation, to: &parcel)
                 return
             }
