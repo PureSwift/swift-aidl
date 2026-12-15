@@ -6,6 +6,8 @@ public protocol `IInout`: BinderInterface {
     func `updateObjects`(_ argument0: inout [String], _ argument1: inout [`Chunk`], _ argument2: inout [`Mode`]) async throws
     func `updateLists`(_ argument0: inout [String], _ argument1: inout [`Chunk`]) async throws
     func `fillLists`(_ argument0: inout [String], _ argument1: inout [`Chunk`]) async throws -> Int32
+    func `fillArrays`(_ argument0: [Int32], _ argument1: inout [Int32], _ argument2: inout [Float], _ argument3: inout [UInt8], _ argument4: inout [`Mode`]) async throws -> Int32
+    func `find`(_ argument0: Int32, _ argument1: inout `Chunk`?, _ argument2: inout `Chunk`, _ argument3: inout `Chunk`?) async throws -> Bool
 }
 
 public extension `IInout` {
@@ -17,6 +19,8 @@ public enum IInoutTransactionCode {
     public static let `updateObjects`: UInt32 = 2
     public static let `updateLists`: UInt32 = 3
     public static let `fillLists`: UInt32 = 4
+    public static let `fillArrays`: UInt32 = 5
+    public static let `find`: UInt32 = 6
 }
 
 public struct IInoutProxy: `IInout`, BinderProxy {
@@ -96,6 +100,52 @@ public struct IInoutProxy: `IInout`, BinderProxy {
         argument1 = updated1
         return result
     }
+
+    public func `fillArrays`(_ argument0: [Int32], _ argument1: inout [Int32], _ argument2: inout [Float], _ argument3: inout [UInt8], _ argument4: inout [`Mode`]) async throws -> Int32 {
+        var request = Parcel()
+        request.appendInterfaceToken(Self.descriptor)
+        try IInoutArrayCodec.write(argument0, to: &request) { $1.append($0) }
+        request.append(Int32(argument1.count))
+        request.append(Int32(argument2.count))
+        request.append(Int32(argument3.count))
+        request.append(Int32(argument4.count))
+        let reply = try await remote.transact(code: IInoutTransactionCode.`fillArrays`, data: request, flags: [])
+        var reader = reply.reader()
+        try reader.readException()
+        let result = try reader.readInt32()
+        guard let updated1 = try IInoutArrayCodec.read(from: &reader, elementSize: 4, readElement: { try $0.readInt32() }) else { throw ParcelError.invalidLength(-1) }
+        guard updated1.count == argument1.count else { throw BinderError.failedTransaction }
+        guard let updated2 = try IInoutArrayCodec.read(from: &reader, elementSize: 4, readElement: { try Float(bitPattern: UInt32(bitPattern: $0.readInt32())) }) else { throw ParcelError.invalidLength(-1) }
+        guard updated2.count == argument2.count else { throw BinderError.failedTransaction }
+        guard let updated3 = try reader.readBytes() else { throw ParcelError.invalidLength(-1) }
+        guard updated3.count == argument3.count else { throw BinderError.failedTransaction }
+        guard let updated4 = try IInoutArrayCodec.read(from: &reader, elementSize: 4, readElement: { try `Mode`(rawValue: $0.readInt32()) }) else { throw ParcelError.invalidLength(-1) }
+        guard updated4.count == argument4.count else { throw BinderError.failedTransaction }
+        argument1 = updated1
+        argument2 = updated2
+        argument3 = updated3
+        argument4 = updated4
+        return result
+    }
+
+    public func `find`(_ argument0: Int32, _ argument1: inout `Chunk`?, _ argument2: inout `Chunk`, _ argument3: inout `Chunk`?) async throws -> Bool {
+        var request = Parcel()
+        request.appendInterfaceToken(Self.descriptor)
+        request.append(argument0)
+        try argument2.writeTypedObject(to: &request)
+        if let value = argument3 { try value.writeTypedObject(to: &request) } else { request.append(Int32(0)) }
+        let reply = try await remote.transact(code: IInoutTransactionCode.`find`, data: request, flags: [])
+        var reader = reply.reader()
+        try reader.readException()
+        let result = try reader.readBool()
+        let updated1 = try `Chunk`.readNullableTypedObject(from: &reader)
+        let updated2 = try `Chunk`.readTypedObject(from: &reader)
+        let updated3 = try `Chunk`.readNullableTypedObject(from: &reader)
+        argument1 = updated1
+        argument2 = updated2
+        argument3 = updated3
+        return result
+    }
 }
 
 open class IInoutStub: BinderStub, `IInout`, @unchecked Sendable {
@@ -119,6 +169,14 @@ open class IInoutStub: BinderStub, `IInout`, @unchecked Sendable {
 
     open func `fillLists`(_ argument0: inout [String], _ argument1: inout [`Chunk`]) async throws -> Int32 {
         throw BinderTransactionError.unknownTransaction(IInoutTransactionCode.`fillLists`)
+    }
+
+    open func `fillArrays`(_ argument0: [Int32], _ argument1: inout [Int32], _ argument2: inout [Float], _ argument3: inout [UInt8], _ argument4: inout [`Mode`]) async throws -> Int32 {
+        throw BinderTransactionError.unknownTransaction(IInoutTransactionCode.`fillArrays`)
+    }
+
+    open func `find`(_ argument0: Int32, _ argument1: inout `Chunk`?, _ argument2: inout `Chunk`, _ argument3: inout `Chunk`?) async throws -> Bool {
+        throw BinderTransactionError.unknownTransaction(IInoutTransactionCode.`find`)
     }
 
     public override func onTransact(
@@ -178,6 +236,52 @@ open class IInoutStub: BinderStub, `IInout`, @unchecked Sendable {
             reply.append(result)
             try IInoutArrayCodec.write(argument0, to: &reply) { $1.append($0) }
             try IInoutArrayCodec.write(argument1, to: &reply) { try $0.writeTypedObject(to: &$1) }
+            return true
+        case IInoutTransactionCode.`fillArrays`:
+            try data.enforceInterface(Self.descriptor)
+            guard let argument0 = try IInoutArrayCodec.read(from: &data, elementSize: 4, readElement: { try $0.readInt32() }) else { throw ParcelError.invalidLength(-1) }
+            let length1 = try data.readInt32()
+            guard (0...1_000_000).contains(length1) else { throw ParcelError.invalidLength(length1) }
+            let count1 = Int(length1)
+            var argument1: [Int32] = Array(repeating: 0, count: count1)
+            let length2 = try data.readInt32()
+            guard (0...1_000_000).contains(length2) else { throw ParcelError.invalidLength(length2) }
+            let count2 = Int(length2)
+            var argument2: [Float] = Array(repeating: 0, count: count2)
+            let length3 = try data.readInt32()
+            guard (0...1_000_000).contains(length3) else { throw ParcelError.invalidLength(length3) }
+            let count3 = Int(length3)
+            var argument3: [UInt8] = Array(repeating: 0, count: count3)
+            let length4 = try data.readInt32()
+            guard (0...1_000_000).contains(length4) else { throw ParcelError.invalidLength(length4) }
+            let count4 = Int(length4)
+            var argument4: [`Mode`] = Array(repeating: `Mode`(rawValue: 0), count: count4)
+            guard data.isAtEnd else { throw BinderError.failedTransaction }
+            let result = try await self.`fillArrays`(argument0, &argument1, &argument2, &argument3, &argument4)
+            guard argument1.count == count1 else { throw BinderError.failedTransaction }
+            guard argument2.count == count2 else { throw BinderError.failedTransaction }
+            guard argument3.count == count3 else { throw BinderError.failedTransaction }
+            guard argument4.count == count4 else { throw BinderError.failedTransaction }
+            reply.writeNoException()
+            reply.append(result)
+            try IInoutArrayCodec.write(argument1, to: &reply) { $1.append($0) }
+            try IInoutArrayCodec.write(argument2, to: &reply) { $1.append(Int32(bitPattern: $0.bitPattern)) }
+            reply.append(bytes: argument3)
+            try IInoutArrayCodec.write(argument4, to: &reply) { $1.append($0.rawValue) }
+            return true
+        case IInoutTransactionCode.`find`:
+            try data.enforceInterface(Self.descriptor)
+            let argument0 = try data.readInt32()
+            var argument1: `Chunk`? = nil
+            var argument2 = try `Chunk`.readTypedObject(from: &data)
+            var argument3 = try `Chunk`.readNullableTypedObject(from: &data)
+            guard data.isAtEnd else { throw BinderError.failedTransaction }
+            let result = try await self.`find`(argument0, &argument1, &argument2, &argument3)
+            reply.writeNoException()
+            reply.append(result)
+            if let value = argument1 { try value.writeTypedObject(to: &reply) } else { reply.append(Int32(0)) }
+            try argument2.writeTypedObject(to: &reply)
+            if let value = argument3 { try value.writeTypedObject(to: &reply) } else { reply.append(Int32(0)) }
             return true
         default:
             return try await super.onTransact(code: code, data: &data, reply: &reply, flags: flags)
