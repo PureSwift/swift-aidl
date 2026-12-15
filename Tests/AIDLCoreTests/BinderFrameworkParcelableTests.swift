@@ -108,6 +108,7 @@ import Testing
                     Rect frame();
                     void requestFrame(in RemoteCallback callback);
                     InsetsSourceControl.Array controls(in InsetsSourceControl.Array controls);
+                    boolean stableInsets(out Rect insets, inout Rect bounds);
                 }
 
                 """),
@@ -135,6 +136,10 @@ import Testing
         // A nested type may have the name of a Swift one.
         let controls = InsetsSourceControl.Array([InsetsSourceControl(id: 3, type: 8, leash: nil)])
         #expect(try await proxy.controls(controls) == controls)
+        var insets: Rect?, bounds = Rect(right: 10, bottom: 20)
+        #expect(try await proxy.stableInsets(&insets, &bounds))
+        #expect(insets == Rect(top: 5))
+        #expect(bounds == Rect(top: 5, right: 10, bottom: 20))
     }
 }
 
@@ -165,5 +170,11 @@ private final class InsetsService: IInsetsStub, @unchecked Sendable {
 
     override func controls(_ controls: InsetsSourceControl.Array) async throws -> InsetsSourceControl.Array {
         controls
+    }
+
+    override func stableInsets(_ insets: inout Rect?, _ bounds: inout Rect) async throws -> Bool {
+        insets = Rect(top: 5)
+        bounds.top += 5
+        return true
     }
 }

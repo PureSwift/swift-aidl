@@ -353,8 +353,12 @@ struct AIDLSwiftGenerator {
             "        var request = Parcel()",
             "        request.appendInterfaceToken(Self.descriptor)",
         ]
-        for (index, type) in method.parameters.enumerated() where !method.outOnlyParameters.contains(index) {
-            lines.append("        \(type.write("argument\(index)", to: "request"))")
+        for (index, type) in method.parameters.enumerated() {
+            if !method.outOnlyParameters.contains(index) {
+                lines.append("        \(type.write("argument\(index)", to: "request"))")
+            } else if method.fixedLengthParameters.contains(index) {
+                lines.append("        request.append(Int32(argument\(index).count))")
+            }
         }
         let code = "\(interfaceName)TransactionCode.\(escaped(method.name))"
         if method.isOneway {
@@ -399,7 +403,17 @@ struct AIDLSwiftGenerator {
         ]
         for (index, type) in method.parameters.enumerated() {
             if method.outOnlyParameters.contains(index) {
-                lines.append("            var argument\(index): \(type.swiftType) = []")
+                if method.fixedLengthParameters.contains(index), let element = type.zeroElement {
+                    // Java refuses longer arrays too.
+                    lines += [
+                        "            let length\(index) = try data.readInt32()",
+                        "            guard (0...1_000_000).contains(length\(index)) else { throw ParcelError.invalidLength(length\(index)) }",
+                        "            let count\(index) = Int(length\(index))",
+                        "            var argument\(index): \(type.swiftType) = Array(repeating: \(element), count: count\(index))",
+                    ]
+                } else {
+                    lines.append("            var argument\(index): \(type.swiftType) = \(type.isObject ? "nil" : "[]")")
+                }
                 continue
             }
             let mutable = method.outputParameters.contains(index)
@@ -458,24 +472,25 @@ struct AIDLSwiftGenerator {
         var fixedLengthParameters: Set<Int> = []
         var outOnlyParameters: Set<Int> = []
         let parameters = try method.parameters.enumerated().map { index, parameter in
-            if parameter.direction != .in {
-                let isArray = parameter.type.arrayDimensions == 1 && parameter.type.typeArguments.isEmpty
-                let isList = parameter.type.name == "List" && parameter.type.arrayDimensions == 0
-                guard !isOneway,
-                      (parameter.direction == .inoutDirection && (isArray || isList))
-                          || (parameter.direction == .out && isList),
-                      wireAnnotations(parameter.type.annotations, on: parameter.type).isEmpty else {
-                    throw failure("unsupported parameter direction for '\(parameter.name)' in \(context)")
-                }
-                outputParameters.append(index)
-                if isArray { fixedLengthParameters.insert(index) }
-                if parameter.direction == .out { outOnlyParameters.insert(index) }
+            let type = try wireType(parameter.type, context: context)
+            guard parameter.direction != .in else { return type }
+            let isOut = parameter.direction == .out
+            let isArray = parameter.type.arrayDimensions == 1 && parameter.type.typeArguments.isEmpty
+            let isList = parameter.type.name == "List" && parameter.type.arrayDimensions == 0
+            let isPlainCollection = (isArray || isList)
+                && wireAnnotations(parameter.type.annotations, on: parameter.type).isEmpty
+            guard !isOneway, type.isObject || (isPlainCollection && (isList || !isOut || type.zeroElement != nil)) else {
+                throw failure("unsupported parameter direction for '\(parameter.name)' in \(context)")
             }
-            return try wireType(parameter.type, context: context)
+            outputParameters.append(index)
+            if isArray { fixedLengthParameters.insert(index) }
+            if isOut { outOnlyParameters.insert(index) }
+            // Nothing is sent for an `out` object, and the reply may have none.
+            return isOut ? type.optionalObject : type
         }
         try checkListSlicesAreLast(
             parameters: parameters, result: result, outputParameters: outputParameters,
-            outOnlyParameters: outOnlyParameters, context: context
+            outOnlyParameters: outOnlyParameters.subtracting(fixedLengthParameters), context: context
         )
         return Method(
             name: method.name, code: method.computedTransactionCode, parameters: parameters,
@@ -1434,6 +1449,37 @@ struct AIDLSwiftGenerator {
                 (name, qualifiedName)
             case let .untyped(name, qualifiedName, _):
                 (name, qualifiedName)
+            default: nil
+            }
+        }
+
+        /// Whether this is an object that Java fills in place for an `out` or
+        /// `inout` parameter: a parcelable or union, but not immutable text.
+        var isObject: Bool {
+            switch self {
+            case .parcelable: true
+            case let .manualParcelable(_, qualifiedName, _, _): qualifiedName != "java.lang.CharSequence"
+            default: false
+            }
+        }
+
+        /// An object's nullable form, and anything else as it is.
+        var optionalObject: WireType {
+            switch self {
+            case let .parcelable(name, qualifiedName, _):
+                .parcelable(name, qualifiedName: qualifiedName, nullable: true)
+            case let .manualParcelable(name, qualifiedName, codec, _):
+                .manualParcelable(name, qualifiedName: qualifiedName, codec: codec, nullable: true)
+            default: self
+            }
+        }
+
+        /// What Java fills a new array of this type with, when that is not null.
+        var zeroElement: String? {
+            switch self {
+            case .reference(.bytes, nullable: false): "0"
+            case let .scalarArray(type, _, nullable: false): type.zero
+            case let .enumArray(name, _, _, _, nullable: false): "\(escaped(name))(rawValue: 0)"
             default: nil
             }
         }

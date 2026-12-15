@@ -156,6 +156,8 @@ private final class TypedMapService: ITypedMapStub, @unchecked Sendable {
             void updateObjects(inout String[] labels, inout Chunk[] chunks, inout Mode[] modes);
             void updateLists(inout List<String> labels, inout List<Chunk> chunks);
             int fillLists(out List<String> labels, out List<Chunk> chunks);
+            int fillArrays(in int[] ids, out int[] states, out float[] scores, out byte[] raw, out Mode[] modes);
+            boolean find(int id, out Chunk found, inout Chunk next, inout @nullable Chunk last);
         }
         """.write(to: path, atomically: true, encoding: .utf8)
     try "package demo; parcelable Chunk { int id; long count; boolean complete; }"
@@ -235,6 +237,31 @@ private final class InoutService: IInoutStub, @unchecked Sendable {
         chunks = [Chunk(id: 42), Chunk(id: 43)]
         return 7
     }
+
+    override func fillArrays(
+        _ ids: [Int32], _ states: inout [Int32], _ scores: inout [Float], _ raw: inout [UInt8], _ modes: inout [Mode]
+    ) async throws -> Int32 {
+        // They arrive zeroed, as in Java.
+        let sum = states.reduce(0, +) + Int32(scores.reduce(0, +)) + Int32(raw.reduce(0, +)) + modes.reduce(0) { $0 + $1.rawValue }
+        if resizes { states.append(0) }
+        for index in states.indices where index < ids.count { states[index] = ids[index] }
+        if !scores.isEmpty { scores[0] = 0.5 }
+        if !raw.isEmpty { raw[raw.count - 1] = 1 }
+        if !modes.isEmpty { modes[0] = .STOPPING }
+        return sum
+    }
+
+    override func find(_ id: Int32, _ found: inout Chunk?, _ next: inout Chunk, _ last: inout Chunk?) async throws -> Bool {
+        guard found == nil else { throw BinderError.failedTransaction }
+        guard id >= 0 else {
+            last = nil
+            return false
+        }
+        found = Chunk(id: id)
+        next.id += 1
+        last = Chunk(id: next.id + 1)
+        return true
+    }
 }
 
 private final class InvalidInoutReply: IBinder {
@@ -248,6 +275,84 @@ private final class InvalidInoutReply: IBinder {
         reply.append(bytes: [0])
         return reply
     }
+}
+
+@Test func generatedOutParametersAreFilledFromTheReply() async throws {
+    let proxy = IInoutProxy(remote: InoutService())
+    // Only the length of an array is sent, so the values here are not seen.
+    var states: [Int32] = [9, 9]
+    var scores: [Float] = [9]
+    var raw: [UInt8] = [9, 9, 9]
+    var modes = [Mode.RUNNING]
+    #expect(try await proxy.fillArrays([5, 6], &states, &scores, &raw, &modes) == 0)
+    #expect(states == [5, 6])
+    #expect(scores == [0.5])
+    #expect(raw == [0, 0, 1])
+    #expect(modes == [.STOPPING])
+
+    var found: Chunk? = Chunk(id: 99)  // not seen either
+    var next = Chunk(id: 2)
+    var last: Chunk?
+    #expect(try await proxy.find(1, &found, &next, &last))
+    #expect(found?.id == 1)
+    #expect(next.id == 3)
+    #expect(last?.id == 4)
+    // A service need not fill an object.
+    #expect(try await !proxy.find(-1, &found, &next, &last))
+    #expect(found == nil)
+    #expect(next.id == 3)
+    #expect(last == nil)
+}
+
+/// The layout the AIDL Java backend gives `out` and `inout` parameters: the
+/// request has an `out` array's length and nothing for an `out` object, and the
+/// reply has the result, then each parameter.
+@Test func generatedOutParametersMatchJavaLayout() async throws {
+    let service = InoutService()
+    var request = Parcel()
+    request.appendInterfaceToken("demo.IInout")
+    for value: Int32 in [2, 5, 6, 2, 1, 3, 1] { request.append(value) }
+    let arrays = try await service.transact(code: IInoutTransactionCode.fillArrays, data: request, flags: [])
+    var expected = Parcel()
+    expected.writeNoException()
+    for value: Int32 in [0, 2, 5, 6, 1] { expected.append(value) }
+    expected.append(Int32(bitPattern: Float(0.5).bitPattern))
+    expected.append(bytes: [0, 0, 1])
+    expected.append(Int32(1)); expected.append(Mode.STOPPING.rawValue)
+    #expect(arrays == expected)
+
+    request = Parcel()
+    request.appendInterfaceToken("demo.IInout")
+    request.append(Int32(1))
+    try Chunk(id: 2).writeTypedObject(to: &request)
+    request.append(Int32(0))
+    let objects = try await service.transact(code: IInoutTransactionCode.find, data: request, flags: [])
+    expected = Parcel()
+    expected.writeNoException()
+    expected.append(true)
+    for id: Int32 in [1, 3, 4] { try Chunk(id: id).writeTypedObject(to: &expected) }
+    #expect(objects == expected)
+}
+
+/// A caller chooses how long an `out` array is, so there is a limit, the same
+/// as Java's.
+@Test(arguments: [-1, 1_000_001, .max] as [Int32])
+func generatedStubRejectsOutArrayLength(_ length: Int32) async throws {
+    var request = Parcel()
+    request.appendInterfaceToken("demo.IInout")
+    for value: Int32 in [0, length, 0, 0, 0] { request.append(value) }
+    await #expect(throws: ParcelError.invalidLength(length)) {
+        try await InoutService().transact(code: IInoutTransactionCode.fillArrays, data: request, flags: [])
+    }
+}
+
+@Test func generatedProxyRejectsOutArrayOfAnotherLength() async throws {
+    let proxy = IInoutProxy(remote: InoutService(resizes: true))
+    var states: [Int32] = [9], scores: [Float] = [], raw: [UInt8] = [], modes: [Mode] = []
+    await #expect(throws: BinderError.failedTransaction) {
+        try await proxy.fillArrays([5], &states, &scores, &raw, &modes)
+    }
+    #expect(states == [9])
 }
 
 @Test func roundTripsGeneratedAIDLMethodsThroughBinder() async throws {
