@@ -7,6 +7,7 @@ public protocol `IInsets`: BinderInterface {
     func `frame`() async throws -> `Rect`
     func `requestFrame`(_ argument0: `RemoteCallback`) async throws
     func `controls`(_ argument0: `InsetsSourceControl`.`Array`) async throws -> `InsetsSourceControl`.`Array`
+    func `stableInsets`(_ argument0: inout `Rect`?, _ argument1: inout `Rect`) async throws -> Bool
 }
 
 public extension `IInsets` {
@@ -18,6 +19,7 @@ public enum IInsetsTransactionCode {
     public static let `frame`: UInt32 = 2
     public static let `requestFrame`: UInt32 = 3
     public static let `controls`: UInt32 = 4
+    public static let `stableInsets`: UInt32 = 5
 }
 
 public struct IInsetsProxy: `IInsets`, BinderProxy {
@@ -69,6 +71,21 @@ public struct IInsetsProxy: `IInsets`, BinderProxy {
         try reader.readException()
         return try IInsetsManualParcelableCodec.readRequired(`InsetsSourceControl`.`Array`.self, from: &reader)
     }
+
+    public func `stableInsets`(_ argument0: inout `Rect`?, _ argument1: inout `Rect`) async throws -> Bool {
+        var request = Parcel()
+        request.appendInterfaceToken(Self.descriptor)
+        try IInsetsManualParcelableCodec.write(argument1, to: &request)
+        let reply = try await remote.transact(code: IInsetsTransactionCode.`stableInsets`, data: request, flags: [])
+        var reader = reply.reader()
+        try reader.readException()
+        let result = try reader.readBool()
+        let updated0 = try IInsetsManualParcelableCodec.read(`Rect`.self, from: &reader)
+        let updated1 = try IInsetsManualParcelableCodec.readRequired(`Rect`.self, from: &reader)
+        argument0 = updated0
+        argument1 = updated1
+        return result
+    }
 }
 
 open class IInsetsStub: BinderStub, `IInsets`, @unchecked Sendable {
@@ -92,6 +109,10 @@ open class IInsetsStub: BinderStub, `IInsets`, @unchecked Sendable {
 
     open func `controls`(_ argument0: `InsetsSourceControl`.`Array`) async throws -> `InsetsSourceControl`.`Array` {
         throw BinderTransactionError.unknownTransaction(IInsetsTransactionCode.`controls`)
+    }
+
+    open func `stableInsets`(_ argument0: inout `Rect`?, _ argument1: inout `Rect`) async throws -> Bool {
+        throw BinderTransactionError.unknownTransaction(IInsetsTransactionCode.`stableInsets`)
     }
 
     public override func onTransact(
@@ -127,6 +148,17 @@ open class IInsetsStub: BinderStub, `IInsets`, @unchecked Sendable {
             let result = try await self.`controls`(argument0)
             reply.writeNoException()
             try IInsetsManualParcelableCodec.write(result, to: &reply)
+            return true
+        case IInsetsTransactionCode.`stableInsets`:
+            try data.enforceInterface(Self.descriptor)
+            var argument0: `Rect`? = nil
+            var argument1 = try IInsetsManualParcelableCodec.readRequired(`Rect`.self, from: &data)
+            guard data.isAtEnd else { throw BinderError.failedTransaction }
+            let result = try await self.`stableInsets`(&argument0, &argument1)
+            reply.writeNoException()
+            reply.append(result)
+            try IInsetsManualParcelableCodec.write(argument0, to: &reply)
+            try IInsetsManualParcelableCodec.write(argument1, to: &reply)
             return true
         default:
             return try await super.onTransact(code: code, data: &data, reply: &reply, flags: flags)
