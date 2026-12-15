@@ -45,7 +45,7 @@ import Testing
             parcel.appendNullString()  // appBounds
             parcel.append(Int32(0)); parcel.append(Int32(0)); parcel.append(Int32(0)); parcel.append(Int32(-1))
             parcel.append(Int32(0))  // displayWindowingMode
-        case .android12:
+        case .android12, .android12L:
             rect(&parcel); parcel.append(Int32(0)); rect(&parcel)
             parcel.append(Int32(0)); parcel.append(Int32(0)); parcel.append(Int32(0)); parcel.append(Int32(-1))
             parcel.append(Int32(0))  // displayWindowingMode
@@ -86,7 +86,7 @@ import Testing
             p.append(no)  // pictureInPictureParams
             p.append(no)  // topActivityInfo
             p.append(yes)  // isResizeable
-        case .android12:
+        case .android12, .android12L:
             p.append(no); p.append(no)  // supportsSplitScreenMultiWindow, supportsMultiWindow
             p.append(Int32(2)); configuration(release, &p); p.appendStrongBinder(token); p.append(Int32(1))
             p.append(no)  // pictureInPictureParams
