@@ -1207,6 +1207,14 @@ extension TransportBlockFilter: JavaParcelable {
     public static var javaClassName: String { "android.bluetooth.le.TransportBlockFilter" }
 }
 
+extension InputMethodInfo: JavaParcelable {
+    public static var javaClassName: String { "android.view.inputmethod.InputMethodInfo" }
+}
+
+extension InputMethodInfoSafeList: JavaParcelable {
+    public static var javaClassName: String { "com.android.internal.inputmethod.InputMethodInfoSafeList" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
