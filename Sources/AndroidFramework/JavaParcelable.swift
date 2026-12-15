@@ -1163,6 +1163,50 @@ extension WifiScanner.ScanData: JavaParcelable {
     public static var javaClassName: String { "android.net.wifi.WifiScanner$ScanData" }
 }
 
+extension RangingResult: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.rtt.RangingResult" }
+}
+
+extension ResponderLocation: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.rtt.ResponderLocation" }
+}
+
+extension CivicLocation: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.rtt.CivicLocation" }
+}
+
+extension SigningDetails: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.SigningDetails" }
+}
+
+extension AssociationRequest: JavaParcelable {
+    public static var javaClassName: String { "android.companion.AssociationRequest" }
+}
+
+extension BluetoothDeviceFilter: JavaParcelable {
+    public static var javaClassName: String { "android.companion.BluetoothDeviceFilter" }
+}
+
+extension BluetoothLeDeviceFilter: JavaParcelable {
+    public static var javaClassName: String { "android.companion.BluetoothLeDeviceFilter" }
+}
+
+extension WifiDeviceFilter: JavaParcelable {
+    public static var javaClassName: String { "android.companion.WifiDeviceFilter" }
+}
+
+extension PromptInfo: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.biometrics.PromptInfo" }
+}
+
+extension BluetoothLeScanFilter: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.le.ScanFilter" }
+}
+
+extension TransportBlockFilter: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.le.TransportBlockFilter" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }

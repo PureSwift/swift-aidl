@@ -108,20 +108,22 @@ release before the first transaction, for example
   `AmbientContextEventRequest`, `AppPredictionContext`,
   `AppPredictionSessionId`, `AppTarget`, `AppTargetEvent`, `AppTargetId`,
   `AppWidgetProviderInfo`, `AssociationInfo` (with `AssociatedDevice` and
-  `DeviceId`), `AttributionSource`, `AudioFormat`, `AudioTimestamp`,
-  `AutofillId`, `AutofillValue`, `AutomaticZenRule` (with `ZenPolicy` and
-  `ZenDeviceEffects`), `AwarePairingConfig`, `BatterySaverPolicyConfig`,
-  `BiometricSourceType`, `BluetoothActivityEnergyInfo` (with `UidTraffic`),
-  `BluetoothAvrcpPlayerSettings`, `BluetoothDevice`, `BluetoothGattService`
-  (with its characteristics, descriptors and included services),
-  `BluetoothHapPresetInfo`, `BluetoothHeadsetClientCall`,
+  `DeviceId`), `AssociationRequest`, `AttributionSource`, `AudioFormat`,
+  `AudioTimestamp`, `AutofillId`, `AutofillValue`, `AutomaticZenRule` (with
+  `ZenPolicy` and `ZenDeviceEffects`), `AwarePairingConfig`,
+  `BatterySaverPolicyConfig`, `BiometricSourceType`,
+  `BluetoothActivityEnergyInfo` (with `UidTraffic`),
+  `BluetoothAvrcpPlayerSettings`, `BluetoothDevice`, `BluetoothDeviceFilter`,
+  `BluetoothGattService` (with its characteristics, descriptors and included
+  services), `BluetoothHapPresetInfo`, `BluetoothHeadsetClientCall`,
   `BluetoothLeAudioCodecConfig`, `BluetoothLeAudioCodecStatus`,
   `BluetoothLeBroadcastMetadata` (with `BluetoothLeBroadcastSubgroup`,
   `BluetoothLeBroadcastChannel`, `BluetoothLeAudioCodecConfigMetadata` and
   `BluetoothLeAudioContentMetadata`), `BluetoothLeBroadcastReceiveState`,
-  `BluetoothLeBroadcastSettings`, `BluetoothLeCall`, `BluetoothLeScanResult`,
+  `BluetoothLeBroadcastSettings`, `BluetoothLeCall`,
+  `BluetoothLeDeviceFilter`, `BluetoothLeScanFilter`, `BluetoothLeScanResult`,
   `BluetoothLeScanSettings`, `CameraAttributes`, `CapInfo`,
-  `CinematicEffectRequest`, `CinematicEffectResponse`,
+  `CinematicEffectRequest`, `CinematicEffectResponse`, `CivicLocation`,
   `ClassificationsRequest`, `ClipData` (with `ClipDescription`),
   `CoexUnsafeChannel`, `CompletionInfo`, `ComponentName`, `Condition`,
   `ContentCaptureOptions`, `ContentSelection`, `ContextHubInfo` (with
@@ -149,7 +151,7 @@ release before the first transaction, for example
   `NetworkTemplate`, `NotificationListenerFilter`,
   `NotificationManager.Policy`, `ObservingDevicePresenceRequest`,
   `OptionsCapInfo`, `OptionsCmdId`, `OptionsCmdStatus`, `OptionsSipResponse`,
-  `OverlayInfo` (with `OverlayConstraint`),
+  `OuiKeyedData`, `OverlayInfo` (with `OverlayConstraint`),
   `PackageInstaller.InstallConstraints`, `ParcelableException`,
   `ParcelDuration`, `ParcelUuid`, `PendingIntent`,
   `PeriodicAdvertisingParameters`, `Person`, `PresCapInfo`, `PresCmdId`,
@@ -157,17 +159,18 @@ release before the first transaction, for example
   `PresResInstanceInfo`, `PresRlmiInfo`, `PresServiceInfo`, `PresSipResponse`,
   `PresSubscriptionState`, `PresTupleInfo`, `PrintJobId`, `PrintJobInfo` (with
   `PrintAttributes`, `PageRange` and `PrintDocumentInfo`), `PrinterId`,
-  `ProgramSelector`, `PublishConfig` (with `WifiAwareDataPathSecurityConfig`),
-  `Query` (search), `RadioManager.BandConfig`, `RecommendationInfo`, `Rect`,
+  `ProgramSelector`, `PromptInfo`, `PublishConfig` (with
+  `WifiAwareDataPathSecurityConfig`), `Query` (search),
+  `RadioManager.BandConfig`, `RangingResult`, `RecommendationInfo`, `Rect`,
   `RectF`, `Region`, `RemoteLockscreenValidationResult`, `ResolverTarget`,
-  `RouteInfo`, `RssiCurve`, `ScoredNetwork`, `SearchableInfo`,
-  `SearchContext`, `SearchSessionId`, `SearchTargetEvent`,
+  `ResponderLocation`, `RouteInfo`, `RssiCurve`, `ScoredNetwork`,
+  `SearchableInfo`, `SearchContext`, `SearchSessionId`, `SearchTargetEvent`,
   `SelectionsRequest`, `SensorPropertiesInternal` (with
-  `ComponentInfoInternal`), `SharedMemory`, `ShortcutInfo`, `SliceSpec`,
-  `SmartspaceConfig`, `SmartspaceSessionId`, `SoftApConfiguration`,
-  `SoundTrigger.ConfidenceLevel`, `SoundTrigger.GenericRecognitionEvent`,
-  `SoundTrigger.GenericSoundModel`, `SoundTrigger.Keyphrase`,
-  `SoundTrigger.KeyphraseRecognitionEvent`,
+  `ComponentInfoInternal`), `SharedMemory`, `ShortcutInfo`, `SigningDetails`,
+  `SliceSpec`, `SmartspaceConfig`, `SmartspaceSessionId`,
+  `SoftApConfiguration`, `SoundTrigger.ConfidenceLevel`,
+  `SoundTrigger.GenericRecognitionEvent`, `SoundTrigger.GenericSoundModel`,
+  `SoundTrigger.Keyphrase`, `SoundTrigger.KeyphraseRecognitionEvent`,
   `SoundTrigger.KeyphraseRecognitionExtra`,
   `SoundTrigger.KeyphraseSoundModel`, `SoundTrigger.ModelParamRange`,
   `SoundTrigger.ModuleProperties`, `SoundTrigger.RecognitionConfig`,
@@ -179,23 +182,25 @@ release before the first transaction, for example
   `TaskFragmentCreationParams`, `TaskFragmentAnimationParams` and
   `TaskFragmentOrganizerToken`), `Temperature`, `TextAttribute`,
   `TextClassificationSessionId`, `TextInfo`, `TextLinks`, `TexturedMesh`,
-  `Tile`, `Time`, `TimerStat`, `TouchCalibration`, `UceLong`, `UnixEpochTime`,
-  `Uri`, `UsageEvents`, `UsageEventsQuery`, `UsbAccessory`, `UsbDevice` (with
-  `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`), `UserHandle`,
-  `UserInfo`, `VerifyCredentialResponse`, `VersionedPackage`, `VirtualDevice`,
-  `VirtualKeyEvent`, `VisualQueryAttentionResult`,
-  `VisualQueryDetectedResult`, `VisualQueryDetectionServiceFailure`,
+  `Tile`, `Time`, `TimerStat`, `TouchCalibration`, `TransportBlockFilter`,
+  `UceLong`, `UnixEpochTime`, `Uri`, `UsageEvents`, `UsageEventsQuery`,
+  `UsbAccessory`, `UsbDevice` (with `UsbConfiguration`, `UsbInterface` and
+  `UsbEndpoint`), `UserHandle`, `UserInfo`, `VerifyCredentialResponse`,
+  `VersionedPackage`, `VirtualDevice`, `VirtualKeyEvent`,
+  `VisualQueryAttentionResult`, `VisualQueryDetectedResult`,
+  `VisualQueryDetectionServiceFailure`,
   `VoiceInteractor.PickOptionRequest.Option`, `VoiceInteractor.Prompt`,
   `VpnConfig`, `VpnProfile`, `WalletServiceEventListenerRequest`,
   `WallpaperColors`, `WallpaperInfo`, `WebViewProviderInfo`,
   `WifiActivityEnergyInfo`, `WifiConfiguration` (with `WifiEnterpriseConfig`
-  and `SecurityParams`), `WifiNetworkSelectionConfig`, `WifiP2pInfo`,
-  `WifiP2pGroup` (with `WifiP2pDevice` and `WifiP2pWfdInfo`),
+  and `SecurityParams`), `WifiDeviceFilter`, `WifiNetworkSelectionConfig`,
+  `WifiP2pInfo`, `WifiP2pGroup` (with `WifiP2pDevice` and `WifiP2pWfdInfo`),
   `WifiScanner.ScanData`, `WifiScanner.ScanSettings`, `WifiScanResult` (with
   `MloLink`), `WifiSsid`, `WindowContainerTransaction` (with
   `InsetsFrameProvider`), and `WorkSource`. The two `ScanResult`s and
   Bluetooth's `ScanSettings` are named for their package, since Java uses each
-  name in both Bluetooth and Wi-Fi.
+  name in both Bluetooth and Wi-Fi, and Bluetooth's `ScanFilter` is named to
+  match.
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
   `ServiceInfo`, `ProviderInfo`, `ApplicationInfo` and `IntentFilter`, which
   are also usable on their own. An `ApplicationInfo` carrying shared library
