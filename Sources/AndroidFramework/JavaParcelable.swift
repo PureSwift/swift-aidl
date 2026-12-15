@@ -1251,6 +1251,54 @@ extension RemoteViews.RemoteCollectionItems: JavaParcelable {
     public static var javaClassName: String { "android.widget.RemoteViews$RemoteCollectionItems" }
 }
 
+extension WindowManager.LayoutParams: JavaParcelable {
+    public static var javaClassName: String { "android.view.WindowManager$LayoutParams" }
+}
+
+extension Surface: JavaParcelable {
+    public static var javaClassName: String { "android.view.Surface" }
+}
+
+extension SurfaceControl: JavaParcelable {
+    public static var javaClassName: String { "android.view.SurfaceControl" }
+}
+
+extension SurfaceControlViewHost.SurfacePackage: JavaParcelable {
+    public static var javaClassName: String { "android.view.SurfaceControlViewHost$SurfacePackage" }
+}
+
+extension DisplayAreaInfo: JavaParcelable {
+    public static var javaClassName: String { "android.window.DisplayAreaInfo" }
+}
+
+extension InsetsState: JavaParcelable {
+    public static var javaClassName: String { "android.view.InsetsState" }
+}
+
+extension InsetsSource: JavaParcelable {
+    public static var javaClassName: String { "android.view.InsetsSource" }
+}
+
+extension InsetsSourceControl: JavaParcelable {
+    public static var javaClassName: String { "android.view.InsetsSourceControl" }
+}
+
+extension InsetsSourceControl.Array: JavaParcelable {
+    public static var javaClassName: String { "android.view.InsetsSourceControl$Array" }
+}
+
+extension DisplayShape: JavaParcelable {
+    public static var javaClassName: String { "android.view.DisplayShape" }
+}
+
+extension RoundedCorners: JavaParcelable {
+    public static var javaClassName: String { "android.view.RoundedCorners" }
+}
+
+extension InputTransferToken: JavaParcelable {
+    public static var javaClassName: String { "android.window.InputTransferToken" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }

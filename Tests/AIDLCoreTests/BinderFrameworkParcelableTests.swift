@@ -92,15 +92,22 @@ import Testing
             ("android/view/inputmethod/ImeTracker.aidl", "package android.view.inputmethod; parcelable ImeTracker.Token;"),
             ("android/os/RemoteCallback.aidl", "package android.os; parcelable RemoteCallback;"),
             ("android/graphics/Rect.aidl", "package android.graphics; parcelable Rect;"),
+            ("android/view/InsetsSourceControl.aidl", """
+                package android.view;
+                parcelable InsetsSourceControl;
+                parcelable InsetsSourceControl.Array;
+                """),
             ("demo/IInsets.aidl", """
                 package demo;
                 import android.graphics.Rect;
                 import android.os.RemoteCallback;
+                import android.view.InsetsSourceControl;
                 import android.view.inputmethod.ImeTracker;
                 interface IInsets {
                     void showInsets(int types, in @nullable ImeTracker.Token statsToken);
                     Rect frame();
                     void requestFrame(in RemoteCallback callback);
+                    InsetsSourceControl.Array controls(in InsetsSourceControl.Array controls);
                 }
 
                 """),
@@ -125,6 +132,9 @@ import Testing
         try await proxy.showInsets(2, nil)
         #expect(service.tokens.withLock { $0 } == [token, nil])
         #expect(try await proxy.frame() == Rect(right: 100, bottom: 50))
+        // A nested type may have the name of a Swift one.
+        let controls = InsetsSourceControl.Array([InsetsSourceControl(id: 3, type: 8, leash: nil)])
+        #expect(try await proxy.controls(controls) == controls)
     }
 }
 
@@ -151,5 +161,9 @@ private final class InsetsService: IInsetsStub, @unchecked Sendable {
 
     override func frame() async throws -> Rect {
         Rect(right: 100, bottom: 50)
+    }
+
+    override func controls(_ controls: InsetsSourceControl.Array) async throws -> InsetsSourceControl.Array {
+        controls
     }
 }

@@ -6,6 +6,7 @@ public protocol `IInsets`: BinderInterface {
     func `showInsets`(_ argument0: Int32, _ argument1: `ImeTracker`.`Token`?) async throws
     func `frame`() async throws -> `Rect`
     func `requestFrame`(_ argument0: `RemoteCallback`) async throws
+    func `controls`(_ argument0: `InsetsSourceControl`.`Array`) async throws -> `InsetsSourceControl`.`Array`
 }
 
 public extension `IInsets` {
@@ -16,6 +17,7 @@ public enum IInsetsTransactionCode {
     public static let `showInsets`: UInt32 = 1
     public static let `frame`: UInt32 = 2
     public static let `requestFrame`: UInt32 = 3
+    public static let `controls`: UInt32 = 4
 }
 
 public struct IInsetsProxy: `IInsets`, BinderProxy {
@@ -57,6 +59,16 @@ public struct IInsetsProxy: `IInsets`, BinderProxy {
         var reader = reply.reader()
         try reader.readException()
     }
+
+    public func `controls`(_ argument0: `InsetsSourceControl`.`Array`) async throws -> `InsetsSourceControl`.`Array` {
+        var request = Parcel()
+        request.appendInterfaceToken(Self.descriptor)
+        try IInsetsManualParcelableCodec.write(argument0, to: &request)
+        let reply = try await remote.transact(code: IInsetsTransactionCode.`controls`, data: request, flags: [])
+        var reader = reply.reader()
+        try reader.readException()
+        return try IInsetsManualParcelableCodec.readRequired(`InsetsSourceControl`.`Array`.self, from: &reader)
+    }
 }
 
 open class IInsetsStub: BinderStub, `IInsets`, @unchecked Sendable {
@@ -76,6 +88,10 @@ open class IInsetsStub: BinderStub, `IInsets`, @unchecked Sendable {
 
     open func `requestFrame`(_ argument0: `RemoteCallback`) async throws {
         throw BinderTransactionError.unknownTransaction(IInsetsTransactionCode.`requestFrame`)
+    }
+
+    open func `controls`(_ argument0: `InsetsSourceControl`.`Array`) async throws -> `InsetsSourceControl`.`Array` {
+        throw BinderTransactionError.unknownTransaction(IInsetsTransactionCode.`controls`)
     }
 
     public override func onTransact(
@@ -103,6 +119,14 @@ open class IInsetsStub: BinderStub, `IInsets`, @unchecked Sendable {
             guard data.isAtEnd else { throw BinderError.failedTransaction }
             try await self.`requestFrame`(argument0)
             reply.writeNoException()
+            return true
+        case IInsetsTransactionCode.`controls`:
+            try data.enforceInterface(Self.descriptor)
+            let argument0 = try IInsetsManualParcelableCodec.readRequired(`InsetsSourceControl`.`Array`.self, from: &data)
+            guard data.isAtEnd else { throw BinderError.failedTransaction }
+            let result = try await self.`controls`(argument0)
+            reply.writeNoException()
+            try IInsetsManualParcelableCodec.write(result, to: &reply)
             return true
         default:
             return try await super.onTransact(code: code, data: &data, reply: &reply, flags: flags)
