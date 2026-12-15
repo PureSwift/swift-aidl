@@ -73,10 +73,12 @@ import Testing
         if release == .android13 {
             op.insetsTypes = [8]
             op.insetsProviderFrame = Rect(right: 1, bottom: 1)
+        }
+        if release == .android12L || release == .android13 {
             op.movesAdjacentTogether = true
             op.taskFragmentCreationParams = creationParams(release)
         }
-        if release >= .android13 { op.reparentsTopOnly = true }
+        if release >= .android12L { op.reparentsTopOnly = true }
         if release >= .android14 {
             var provider = InsetsFrameProvider(id: 3, source: 1, insetsSize: Insets(top: 24))
             provider.insetsSizeOverrides = [.init(windowType: 2011, insetsSize: nil)]
@@ -148,16 +150,16 @@ import Testing
         }
         if release >= .android15 { p.appendStrongBinder(activity) }
         p.append(true)  // to top
-        if release >= .android13 { p.append(true) }
-        if release == .android13 { p.append(true) }
+        if release >= .android12L { p.append(true) }  // reparent top only
+        if release == .android12L || release == .android13 { p.append(true) }  // move adjacent together
         guard release >= .android12 else { return }
         p.append(Int32(2)); p.append(Int32(1)); p.append(Int32(5))
         p.append(Int32(-1))
         try p.appendBundle(Bundle(["k": .int(1)]))
         if release >= .android16 { p.append(Int32(-1)) }
-        guard release >= .android13 else { return }
+        guard release >= .android12L else { return }
         p.append(Int32(0))  // activity intent
-        if release == .android13 { p.append(Int32(1)); appendCreationParams(release, to: &p) }
+        if release == .android12L || release == .android13 { p.append(Int32(1)); appendCreationParams(release, to: &p) }
         if release >= .android14 {
             p.append(Int32(1)); p.append(Int32(0))
             p.append(Int32(1)); appendCreationParams(release, to: &p)
@@ -169,7 +171,8 @@ import Testing
             if release >= .android15 { p.append(true); p.append(Int32(0)) }  // boolean, no surface transaction
         }
         if release >= .android16 { p.append(Int32(1)); p.append(true); p.append(false) }
-        p.append(Int32(0)); p.append(Int32(0))  // pending intent, shortcut
+        p.append(Int32(0))  // pending intent
+        if release >= .android13 { p.append(Int32(0)) }  // shortcut
         guard release >= .android14 else { return }
         p.append(true); p.append(false)
         guard release >= .android16 else { return }
@@ -183,7 +186,7 @@ import Testing
                 changes: [.init(container: WindowContainerToken(binder: token), change: change(release))],
                 hierarchyOps: [op(release)]
             )
-            if release >= .android13 { transaction.errorCallbackToken = BinderToken(other) }
+            if release >= .android12L { transaction.errorCallbackToken = BinderToken(other) }
 
             var e = Parcel()
             e.append(Int32(1))
@@ -201,7 +204,7 @@ import Testing
                 e.append(Int32(4)); e.append("android.window.WindowContainerTransaction$HierarchyOp")
             }
             try appendOp(release, to: &e)
-            if release >= .android13 { e.appendStrongBinder(other); e.appendStrongBinder(nil) }
+            if release >= .android12L { e.appendStrongBinder(other); e.appendStrongBinder(nil) }
 
             var parcel = Parcel()
             try transaction.write(to: &parcel)
