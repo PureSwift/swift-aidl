@@ -180,7 +180,7 @@ import Testing
             p.appendStrongBinder(container)
             try info.configuration.write(to: &p)
             Self.ints(2, 3, to: &p)
-            if release >= .android13 { p.append(Int32(4)) }
+            if release >= .android12L { p.append(Int32(4)) }
         }
     }
 
@@ -454,7 +454,14 @@ import Testing
         params.paramsForRotation = [nil, Self.params]
         try Self.check(params) { p, release in
             Self.appendParams(to: &p, release)
-            if release < .android13 { p.append(Int32(0)); return }
+            if release < .android12L { p.append(Int32(0)); return }
+            if release == .android12L {
+                // No types, two zero insets, then the count twice.
+                Self.ints(0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 1, to: &p)
+                Self.appendParams(to: &p, release)
+                Self.ints(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, to: &p)
+                return
+            }
             if release == .android13 {
                 // No types or sizes, no corner frame, then the count twice.
                 Self.ints(0, 0, 0, 0, 2, 2, 0, 1, to: &p)
@@ -485,9 +492,13 @@ import Testing
         params.providedInternalInsets = [nil, Insets(left: 1, top: 2, right: 3, bottom: 4)]
         params.providedInternalImeInsets = [Insets(left: 5, top: 6, right: 7, bottom: 8)]
         params.insetsRoundedCornerFrame = true
-        try Self.check(params, on: [.android11, .android12, .android13]) { p, release in
+        try Self.check(params, on: [.android11, .android12, .android12L, .android13]) { p, release in
             Self.appendParams(to: &p, release)
             Self.ints(2, 2, 1, 4, to: &p)
+            if release == .android12L {
+                // One of each for both types, which is the first, and no rotations.
+                Self.ints(0, 0, 0, 0, 5, 6, 7, 8, 0, to: &p)
+            }
             guard release >= .android13 else { return }
             Self.ints(2, 2, 0, 1, 1, 2, 3, 4, to: &p)
             Self.ints(1, 1, 1, 5, 6, 7, 8, to: &p)
@@ -498,10 +509,28 @@ import Testing
         empty.providesInsetsTypes = []
         empty.providedInternalInsets = []
         empty.paramsForRotation = []
-        try Self.check(empty, on: [.android11, .android12, .android13]) { p, release in
+        try Self.check(empty, on: [.android11, .android12, .android12L, .android13]) { p, release in
             Self.appendParams(to: &p, release)
             p.append(Int32(0))
+            if release == .android12L { Self.ints(0, 0, 0, 0, 0, 0, 0, 0, 0, to: &p) }
             if release >= .android13 { Self.ints(0, 0, 0, 0, to: &p) }
+        }
+    }
+
+    /// Android 12L has one size for all the types a window gives.
+    @Test func layoutParamsWithOneProvidedSize() throws {
+        try AndroidRelease.$scoped.withValue(.android12L) { () throws in
+            var params = Self.params
+            params.providesInsetsTypes = [1]
+            params.providedInternalInsets = [Insets(left: 1, top: 2, right: 3, bottom: 4)]
+            var parcel = Parcel(), expected = Parcel()
+            try params.write(to: &parcel)
+            Self.appendParams(to: &expected, .android12L)
+            Self.ints(1, 1, 1, 1, 2, 3, 4, 0, 0, 0, 0, 0, to: &expected)
+            #expect(parcel == expected)
+            var reader = parcel.reader()
+            #expect(try WindowManager.LayoutParams(from: &reader) == params)
+            #expect(reader.isAtEnd)
         }
     }
 
