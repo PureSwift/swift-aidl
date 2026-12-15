@@ -7,11 +7,10 @@ import Binder
 /// Android 12 added the foreground service behavior. Most of what the user
 /// sees is in ``extras``, such as `android.title` and `android.text`.
 ///
-/// Custom layouts (`tickerView`, `contentView`, `bigContentView` and
-/// `headsUpContentView`) are `RemoteViews`, which this package does not
-/// decode and which have no length to skip them by. Reading a notification
-/// that has one throws ``NotificationError/remoteViewsUnsupported``, and none
-/// are written. Notifications in the system's own templates have none.
+/// Notifications in the system's own templates have none of the four
+/// ``RemoteViews``. Custom layouts have no length to skip them by, so one that
+/// cannot be read, such as one setting styled text, makes the whole
+/// notification unreadable.
 public struct Notification: BinderParcelable, Equatable, Sendable {
 
     /// The sender's token for running its intents from the background.
@@ -35,6 +34,12 @@ public struct Notification: BinderParcelable, Equatable, Sendable {
 
     /// Read aloud by accessibility services. Styled text cannot be read.
     public var tickerText: String?
+
+    /// No longer shown.
+    public var tickerView: RemoteViews?
+
+    /// The app's own layout, in place of the system's template.
+    public var contentView: RemoteViews?
 
     public var largeIcon: Icon?
 
@@ -78,6 +83,12 @@ public struct Notification: BinderParcelable, Equatable, Sendable {
     public var undecodedExtras: [UInt8]?
 
     public var actions: [Action]?
+
+    /// The app's own layout for the expanded notification.
+    public var bigContentView: RemoteViews?
+
+    /// The app's own layout for the notification shown over other apps.
+    public var headsUpContentView: RemoteViews?
 
     /// `VISIBILITY_*`: `0` private, `1` public, `-1` secret.
     public var visibility: Int32 = 0
@@ -142,8 +153,8 @@ public struct Notification: BinderParcelable, Equatable, Sendable {
         contentIntent = try reader.readPresent(PendingIntent.self)
         deleteIntent = try reader.readPresent(PendingIntent.self)
         if try reader.readInt32() != 0 { tickerText = try reader.readCharSequence() }
-        try Self.rejectRemoteViews(&reader)  // tickerView
-        try Self.rejectRemoteViews(&reader)  // contentView
+        tickerView = try reader.readPresent(RemoteViews.self)
+        contentView = try reader.readPresent(RemoteViews.self)
         largeIcon = try reader.readPresent(Icon.self)
         defaults = try reader.readInt32()
         flags = try reader.readInt32()
@@ -169,8 +180,8 @@ public struct Notification: BinderParcelable, Equatable, Sendable {
             reader = undecoded
         }
         actions = try reader.readTypedArray(Action.self)
-        try Self.rejectRemoteViews(&reader)  // bigContentView
-        try Self.rejectRemoteViews(&reader)  // headsUpContentView
+        bigContentView = try reader.readPresent(RemoteViews.self)
+        headsUpContentView = try reader.readPresent(RemoteViews.self)
         visibility = try reader.readInt32()
         publicVersion = try reader.readPresent(Notification.self)
         color = try reader.readInt32()
@@ -197,8 +208,8 @@ public struct Notification: BinderParcelable, Equatable, Sendable {
         try parcel.appendPresent(contentIntent)
         try parcel.appendPresent(deleteIntent)
         parcel.appendPresentCharSequence(tickerText)
-        parcel.append(Int32(0))  // tickerView
-        parcel.append(Int32(0))  // contentView
+        try parcel.appendPresent(tickerView)
+        try parcel.appendPresent(contentView)
         try parcel.appendPresent(largeIcon)
         parcel.append(defaults)
         parcel.append(flags)
@@ -223,8 +234,8 @@ public struct Notification: BinderParcelable, Equatable, Sendable {
             try parcel.appendBundle(extras)
         }
         try parcel.appendTypedArray(actions)
-        parcel.append(Int32(0))  // bigContentView
-        parcel.append(Int32(0))  // headsUpContentView
+        try parcel.appendPresent(bigContentView)
+        try parcel.appendPresent(headsUpContentView)
         parcel.append(visibility)
         try parcel.appendPresent(publicVersion)
         parcel.append(color)
@@ -251,16 +262,15 @@ public struct Notification: BinderParcelable, Equatable, Sendable {
 
     /// The distinct intents outside ``extras``, in the order they are written.
     private var containedIntents: [PendingIntent] {
-        var all = [contentIntent, deleteIntent, fullScreenIntent].compactMap { $0 }
+        var all = [contentIntent, deleteIntent].compactMap { $0 }
+        all += [tickerView, contentView].compactMap { $0 }.flatMap(\.pendingIntents)
+        if let fullScreenIntent { all.append(fullScreenIntent) }
         all += (actions ?? []).compactMap(\.intent)
+        all += [bigContentView, headsUpContentView].compactMap { $0 }.flatMap(\.pendingIntents)
         if let publicVersion { all += publicVersion.allPendingIntents ?? publicVersion.containedIntents }
         all += [bubbleMetadata?.intent, bubbleMetadata?.deleteIntent].compactMap { $0 }
         var seen = Set<PendingIntent>()
         return all.filter { seen.insert($0).inserted }
-    }
-
-    private static func rejectRemoteViews(_ reader: inout Parcel.Reader) throws {
-        guard try reader.readInt32() == 0 else { throw NotificationError.remoteViewsUnsupported }
     }
 
     /// The entries of a bundle, which has a length on every release.
@@ -271,13 +281,6 @@ public struct Notification: BinderParcelable, Equatable, Sendable {
         guard magic == Bundle.magic else { throw ParcelError.invalidLength(magic) }
         return Array(try reader.read(count: Int(length)))
     }
-}
-
-/// A ``Notification`` that cannot be read.
-public enum NotificationError: Error, Equatable, Sendable {
-
-    /// The notification has a custom layout.
-    case remoteViewsUnsupported
 }
 
 extension Parcel {

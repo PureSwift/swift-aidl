@@ -312,6 +312,8 @@ public enum AIDLFrameworkParcelables {
         "android.view.textservice.SpellCheckerSubtype",
         "android.view.textservice.TextInfo",
         "android.webkit.WebViewProviderInfo",
+        "android.widget.RemoteViews",
+        "android.widget.RemoteViews.RemoteCollectionItems",
         "android.window.KeyguardState",
         "android.window.TaskFragmentAnimationParams",
         "android.window.TaskFragmentCreationParams",
