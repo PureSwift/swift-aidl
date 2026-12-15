@@ -29,7 +29,7 @@ public struct ResolveInfo: BinderParcelable, Equatable, Sendable {
 
     public var specificIndex: Int32 = -1
     public var labelRes: Int32 = 0
-    public var nonLocalizedLabel: String?
+    public var nonLocalizedLabel: CharSequence?
     public var icon: Int32 = 0
 
     /// The package to load resources from, when not the component's.
@@ -119,7 +119,7 @@ public struct ResolveInfo: BinderParcelable, Equatable, Sendable {
         parcel.append(match)
         parcel.append(specificIndex)
         parcel.append(labelRes)
-        parcel.appendCharSequence(nonLocalizedLabel)
+        try parcel.appendCharSequence(nonLocalizedLabel)
         parcel.append(icon)
         parcel.appendString8(resolvePackageName)
         parcel.append(targetUserId)
