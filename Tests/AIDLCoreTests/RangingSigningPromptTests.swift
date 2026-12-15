@@ -145,24 +145,24 @@ import Testing
         info.authenticators = 15
         info.receivesSystemEvents = true
         info.allowedSensorIds = [3, 4]
-        func appendMiddle(to parcel: inout Parcel) {
-            for text in ["a", "b", "c", "no"] { parcel.appendCharSequence(text) }
+        func appendMiddle(to parcel: inout Parcel) throws {
+            for text in ["a", "b", "c", "no"] { try parcel.appendCharSequence(CharSequence(text)) }
             // The sensor ids are a list of `VAL_INTEGER`.
             Self.ints([1, 1, 15, 0, 1, 2, 1, 3, 1, 4, 0], to: &parcel)
         }
-        func appendTitle(to parcel: inout Parcel) {
-            parcel.appendCharSequence("title"); parcel.append(Int32(1)); parcel.appendCharSequence("subtitle")
+        func appendTitle(to parcel: inout Parcel) throws {
+            try parcel.appendCharSequence("title"); parcel.append(Int32(1)); try parcel.appendCharSequence("subtitle")
         }
         try Self.check(info, on: [.android12]) {
-            appendTitle(to: &$0); $0.appendCharSequence("description"); appendMiddle(to: &$0)
+            try appendTitle(to: &$0); try $0.appendCharSequence("description"); try appendMiddle(to: &$0)
         }
         info.ignoresEnrollmentState = true
         try Self.check(info, on: [.android13]) {
-            appendTitle(to: &$0); $0.appendCharSequence("description"); appendMiddle(to: &$0); Self.ints([1, 0], to: &$0)
+            try appendTitle(to: &$0); try $0.appendCharSequence("description"); try appendMiddle(to: &$0); Self.ints([1, 0], to: &$0)
         }
         info.usesDefaultSubtitle = true
         try Self.check(info, on: [.android14]) {
-            appendTitle(to: &$0); $0.append(Int32(1)); $0.appendCharSequence("description"); appendMiddle(to: &$0)
+            try appendTitle(to: &$0); $0.append(Int32(1)); try $0.appendCharSequence("description"); try appendMiddle(to: &$0)
             Self.ints([1, 0], to: &$0)
         }
         let bitmap = Bitmap(colorType: 4, width: 1, height: 1, rowBytes: 4, pixels: .bytes([1, 2, 3, 4]))
@@ -172,9 +172,9 @@ import Testing
         info.callerForConfirmDeviceCredentialActivity = ComponentName(packageName: "com.example", className: "A")
         func append15(to parcel: inout Parcel) throws {
             parcel.append(Int32(5)); parcel.append(Int32(1)); try bitmap.write(to: &parcel); parcel.append("logo")
-            appendTitle(to: &parcel); parcel.append(Int32(1)); parcel.appendCharSequence("description")
+            try appendTitle(to: &parcel); parcel.append(Int32(1)); try parcel.appendCharSequence("description")
             parcel.append("android.hardware.biometrics.PromptContentViewWithMoreOptionsButton"); parcel.append("more")
-            appendMiddle(to: &parcel); Self.ints([1, 0, 1, 0], to: &parcel)
+            try appendMiddle(to: &parcel); Self.ints([1, 0, 1, 0], to: &parcel)
             parcel.append("android.content.ComponentName"); parcel.append("com.example"); parcel.append("A")
         }
         try Self.check(info, on: [.android15]) { try append15(to: &$0) }
