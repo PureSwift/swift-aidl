@@ -26,7 +26,7 @@ import Testing
     @Test func releasesByApiLevel() {
         #expect(AndroidRelease(apiLevel: 29) == nil)
         #expect(AndroidRelease(apiLevel: 30) == .android11)
-        #expect(AndroidRelease(apiLevel: 32) == .android12)
+        #expect(AndroidRelease(apiLevel: 32) == .android12L)
         #expect(AndroidRelease(apiLevel: 34) == .android14)
         #expect(AndroidRelease(apiLevel: 40) == .android16)
         #expect(AndroidRelease.current == .android16)
@@ -94,7 +94,7 @@ import Testing
 
     @Test func intentFollowsTheRelease() {
         let pairs: [(AndroidRelease, Intent.Layout)] = [
-            (.android11, .android11), (.android12, .android11), (.android13, .android13),
+            (.android11, .android11), (.android12, .android11), (.android12L, .android11), (.android13, .android13),
             (.android14, .android13), (.android15, .android15), (.android16, .android16),
         ]
         for (release, layout) in pairs {
