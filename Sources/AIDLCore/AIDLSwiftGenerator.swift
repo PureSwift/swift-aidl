@@ -716,7 +716,7 @@ struct AIDLSwiftGenerator {
             return try swiftDeclarationName(shortName, qualifiedName: qualifiedName, context: context)
         }
         let outer = try swiftDeclarationName(components[0], qualifiedName: qualifiedName, context: context)
-        return try ([outer] + components.dropFirst().map(identifier)).joined(separator: ".")
+        return try ([outer] + components.dropFirst().map(qualifiedIdentifier)).joined(separator: ".")
     }
 
     private func collectionElementName(_ type: AIDLType) -> String? {
@@ -1352,15 +1352,25 @@ struct AIDLSwiftGenerator {
         type.arrayDimensions == 0 && type.typeArguments.isEmpty && wireAnnotations(type.annotations, on: type).isEmpty
     }
 
+    /// A name the generated code can use by itself, which cannot be one of the
+    /// names it relies on.
     private func identifier(_ value: String) throws -> String {
         let reserved: Set<String> = [
-            "_", "self", "Self", "super", "init", "deinit", "asBinder", "descriptor",
+            "asBinder", "descriptor",
             "onTransact", "transact", "interfaceDescriptor", "remote", "Parcel",
             "BinderProxy", "BinderStub", "BinderInterface", "IBinder", "TransactionFlags", "RemoteProxy", "RemoteEndpoint",
             "BinderTransactionError", "BinderError", "Int8", "Int32", "Int64", "UInt16", "UInt32",
             "UInt8", "UInt64", "Bool", "Float", "Double", "String", "Array", "BinderParcelable", "ParcelError",
             "RawRepresentable", "Hashable", "Sendable",
         ]
+        guard !reserved.contains(value) else { throw failure("unsupported Swift identifier '\(value)'") }
+        return try qualifiedIdentifier(value)
+    }
+
+    /// A name after a dot, such as the `Array` of `InsetsSourceControl.Array`,
+    /// which hides nothing the generated code relies on.
+    private func qualifiedIdentifier(_ value: String) throws -> String {
+        let reserved: Set<String> = ["_", "self", "Self", "super", "init", "deinit"]
         guard !reserved.contains(value), value.utf8.allSatisfy({
             (65...90).contains($0) || (97...122).contains($0) || (48...57).contains($0) || $0 == 95
         }) else {
