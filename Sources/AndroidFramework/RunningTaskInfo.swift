@@ -133,7 +133,7 @@ public struct TaskInfo: BinderParcelable, Equatable, Sendable {
     /// Android 16 and later.
     public var isTopActivityNoDisplay = false
 
-    /// Android 13 and later.
+    /// Android 12L and later.
     public var isSleeping = false
 
     /// Android 12 through 14; in ``appCompatTaskInfo`` from Android 15.
@@ -145,7 +145,7 @@ public struct TaskInfo: BinderParcelable, Equatable, Sendable {
     /// Android 12 and later.
     public var topActivityLocusId: LocusId?
 
-    /// Android 13 and later.
+    /// Android 12L and later.
     public var displayAreaFeatureId: Int32 = -1
 
     /// Android 13 and 14.
@@ -267,13 +267,13 @@ public struct TaskInfo: BinderParcelable, Equatable, Sendable {
         }
         if release >= .android14 { isVisibleRequested = try reader.readBool() }
         if release >= .android16 { isTopActivityNoDisplay = try reader.readBool() }
-        if release >= .android13 { isSleeping = try reader.readBool() }
+        if release >= .android12L { isSleeping = try reader.readBool() }
         if release >= .android12, release < .android15 { topActivityInSizeCompat = try reader.readBool() }
         if release >= .android13, release < .android15 {
             topActivityEligibleForLetterboxEducation = try reader.readBool()
         }
         if release >= .android12 { topActivityLocusId = try reader.readPresent(LocusId.self) }
-        if release >= .android13 { displayAreaFeatureId = try reader.readInt32() }
+        if release >= .android12L { displayAreaFeatureId = try reader.readInt32() }
         if release >= .android13, release < .android15 { cameraCompatControlState = try reader.readInt32() }
         if release == .android14 {
             isLetterboxDoubleTapEnabled = try reader.readBool()
@@ -342,11 +342,11 @@ public struct TaskInfo: BinderParcelable, Equatable, Sendable {
         }
         if release >= .android14 { parcel.append(isVisibleRequested) }
         if release >= .android16 { parcel.append(isTopActivityNoDisplay) }
-        if release >= .android13 { parcel.append(isSleeping) }
+        if release >= .android12L { parcel.append(isSleeping) }
         if release >= .android12, release < .android15 { parcel.append(topActivityInSizeCompat) }
         if release >= .android13, release < .android15 { parcel.append(topActivityEligibleForLetterboxEducation) }
         if release >= .android12 { try parcel.appendPresent(topActivityLocusId) }
-        if release >= .android13 { parcel.append(displayAreaFeatureId) }
+        if release >= .android12L { parcel.append(displayAreaFeatureId) }
         if release >= .android13, release < .android15 { parcel.append(cameraCompatControlState) }
         if release == .android14 {
             parcel.append(isLetterboxDoubleTapEnabled)

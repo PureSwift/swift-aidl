@@ -70,13 +70,13 @@ private typealias Style = CharSequence.Span.Style
         try check(.quote(), 9) { for value: Int32 in [Int32(bitPattern: 0xFF00_00FF), 2, 2] { $0.append(value) } }
     }
 
-    /// Android 13 added the weight adjustment.
+    /// Android 12L added the weight adjustment.
     @Test func typefaceStylesMatchJava() throws {
-        try check(.typefaceStyle(1), 7, on: Self.releases(before: .android13)) { $0.append(Int32(1)) }
-        try check(.typefaceStyle(3, fontWeightAdjustment: 300), 7, on: Self.releases(from: .android13)) {
+        try check(.typefaceStyle(1), 7, on: Self.releases(before: .android12L)) { $0.append(Int32(1)) }
+        try check(.typefaceStyle(3, fontWeightAdjustment: 300), 7, on: Self.releases(from: .android12L)) {
             $0.append(Int32(3)); $0.append(Int32(300))
         }
-        try check(.typefaceStyle(1), 7, on: Self.releases(from: .android13)) { $0.append(Int32(1)); $0.append(Int32.max) }
+        try check(.typefaceStyle(1), 7, on: Self.releases(from: .android12L)) { $0.append(Int32(1)); $0.append(Int32.max) }
     }
 
     @Test func typefacesMatchJava() throws {

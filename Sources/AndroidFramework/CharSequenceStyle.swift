@@ -17,7 +17,7 @@ public extension CharSequence.Span {
         case strikethrough
         case underline
         /// `StyleSpan`: `Typeface.BOLD` (`1`), `ITALIC` (`2`) or both (`3`).
-        /// The weight adjustment is written from Android 13; `Int32.max` is
+        /// The weight adjustment is written from Android 12L; `Int32.max` is
         /// none.
         case typefaceStyle(Int32, fontWeightAdjustment: Int32 = .max)
         /// `BulletSpan`. Without a color, the bullet has the text's.
@@ -260,7 +260,7 @@ extension CharSequence.Span.Style {
         case 6: self = .underline
         case 7:
             let style = try reader.readInt32()
-            self = AndroidRelease.current >= .android13
+            self = AndroidRelease.current >= .android12L
                 ? .typefaceStyle(style, fontWeightAdjustment: try reader.readInt32()) : .typefaceStyle(style)
         case 8:
             let gapWidth = try reader.readInt32(), hasColor = try reader.readInt32() != 0
@@ -329,7 +329,7 @@ extension CharSequence.Span.Style {
         case .strikethrough, .underline, .superscript, .subscript, .noWritingTools: break
         case let .typefaceStyle(style, adjustment):
             parcel.append(style)
-            if AndroidRelease.current >= .android13 { parcel.append(adjustment) }
+            if AndroidRelease.current >= .android12L { parcel.append(adjustment) }
         case let .bullet(gapWidth, color, radius):
             parcel.append(gapWidth)
             parcel.append(Int32(color == nil ? 0 : 1))

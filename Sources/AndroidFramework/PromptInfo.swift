@@ -44,8 +44,10 @@ public struct PromptInfo: BinderParcelable, Equatable, Sendable {
     public var allowedSensorIds: [Int32] = []
     public var allowsBackgroundAuthentication = false
 
-    /// Not written before Android 13, like the next.
+    /// Not written before Android 12L.
     public var ignoresEnrollmentState = false
+
+    /// Not written before Android 13.
     public var isForLegacyFingerprintManager = false
 
     /// Not written before Android 15, like the next two.
@@ -84,10 +86,8 @@ public struct PromptInfo: BinderParcelable, Equatable, Sendable {
         receivesSystemEvents = try reader.readBool()
         allowedSensorIds = try Self.readSensorIds(from: &reader)
         allowsBackgroundAuthentication = try reader.readBool()
-        if AndroidRelease.current >= .android13 {
-            ignoresEnrollmentState = try reader.readBool()
-            isForLegacyFingerprintManager = try reader.readBool()
-        }
+        if AndroidRelease.current >= .android12L { ignoresEnrollmentState = try reader.readBool() }
+        if AndroidRelease.current >= .android13 { isForLegacyFingerprintManager = try reader.readBool() }
         if AndroidRelease.current >= .android15 {
             showsEmergencyCallButton = try reader.readBool()
             usesParentProfileForDeviceCredential = try reader.readBool()
@@ -119,10 +119,8 @@ public struct PromptInfo: BinderParcelable, Equatable, Sendable {
         parcel.append(receivesSystemEvents)
         try Self.write(allowedSensorIds, to: &parcel)
         parcel.append(allowsBackgroundAuthentication)
-        if AndroidRelease.current >= .android13 {
-            parcel.append(ignoresEnrollmentState)
-            parcel.append(isForLegacyFingerprintManager)
-        }
+        if AndroidRelease.current >= .android12L { parcel.append(ignoresEnrollmentState) }
+        if AndroidRelease.current >= .android13 { parcel.append(isForLegacyFingerprintManager) }
         if AndroidRelease.current >= .android15 {
             parcel.append(showsEmergencyCallButton)
             parcel.append(usesParentProfileForDeviceCredential)

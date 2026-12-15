@@ -7,7 +7,7 @@ import Binder
 /// description, context URI and context description resource ids as
 /// `int32`s, whether to show metadata in the preview and whether it
 /// supports ambient mode, the settings slice URI as a string, whether it
-/// supports multiple displays, from Android 13 whether it uses the default
+/// supports multiple displays, from Android 12L whether it uses the default
 /// unfold transition, then the service as ``ResolveInfo`` writes it inline.
 /// Each flag is an `int32`, set when it is not `0`.
 public struct WallpaperInfo: BinderParcelable, Equatable, Sendable {
@@ -23,7 +23,7 @@ public struct WallpaperInfo: BinderParcelable, Equatable, Sendable {
     public var settingsSliceUri: String?
     public var supportsMultipleDisplays: Bool
 
-    /// Not written before Android 13.
+    /// Not written before Android 12L.
     public var shouldUseDefaultUnfoldTransition: Bool
 
     /// The wallpaper service.
@@ -61,7 +61,7 @@ public struct WallpaperInfo: BinderParcelable, Equatable, Sendable {
         supportsAmbientMode = try reader.readInt32() != 0
         settingsSliceUri = try reader.readString()
         supportsMultipleDisplays = try reader.readInt32() != 0
-        shouldUseDefaultUnfoldTransition = AndroidRelease.current >= .android13 ? try reader.readInt32() != 0 : true
+        shouldUseDefaultUnfoldTransition = AndroidRelease.current >= .android12L ? try reader.readInt32() != 0 : true
         service = try ResolveInfo(from: &reader)
     }
 
@@ -76,7 +76,7 @@ public struct WallpaperInfo: BinderParcelable, Equatable, Sendable {
         parcel.append(Int32(supportsAmbientMode ? 1 : 0))
         parcel.appendOptionalString(settingsSliceUri)
         parcel.append(Int32(supportsMultipleDisplays ? 1 : 0))
-        if AndroidRelease.current >= .android13 { parcel.append(Int32(shouldUseDefaultUnfoldTransition ? 1 : 0)) }
+        if AndroidRelease.current >= .android12L { parcel.append(Int32(shouldUseDefaultUnfoldTransition ? 1 : 0)) }
         try service.write(to: &parcel)
     }
 }

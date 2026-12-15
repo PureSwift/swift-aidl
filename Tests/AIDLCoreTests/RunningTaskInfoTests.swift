@@ -86,7 +86,7 @@ import Testing
             p.append(no)  // pictureInPictureParams
             p.append(no)  // topActivityInfo
             p.append(yes)  // isResizeable
-        case .android12, .android12L:
+        case .android12:
             p.append(no); p.append(no)  // supportsSplitScreenMultiWindow, supportsMultiWindow
             p.append(Int32(2)); configuration(release, &p); p.appendStrongBinder(token); p.append(Int32(1))
             p.append(no)  // pictureInPictureParams
@@ -97,6 +97,18 @@ import Testing
             p.append(no); p.append(unset)  // positionInParent, parentTaskId
             p.append(no); p.append(no); p.append(no)  // isFocused, isVisible, topActivityInSizeCompat
             p.append(no)  // locusId
+        case .android12L:
+            p.append(no); p.append(no)  // supportsSplitScreenMultiWindow, supportsMultiWindow
+            p.append(Int32(2)); configuration(release, &p); p.appendStrongBinder(token); p.append(Int32(1))
+            p.append(no)  // pictureInPictureParams
+            p.append(no)  // displayCutoutInsets
+            p.append(no)  // topActivityInfo
+            p.append(yes)  // isResizeable
+            p.append(Int32(1)); p.appendStrongBinder(cookie)
+            p.append(no); p.append(unset)  // positionInParent, parentTaskId
+            p.append(no); p.append(no)  // isFocused, isVisible
+            p.append(yes); p.append(no)  // isSleeping, topActivityInSizeCompat
+            p.append(no); p.append(Int32(7))  // locusId, displayAreaFeatureId
         case .android13:
             p.append(no); p.append(no)
             p.append(Int32(2)); configuration(release, &p); p.appendStrongBinder(token); p.append(Int32(1))
@@ -164,7 +176,8 @@ import Testing
 
     @Test(arguments: AndroidRelease.allCases)
     func matchesJava(release: AndroidRelease) throws {
-        let task = task
+        var task = task
+        if release == .android12L { task.isSleeping = true; task.displayAreaFeatureId = 7 }
         try AndroidRelease.$scoped.withValue(release) {
             var parcel = Parcel()
             try task.write(to: &parcel)

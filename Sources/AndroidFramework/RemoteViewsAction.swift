@@ -310,7 +310,7 @@ extension RemoteViews.Action {
                     viewId: viewId, source: service, intentId: intentId, isReplacedIntoAction: isReplaced
                 )
             }
-        } else if release < .android13 {
+        } else if release < .android12L {
             let marker = try reader.readInt32()
             guard marker != 0 else { throw ParcelError.invalidLength(marker) }
         }
@@ -480,7 +480,7 @@ extension RemoteViews.Action {
         case let .items(items):
             // No service intent on 15, or the items' presence marker on 12.
             if release >= .android15 { parcel.append(Int32(0)) }
-            if release < .android13 { parcel.append(Int32(1)) }
+            if release < .android12L { parcel.append(Int32(1)) }
             try items.write(to: &parcel, bitmaps: bitmaps)
         }
     }
@@ -587,7 +587,7 @@ extension RemoteViews.Action {
             if !bitmaps.contains(bitmap) { bitmaps.append(bitmap) }
         case let .addViews(_, _, _, views):
             views.collectBitmaps(into: &bitmaps)
-        case let .setCollection(_, .items(collection), _, _) where AndroidRelease.current >= .android13:
+        case let .setCollection(_, .items(collection), _, _) where AndroidRelease.current >= .android12L:
             for item in collection.items { item.views.collectBitmaps(into: &bitmaps) }
         default:
             break
