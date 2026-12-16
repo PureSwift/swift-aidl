@@ -10,15 +10,14 @@ import Binder
 /// |---|---|
 /// | Android 12 | `privateFlagsExt`, `overlayPaths`, `dataExtractionRulesRes`, `memtagMode`, `nativeHeapZeroInitialized`, `requestRawExternalStorageAccess` |
 /// | Android 13 | `createTimestamp`, `appClassNamesByProcess`, `localeConfigRes`, `knownActivityEmbeddingCerts` |
-/// | Android 15 | optional shared libraries (written as none), `allowCrossUidActivitySwitchFromBelow` |
+/// | Android 15 | `optionalSharedLibraryInfos`, `allowCrossUidActivitySwitchFromBelow` |
 /// | Android 16 | `pageSizeAppCompatFlags` |
 ///
 /// An application is written behind a squashing marker: `0` and the fields,
 /// or the distance back to the same application written earlier in the
 /// parcel. ``PackageInfo`` turns squashing on, so the applications of its
 /// components refer back to its own; elsewhere an application is always
-/// written whole, and a back-reference cannot be read. Shared library details (`sharedLibraryInfos`) are not
-/// supported: reading an application that carries them fails.
+/// written whole, and a back-reference cannot be read.
 public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
 
     /// The fields shared with other manifest items.
@@ -69,6 +68,13 @@ public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
     public var seInfo: String?
     public var seInfoUser: String?
     public var sharedLibraryFiles: [String?]?
+
+    /// The shared libraries that the application uses, when requested.
+    public var sharedLibraryInfos: [SharedLibraryInfo]?
+
+    /// Those of ``sharedLibraryInfos`` that it can do without. Android 15 and
+    /// later.
+    public var optionalSharedLibraryInfos: [SharedLibraryInfo]?
     public var dataDir: String?
     public var deviceProtectedDataDir: String?
     public var credentialProtectedDataDir: String?
@@ -198,11 +204,8 @@ public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
         seInfo = try reader.readString8()
         seInfoUser = try reader.readString8()
         sharedLibraryFiles = try reader.readString8Array()
-        // sharedLibraryInfos, and optionalSharedLibraryInfos from Android 15
-        for _ in 0 ..< (release >= .android15 ? 2 : 1) {
-            let count = try reader.readInt32()
-            guard count <= 0 else { throw ParcelError.invalidLength(count) }
-        }
+        sharedLibraryInfos = try reader.readTypedArray(SharedLibraryInfo.self)
+        if release >= .android15 { optionalSharedLibraryInfos = try reader.readTypedArray(SharedLibraryInfo.self) }
         dataDir = try reader.readString8()
         deviceProtectedDataDir = try reader.readString8()
         credentialProtectedDataDir = try reader.readString8()
@@ -289,8 +292,8 @@ public struct ApplicationInfo: BinderParcelable, Equatable, Sendable {
         parcel.appendString8(seInfo)
         parcel.appendString8(seInfoUser)
         parcel.appendString8Array(sharedLibraryFiles)
-        parcel.append(Int32(-1))  // sharedLibraryInfos
-        if release >= .android15 { parcel.append(Int32(-1)) }  // optionalSharedLibraryInfos
+        try parcel.appendTypedArray(sharedLibraryInfos)
+        if release >= .android15 { try parcel.appendTypedArray(optionalSharedLibraryInfos) }
         parcel.appendString8(dataDir)
         parcel.appendString8(deviceProtectedDataDir)
         parcel.appendString8(credentialProtectedDataDir)
