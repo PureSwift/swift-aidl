@@ -1783,6 +1783,66 @@ extension BluetoothHidDeviceAppQosSettings: JavaParcelable {
     public static var javaClassName: String { "android.bluetooth.BluetoothHidDeviceAppQosSettings" }
 }
 
+extension BatteryProperty: JavaParcelable {
+    public static var javaClassName: String { "android.os.BatteryProperty" }
+}
+
+extension BluetoothBatteryStats: JavaParcelable {
+    public static var javaClassName: String { "android.os.BluetoothBatteryStats" }
+}
+
+extension CpuUsageInfo: JavaParcelable {
+    public static var javaClassName: String { "android.os.CpuUsageInfo" }
+}
+
+extension ExternalVibration: JavaParcelable {
+    public static var javaClassName: String { "android.os.ExternalVibration" }
+}
+
+extension Message: JavaParcelable {
+    public static var javaClassName: String { "android.os.Message" }
+}
+
+extension PowerSaveState: JavaParcelable {
+    public static var javaClassName: String { "android.os.PowerSaveState" }
+}
+
+extension UserManager.EnforcingUser: JavaParcelable {
+    public static var javaClassName: String { "android.os.UserManager$EnforcingUser" }
+}
+
+extension VibratorInfo: JavaParcelable {
+    public static var javaClassName: String { "android.os.VibratorInfo" }
+}
+
+extension WakeLockStats: JavaParcelable {
+    public static var javaClassName: String { "android.os.WakeLockStats" }
+}
+
+extension CellularBatteryStats: JavaParcelable {
+    public static var javaClassName: String { "android.os.connectivity.CellularBatteryStats" }
+}
+
+extension GpsBatteryStats: JavaParcelable {
+    public static var javaClassName: String { "android.os.connectivity.GpsBatteryStats" }
+}
+
+extension WifiBatteryStats: JavaParcelable {
+    public static var javaClassName: String { "android.os.connectivity.WifiBatteryStats" }
+}
+
+extension StorageVolume: JavaParcelable {
+    public static var javaClassName: String { "android.os.storage.StorageVolume" }
+}
+
+extension VolumeInfo: JavaParcelable {
+    public static var javaClassName: String { "android.os.storage.VolumeInfo" }
+}
+
+extension VolumeRecord: JavaParcelable {
+    public static var javaClassName: String { "android.os.storage.VolumeRecord" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
