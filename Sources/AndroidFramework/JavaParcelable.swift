@@ -2037,6 +2037,66 @@ extension GetCandidateCredentialsResponse: JavaParcelable {
     public static var javaClassName: String { "android.credentials.GetCandidateCredentialsResponse" }
 }
 
+extension ApplicationStartInfo: JavaParcelable {
+    public static var javaClassName: String { "android.app.ApplicationStartInfo" }
+}
+
+extension AsyncNotedAppOp: JavaParcelable {
+    public static var javaClassName: String { "android.app.AsyncNotedAppOp" }
+}
+
+extension GameModeConfiguration: JavaParcelable {
+    public static var javaClassName: String { "android.app.GameModeConfiguration" }
+}
+
+extension GameModeInfo: JavaParcelable {
+    public static var javaClassName: String { "android.app.GameModeInfo" }
+}
+
+extension NotificationHistory: JavaParcelable {
+    public static var javaClassName: String { "android.app.NotificationHistory" }
+}
+
+extension RemoteLockscreenValidationSession: JavaParcelable {
+    public static var javaClassName: String { "android.app.RemoteLockscreenValidationSession" }
+}
+
+extension Vr2dDisplayProperties: JavaParcelable {
+    public static var javaClassName: String { "android.app.Vr2dDisplayProperties" }
+}
+
+extension BeginCreateCredentialRequest: JavaParcelable {
+    public static var javaClassName: String { "android.service.credentials.BeginCreateCredentialRequest" }
+}
+
+extension BeginCreateCredentialResponse: JavaParcelable {
+    public static var javaClassName: String { "android.service.credentials.BeginCreateCredentialResponse" }
+}
+
+extension BeginGetCredentialRequest: JavaParcelable {
+    public static var javaClassName: String { "android.service.credentials.BeginGetCredentialRequest" }
+}
+
+extension BeginGetCredentialResponse: JavaParcelable {
+    public static var javaClassName: String { "android.service.credentials.BeginGetCredentialResponse" }
+}
+
+extension CredentialProviderClearCredentialStateRequest: JavaParcelable {
+    public static var javaClassName: String { "android.service.credentials.ClearCredentialStateRequest" }
+}
+
+extension CreateEntry: JavaParcelable {
+    public static var javaClassName: String { "android.service.credentials.CreateEntry" }
+}
+
+extension CredentialEntry: JavaParcelable {
+    public static var javaClassName: String { "android.service.credentials.CredentialEntry" }
+}
+
+extension CredentialProviderAction: JavaParcelable {
+    public static var javaClassName: String { "android.service.credentials.Action" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }

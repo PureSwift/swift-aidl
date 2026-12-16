@@ -342,18 +342,20 @@ private extension UsageEvents {
             name.flatMap { indices[$0] } ?? -1
         }
         var list = Parcel()
-        for event in events {
+        var resume = 0
+        for (position, event) in events.enumerated() {
             list.append(index(event.packageName))
             list.append(index(event.className))
             list.append(event.instanceId)
             list.append(index(event.taskRootPackageName))
             list.append(index(event.taskRootClassName))
             try event.writeTail(to: &list)
+            if position < nextIndex { resume = list.bytes.count }
         }
         parcel.append(Int32(pool.count))
         for name in pool { parcel.append(name) }
         parcel.append(Int32(list.bytes.count))
-        parcel.append(Int32(0))
+        parcel.append(Int32(resume))
         parcel.appendRaw(list.bytes)
     }
 }
