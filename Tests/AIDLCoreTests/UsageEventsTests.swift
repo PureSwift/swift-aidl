@@ -59,6 +59,25 @@ import Testing
         }
     }
 
+    /// Java resumes at the position written after the length, not by counting
+    /// events, so it has to be that of the next event.
+    @Test func blobSaysWhereTheNextEventIs() throws {
+        try AndroidRelease.$scoped.withValue(.android14) {
+            let event = UsageEvents.Event(eventType: 1, timeStamp: 1000, packageName: "a")
+            for (nextIndex, expected): (Int32, Int32) in [(0, 0), (1, 36), (2, 72)] {
+                var parcel = Parcel()
+                try UsageEvents([event, event], nextIndex: nextIndex).write(to: &parcel)
+                var reader = parcel.reader()
+                var blob = Parcel(bytes: try reader.readBlob()).reader()
+                _ = try blob.readInt32()
+                #expect(try blob.readInt32() == nextIndex)
+                _ = try blob.readStringArray()
+                #expect(try blob.readInt32() == 72)
+                #expect(try blob.readInt32() == expected)
+            }
+        }
+    }
+
     @Test(arguments: AndroidRelease.allCases.filter { $0 >= .android15 })
     func listMatchesJava(release: AndroidRelease) throws {
         try AndroidRelease.$scoped.withValue(release) {
