@@ -1575,6 +1575,110 @@ extension PackageInfoLite: JavaParcelable {
     public static var javaClassName: String { "android.content.pm.PackageInfoLite" }
 }
 
+extension PatternMatcher: JavaParcelable {
+    public static var javaClassName: String { "android.os.PatternMatcher" }
+}
+
+extension BlockingOption: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.BlockingOption" }
+}
+
+extension MscsParams: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.MscsParams" }
+}
+
+extension SoftApCapability: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.SoftApCapability" }
+}
+
+extension WifiAvailableChannel: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.WifiAvailableChannel" }
+}
+
+extension WifiConnectedSessionInfo: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.WifiConnectedSessionInfo" }
+}
+
+extension WifiNetworkSpecifier: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.WifiNetworkSpecifier" }
+}
+
+extension WifiNetworkSuggestion: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.WifiNetworkSuggestion" }
+}
+
+extension WifiUsabilityStatsEntry: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.WifiUsabilityStatsEntry" }
+}
+
+extension WifiScanner.PnoSettings: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.WifiScanner$PnoSettings" }
+}
+
+extension WifiManager.AddNetworkResult: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.WifiManager$AddNetworkResult" }
+}
+
+extension AwareParams: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.aware.AwareParams" }
+}
+
+extension AwareResources: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.aware.AwareResources" }
+}
+
+extension WifiP2pDeviceList: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.p2p.WifiP2pDeviceList" }
+}
+
+extension WifiP2pGroupList: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.p2p.WifiP2pGroupList" }
+}
+
+extension WifiAwareCharacteristics: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.aware.Characteristics" }
+}
+
+extension WifiAwareConfigRequest: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.aware.ConfigRequest" }
+}
+
+extension WifiUsdCharacteristics: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.usd.Characteristics" }
+}
+
+extension WifiUsdPublishConfig: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.usd.PublishConfig" }
+}
+
+extension WifiUsdSubscribeConfig: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.usd.SubscribeConfig" }
+}
+
+extension TwtRequest: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.twt.TwtRequest" }
+}
+
+extension OsuProvider: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.hotspot2.OsuProvider" }
+}
+
+extension PasspointConfiguration: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.hotspot2.PasspointConfiguration" }
+}
+
+extension SoftApState: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.SoftApState" }
+}
+
+extension WifiInfo: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.WifiInfo" }
+}
+
+extension RangingRequest: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.rtt.RangingRequest" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
@@ -1729,6 +1833,9 @@ public extension Bundle.Value {
 
     /// `VAL_PARCELABLE`.
     internal static let parcelableType: Int32 = 4
+
+    /// `VAL_MAP`.
+    internal static let mapType: Int32 = 2
 
     /// `VAL_LIST`.
     internal static let listType: Int32 = 11
