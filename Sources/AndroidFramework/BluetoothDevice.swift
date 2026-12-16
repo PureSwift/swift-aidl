@@ -2,15 +2,16 @@ import Binder
 
 /// `android.bluetooth.BluetoothDevice`: a remote Bluetooth device, by address.
 ///
-/// Matches `BluetoothDevice.writeToParcel` in AOSP's Bluetooth module: the
-/// address as a `String16`, then the address type as an `int32`. Java rejects a
-/// null address when it reads one, so this does too.
+/// Matches `BluetoothDevice.writeToParcel` for ``AndroidRelease/current``: the
+/// address as a `String16`, then, from Android 14, the address type as an
+/// `int32`. Java rejects a null address when it reads one, so this does too.
 public struct BluetoothDevice: BinderParcelable, Hashable, Sendable {
 
     /// The hardware address, such as `"00:11:22:AA:BB:CC"`.
     public var address: String
 
-    /// Whether the address is public, random, or not known.
+    /// Whether the address is public, random, or not known. Before Android 14
+    /// it is not written, and reads as public.
     public var addressType: AddressType
 
     public init(address: String, addressType: AddressType = .public) {
@@ -23,12 +24,12 @@ public struct BluetoothDevice: BinderParcelable, Hashable, Sendable {
             throw ParcelError.invalidLength(-1)
         }
         self.address = address
-        self.addressType = AddressType(rawValue: try reader.readInt32())
+        addressType = AndroidRelease.current >= .android14 ? AddressType(rawValue: try reader.readInt32()) : .public
     }
 
     public func write(to parcel: inout Parcel) throws {
         parcel.append(address)
-        parcel.append(addressType.rawValue)
+        if AndroidRelease.current >= .android14 { parcel.append(addressType.rawValue) }
     }
 }
 
