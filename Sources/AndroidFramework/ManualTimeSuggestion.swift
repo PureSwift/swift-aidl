@@ -19,20 +19,13 @@ public struct ManualTimeSuggestion: BinderParcelable, Hashable, Sendable {
     }
 
     public init(from reader: inout Parcel.Reader) throws {
-        let time = AndroidRelease.current >= .android14
-            ? try reader.readParcelable(UnixEpochTime.self)
-            : try reader.readParcelable(TimestampedTime.self)?.time
-        guard let time else { throw ParcelError.invalidLength(-1) }
+        guard let time = try reader.readUnixEpochTime() else { throw ParcelError.invalidLength(-1) }
         unixEpochTime = time
         debugInfo = try reader.readStringValueList()
     }
 
     public func write(to parcel: inout Parcel) throws {
-        if AndroidRelease.current >= .android14 {
-            try parcel.appendParcelable(unixEpochTime)
-        } else {
-            try parcel.appendParcelable(TimestampedTime(time: unixEpochTime))
-        }
+        try parcel.appendUnixEpochTime(unixEpochTime)
         try parcel.appendStringValueList(debugInfo)
     }
 }
@@ -59,5 +52,28 @@ private struct TimestampedTime: JavaParcelable {
     func write(to parcel: inout Parcel) throws {
         parcel.append(time.elapsedRealtimeMillis)
         try Bundle.Value.long(time.unixEpochTimeMillis).write(to: &parcel)
+    }
+}
+
+extension Parcel {
+
+    /// `writeParcelable` of a `UnixEpochTime`, or, before Android 14, of a
+    /// `TimestampedValue<Long>`.
+    mutating func appendUnixEpochTime(_ time: UnixEpochTime?) throws {
+        if AndroidRelease.current >= .android14 {
+            try appendParcelable(time)
+        } else {
+            try appendParcelable(time.map { TimestampedTime(time: $0) })
+        }
+    }
+}
+
+extension Parcel.Reader {
+
+    /// What ``Parcel/appendUnixEpochTime(_:)`` writes.
+    mutating func readUnixEpochTime() throws -> UnixEpochTime? {
+        AndroidRelease.current >= .android14
+            ? try readParcelable(UnixEpochTime.self)
+            : try readParcelable(TimestampedTime.self)?.time
     }
 }
