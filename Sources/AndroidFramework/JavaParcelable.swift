@@ -1843,6 +1843,76 @@ extension VolumeRecord: JavaParcelable {
     public static var javaClassName: String { "android.os.storage.VolumeRecord" }
 }
 
+extension ActivityChangedEvent: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.location.ActivityChangedEvent" }
+}
+
+extension GeofenceHardwareMonitorEvent: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.location.GeofenceHardwareMonitorEvent" }
+}
+
+extension HubInfo: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.location.HubInfo" }
+}
+
+extension NanoApp: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.location.NanoApp" }
+}
+
+extension NanoAppBinary: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.location.NanoAppBinary" }
+}
+
+extension NanoAppFilter: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.location.NanoAppFilter" }
+}
+
+extension NanoAppInstanceInfo: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.location.NanoAppInstanceInfo" }
+}
+
+extension NanoAppState: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.location.NanoAppState" }
+}
+
+extension Location: JavaParcelable {
+    public static var javaClassName: String { "android.location.Location" }
+}
+
+extension ConversationActions.Request: JavaParcelable {
+    public static var javaClassName: String { "android.view.textclassifier.ConversationActions$Request" }
+}
+
+extension SelectionEvent: JavaParcelable {
+    public static var javaClassName: String { "android.view.textclassifier.SelectionEvent" }
+}
+
+extension TextClassification.Request: JavaParcelable {
+    public static var javaClassName: String { "android.view.textclassifier.TextClassification$Request" }
+}
+
+extension TextClassificationContext: JavaParcelable {
+    public static var javaClassName: String { "android.view.textclassifier.TextClassificationContext" }
+}
+
+/// Java writes the subclass, such as `TextClassifierEvent$TextSelectionEvent`;
+/// the creator of `TextClassifierEvent` reads any of them.
+extension TextClassifierEvent: JavaParcelable {
+    public static var javaClassName: String { "android.view.textclassifier.TextClassifierEvent" }
+}
+
+extension TextLanguage.Request: JavaParcelable {
+    public static var javaClassName: String { "android.view.textclassifier.TextLanguage$Request" }
+}
+
+extension TextLinks.Request: JavaParcelable {
+    public static var javaClassName: String { "android.view.textclassifier.TextLinks$Request" }
+}
+
+extension TextSelection.Request: JavaParcelable {
+    public static var javaClassName: String { "android.view.textclassifier.TextSelection$Request" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }

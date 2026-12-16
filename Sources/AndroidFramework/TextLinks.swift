@@ -77,3 +77,56 @@ public struct TextLinks: BinderParcelable, Equatable, Sendable {
         }
     }
 }
+
+extension TextLinks {
+
+    /// `android.view.textclassifier.TextLinks.Request`: asks for the links in
+    /// some text.
+    ///
+    /// Matches `Request.writeToParcel`, unchanged from Android 11 through 16.
+    public struct Request: BinderParcelable, Equatable, Sendable {
+
+        public var text: String?
+
+        /// The languages the text may be in, the likeliest first.
+        public var defaultLocales: LocaleList?
+
+        public var entityConfig: TextClassifier.EntityConfig?
+        public var extras: Bundle? = Bundle()
+
+        /// When the text was written, in ISO 8601 with a zone, such as
+        /// `"2026-01-02T03:04:05Z[UTC]"`. Dates in the text are relative to it.
+        public var referenceTime: String?
+
+        /// Filled in by the system.
+        public var systemTextClassifierMetadata: SystemTextClassifierMetadata?
+
+        public init(
+            text: String?, defaultLocales: LocaleList? = nil, entityConfig: TextClassifier.EntityConfig? =
+            nil, referenceTime: String? = nil
+        ) {
+            self.text = text
+            self.defaultLocales = defaultLocales
+            self.entityConfig = entityConfig
+            self.referenceTime = referenceTime
+        }
+
+        public init(from reader: inout Parcel.Reader) throws {
+            text = try reader.readString()
+            defaultLocales = try reader.readParcelable(LocaleList.self)
+            entityConfig = try reader.readParcelable(TextClassifier.EntityConfig.self)
+            extras = try reader.readBundle()
+            referenceTime = try reader.readString()
+            systemTextClassifierMetadata = try reader.readParcelable(SystemTextClassifierMetadata.self)
+        }
+
+        public func write(to parcel: inout Parcel) throws {
+            parcel.appendOptionalString(text)
+            try parcel.appendParcelable(defaultLocales)
+            try parcel.appendParcelable(entityConfig)
+            try parcel.appendBundle(extras)
+            parcel.appendOptionalString(referenceTime)
+            try parcel.appendParcelable(systemTextClassifierMetadata)
+        }
+    }
+}
