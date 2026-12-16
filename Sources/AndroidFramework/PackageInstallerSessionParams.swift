@@ -118,9 +118,9 @@ extension PackageInstaller {
             appPackageName = try reader.readString()
             appIcon = try reader.readParcelable(Bitmap.self)
             appLabel = try reader.readString()
-            originatingUri = try Self.readUri(from: &reader)
+            originatingUri = try reader.readParcelableUri()
             originatingUid = try reader.readInt32()
-            referrerUri = try Self.readUri(from: &reader)
+            referrerUri = try reader.readParcelableUri()
             abiOverride = try reader.readString()
             volumeUuid = try reader.readString()
             if release >= .android14 {
@@ -165,9 +165,9 @@ extension PackageInstaller {
             parcel.appendOptionalString(appPackageName)
             try parcel.appendParcelable(appIcon)
             parcel.appendOptionalString(appLabel)
-            try Self.write(originatingUri, to: &parcel)
+            try parcel.appendParcelableUri(originatingUri)
             parcel.append(originatingUid)
-            try Self.write(referrerUri, to: &parcel)
+            try parcel.appendParcelableUri(referrerUri)
             parcel.appendOptionalString(abiOverride)
             parcel.appendOptionalString(volumeUuid)
             if release >= .android14 {
@@ -213,20 +213,6 @@ extension PackageInstaller {
                 states[permission] = state
             }
             return states
-        }
-
-        /// `writeParcelable`, which names the subclass of `Uri`.
-        private static func write(_ uri: Uri?, to parcel: inout Parcel) throws {
-            parcel.appendOptionalString(uri.map { _ in "android.net.Uri$StringUri" })
-            try uri?.write(to: &parcel)
-        }
-
-        private static func readUri(from reader: inout Parcel.Reader) throws -> Uri? {
-            guard let name = try reader.readString() else { return nil }
-            guard ["StringUri", "OpaqueUri", "HierarchicalUri"].contains(where: { name == "android.net.Uri$" + $0 }) else {
-                throw ParcelableClassError(expected: "android.net.Uri$StringUri", actual: name)
-            }
-            return try Uri(from: &reader)
         }
     }
 }
