@@ -1375,6 +1375,14 @@ extension RemoteAnimationAdapter: JavaParcelable {
     public static var javaClassName: String { "android.view.RemoteAnimationAdapter" }
 }
 
+extension PointF: JavaParcelable {
+    public static var javaClassName: String { "android.graphics.PointF" }
+}
+
+extension AccessibilityNodeInfo: JavaParcelable {
+    public static var javaClassName: String { "android.view.accessibility.AccessibilityNodeInfo" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
