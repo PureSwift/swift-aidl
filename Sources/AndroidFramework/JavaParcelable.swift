@@ -1383,6 +1383,46 @@ extension AccessibilityNodeInfo: JavaParcelable {
     public static var javaClassName: String { "android.view.accessibility.AccessibilityNodeInfo" }
 }
 
+extension SmartspaceTargetEvent: JavaParcelable {
+    public static var javaClassName: String { "android.app.smartspace.SmartspaceTargetEvent" }
+}
+
+extension SmartspaceTarget: JavaParcelable {
+    public static var javaClassName: String { "android.app.smartspace.SmartspaceTarget" }
+}
+
+extension PackageInstaller.SessionParams: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.PackageInstaller$SessionParams" }
+}
+
+extension SoftApInfo: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.SoftApInfo" }
+}
+
+extension DragEvent: JavaParcelable {
+    public static var javaClassName: String { "android.view.DragEvent" }
+}
+
+extension InlineSuggestionsRequest: JavaParcelable {
+    public static var javaClassName: String { "android.view.inputmethod.InlineSuggestionsRequest" }
+}
+
+extension ParcelableHandwritingGesture: JavaParcelable {
+    public static var javaClassName: String { "android.view.inputmethod.ParcelableHandwritingGesture" }
+}
+
+extension TranslationContext: JavaParcelable {
+    public static var javaClassName: String { "android.view.translation.TranslationContext" }
+}
+
+extension BackMotionEvent: JavaParcelable {
+    public static var javaClassName: String { "android.window.BackMotionEvent" }
+}
+
+extension ImeOnBackInvokedDispatcher: JavaParcelable {
+    public static var javaClassName: String { "android.window.ImeOnBackInvokedDispatcher" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
