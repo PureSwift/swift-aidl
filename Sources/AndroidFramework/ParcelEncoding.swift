@@ -143,6 +143,26 @@ extension Parcel {
         }
     }
 
+    /// `writeSparseBooleanArray`: a count (`-1` for null), then each key and
+    /// its value as `int32`s, in order of the keys.
+    mutating func appendSparseBooleanArray(_ values: [Int32: Bool]?) {
+        appendSparseIntArray(values?.mapValues { $0 ? 1 : 0 })
+    }
+
+    /// `writeSparseIntArray`: a count (`-1` for null), then each key and its
+    /// value, in order of the keys.
+    mutating func appendSparseIntArray(_ values: [Int32: Int32]?) {
+        guard let values else {
+            append(Int32(-1))
+            return
+        }
+        append(Int32(values.count))
+        for (key, value) in values.sorted(by: { $0.key < $1.key }) {
+            append(key)
+            append(value)
+        }
+    }
+
     /// `1` and the value, or `0`.
     mutating func appendPresent(_ value: (some BinderParcelable)?) throws {
         guard let value else {
@@ -287,6 +307,17 @@ extension Parcel.Reader {
     mutating func readSparseArray() throws -> [Int32: Bundle.Value]? {
         try readArray { reader in (try reader.readInt32(), try Bundle.Value(from: &reader)) }
             .map { Dictionary($0, uniquingKeysWith: { _, last in last }) }
+    }
+
+    /// `readSparseBooleanArray`.
+    mutating func readSparseBooleanArray() throws -> [Int32: Bool]? {
+        try readSparseIntArray()?.mapValues { $0 != 0 }
+    }
+
+    /// `readSparseIntArray`. The last of two equal keys wins.
+    mutating func readSparseIntArray() throws -> [Int32: Int32]? {
+        let pairs = try readArray { (try $0.readInt32(), try $0.readInt32()) }
+        return pairs.map { Dictionary($0) { $1 } }
     }
 
     /// `readBlob`: the length, then the native blob, in place or in shared
