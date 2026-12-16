@@ -80,6 +80,12 @@ extension Parcel {
         if let bytes { append(bytes: bytes) } else { append(Int32(-1)) }
     }
 
+    /// `writeBinderList`: a count, then each binder.
+    mutating func appendBinderList(_ binders: [any IBinder]) {
+        append(Int32(binders.count))
+        for binder in binders { appendStrongBinder(binder) }
+    }
+
     /// `writeFloat`: the IEEE 754 bits.
     mutating func appendFloat(_ value: Float) {
         append(bitPattern: value.bitPattern)
@@ -225,6 +231,14 @@ extension Parcel.Reader {
     /// `createString8Array`.
     mutating func readString8Array() throws -> [String?]? {
         try readArray { try $0.readString8() }
+    }
+
+    /// `readBinderList`: `nil` for a count of `-1`. Refuses null binders.
+    mutating func readBinderList() throws -> [any IBinder]? {
+        try readArray { reader in
+            guard let binder = try reader.readStrongBinder() else { throw ParcelError.invalidLength(-1) }
+            return binder
+        }
     }
 
     /// `readFloat`.

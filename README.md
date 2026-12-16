@@ -138,16 +138,16 @@ a release of its own, since it changed several layouts.
   `BluetoothLeDeviceFilter`, `BluetoothLeScanFilter`, `BluetoothLeScanResult`,
   `BluetoothLeScanSettings`, `CameraAttributes`, `CapInfo`, `ChangedPackages`,
   `Checksum`, `CinematicEffectRequest`, `CinematicEffectResponse`,
-  `CivicLocation`, `ClassificationsRequest`, `ClipData` (with
-  `ClipDescription`), `CoexUnsafeChannel`, `CombinedVibration`,
+  `CivicLocation`, `ClassificationsRequest`, `ClientWindowFrames`, `ClipData`
+  (with `ClipDescription`), `CoexUnsafeChannel`, `CombinedVibration`,
   `CompletionInfo`, `ComponentName`, `Condition`, `ContentCaptureOptions`,
   `ContentSelection`, `ContextHubInfo` (with `MemoryRegion`),
   `ContextHubMessage`, `ConversationChannel`, `ConversationStatus`,
   `CoolingDevice`, `Credential`, `CredentialProviderInfo`, `CursorAnchorInfo`
   (with `SparseRectFArray`, `EditorBoundsInfo` and `TextAppearanceInfo`),
   `DataRemovalRequest`, `DataShareRequest`, `DeviceStateInfo` (with
-  `DeviceState`), `DiskInfo`, `DisplayAreaInfo`, `DisplayShape`,
-  `DomainOwner`, `DomainSet`, `DomainVerificationInfo`,
+  `DeviceState`), `DiskInfo`, `DisplayAreaAppearedInfo`, `DisplayAreaInfo`,
+  `DisplayShape`, `DomainOwner`, `DomainSet`, `DomainVerificationInfo`,
   `DomainVerificationUserState`, `DragEvent`, `DropBoxManager.Entry`,
   `EditorInfo`, `Face`, `FaceAuthenticateOptions`,
   `FaceSensorPropertiesInternal`, `Fingerprint`, `GameState`,
@@ -176,10 +176,11 @@ a release of its own, since it changed several layouts.
   `NetworkScorerAppData`, `NetworkTemplate`, `Notification`,
   `Notification.Action`, `NotificationListenerFilter`,
   `NotificationManager.Policy`, `NotificationRankingUpdate`,
-  `NotificationStats`, `ObservingDevicePresenceRequest`, `OptionsCapInfo`,
-  `OptionsCmdId`, `OptionsCmdStatus`, `OptionsSipResponse`, `OsuProvider`,
-  `OuiKeyedData`, `OverlayInfo` (with `OverlayConstraint`), `PackageInfoLite`
-  (with `VerifierInfo`), `PackageInstaller.InstallConstraints`,
+  `NotificationStats`, `ObservingDevicePresenceRequest`,
+  `OnBackInvokedCallbackInfo`, `OptionsCapInfo`, `OptionsCmdId`,
+  `OptionsCmdStatus`, `OptionsSipResponse`, `OsuProvider`, `OuiKeyedData`,
+  `OverlayInfo` (with `OverlayConstraint`), `PackageInfoLite` (with
+  `VerifierInfo`), `PackageInstaller.InstallConstraints`,
   `PackageInstaller.PreapprovalDetails`, `PackageInstaller.SessionInfo`,
   `PackageInstaller.SessionParams` (with `DataLoaderParams`),
   `PackageManager.ComponentEnabledSetting`, `PackageManager.Property`,
@@ -196,16 +197,17 @@ a release of its own, since it changed several layouts.
   `RangingResult`, `RecommendationInfo`, `Rect`, `RectF`, `Region`,
   `RemoteAnimationAdapter`, `RemoteAnimationDefinition`,
   `RemoteAnimationTarget`, `RemoteInput`, `RemoteLockscreenValidationResult`,
-  `RemoteViews`, `RemoteViews.RemoteCollectionItems`, `ResolverTarget`,
-  `ResponderLocation`, `RoundedCorners` (with `RoundedCorner`), `RouteInfo`,
-  `RssiCurve`, `ScoredNetwork`, `SearchableInfo`, `SearchContext`,
+  `RemoteTransition`, `RemoteViews`, `RemoteViews.RemoteCollectionItems`,
+  `ResolverTarget`, `ResponderLocation`, `RoundedCorners` (with
+  `RoundedCorner`), `RouteInfo`, `RssiCurve`, `ScoredNetwork`,
+  `ScreenCapture.ScreenCaptureListener`, `SearchableInfo`, `SearchContext`,
   `SearchSessionId`, `SearchTargetEvent`, `SelectionsRequest`,
   `SensorPropertiesInternal` (with `ComponentInfoInternal`),
   `SharedLibraryInfo`, `SharedMemory`, `ShortcutInfo`, `SigningDetails`,
-  `SliceSpec`, `SmartspaceConfig`, `SmartspaceSessionId`, `SmartspaceTarget`
-  (with `SmartspaceAction` and `SmartspaceTemplateData`),
-  `SmartspaceTargetEvent`, `SnoozeCriterion`, `SoftApCapability`,
-  `SoftApConfiguration`, `SoftApInfo`, `SoftApState` (with
+  `SizeConfigurationBuckets`, `SliceSpec`, `SmartspaceConfig`,
+  `SmartspaceSessionId`, `SmartspaceTarget` (with `SmartspaceAction` and
+  `SmartspaceTemplateData`), `SmartspaceTargetEvent`, `SnoozeCriterion`,
+  `SoftApCapability`, `SoftApConfiguration`, `SoftApInfo`, `SoftApState` (with
   `TetheringRequest`), `SoundTrigger.ConfidenceLevel`,
   `SoundTrigger.GenericRecognitionEvent`, `SoundTrigger.GenericSoundModel`,
   `SoundTrigger.Keyphrase`, `SoundTrigger.KeyphraseRecognitionEvent`,
@@ -213,24 +215,25 @@ a release of its own, since it changed several layouts.
   `SoundTrigger.KeyphraseSoundModel`, `SoundTrigger.ModelParamRange`,
   `SoundTrigger.ModuleProperties`, `SoundTrigger.RecognitionConfig`,
   `SoundTrigger.RecognitionEvent`, `SoundTriggerFailure`, `SpellCheckerInfo`,
-  `SpellCheckerSubtype`, `StatusBarNotification`, `StatusCode` (IMS UCE),
-  `StorageStats`, `SubscribeConfig`, `SubscriptionPlan` (with
-  `RecurrenceRule`), `Suggestion`, `Surface`, `SurfaceControl`,
-  `SurfaceControl.Transaction` (only with nothing to change),
-  `SurfaceControlViewHost.SurfacePackage`, `SurroundingText`,
+  `SpellCheckerSubtype`, `StartingWindowInfo`, `StartingWindowRemovalInfo`,
+  `StatusBarNotification`, `StatusCode` (IMS UCE), `StorageStats`,
+  `SubscribeConfig`, `SubscriptionPlan` (with `RecurrenceRule`), `Suggestion`,
+  `Surface`, `SurfaceControl`, `SurfaceControl.Transaction` (only with nothing
+  to change), `SurfaceControlViewHost.SurfacePackage`, `SurroundingText`,
   `SuspendDialogInfo`, `SyncableFlag`, `SyncAdapterType`, `SyncInfo`,
   `SyncRequest`, `SyncStatusInfo`, `TaskFragmentOperation` (with
   `TaskFragmentCreationParams`, `TaskFragmentAnimationParams` and
-  `TaskFragmentOrganizerToken`), `Temperature`, `TextAttribute`,
-  `TextClassificationSessionId`, `TextInfo`, `TextLinks`, `TexturedMesh`,
-  `Tile`, `Time`, `TimerStat`, `TouchCalibration`, `TransitionInfo`,
-  `TranslationContext` (with `TranslationSpec` and `ActivityId`),
-  `TransportBlockFilter`, `TwtRequest`, `UceLong`, `UnixEpochTime`, `Uri`,
-  `UsageEvents`, `UsageEventsQuery`, `UsbAccessory`, `UsbDevice` (with
-  `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`), `UserHandle`,
-  `UserInfo`, `UserProperties`, `VerifiedInputEvent`,
-  `VerifierDeviceIdentity`, `VerifyCredentialResponse`, `VersionedPackage`,
-  `VibrationAttributes`, `VirtualCameraConfig` (with
+  `TaskFragmentOrganizerToken`), `TaskFragmentTransaction` (with
+  `TaskFragmentInfo` and `TaskFragmentParentInfo`), `Temperature`,
+  `TextAttribute`, `TextClassificationSessionId`, `TextInfo`, `TextLinks`,
+  `TexturedMesh`, `Tile`, `Time`, `TimerStat`, `TouchCalibration`,
+  `TransitionInfo`, `TransitionRequestInfo`, `TranslationContext` (with
+  `TranslationSpec` and `ActivityId`), `TransportBlockFilter`, `TwtRequest`,
+  `UceLong`, `UnixEpochTime`, `Uri`, `UsageEvents`, `UsageEventsQuery`,
+  `UsbAccessory`, `UsbDevice` (with `UsbConfiguration`, `UsbInterface` and
+  `UsbEndpoint`), `UserHandle`, `UserInfo`, `UserProperties`,
+  `VerifiedInputEvent`, `VerifierDeviceIdentity`, `VerifyCredentialResponse`,
+  `VersionedPackage`, `VibrationAttributes`, `VirtualCameraConfig` (with
   `VirtualCameraStreamConfig`), `VirtualDevice`, `VirtualDpadConfig`,
   `VirtualKeyboardConfig`, `VirtualKeyEvent`, `VirtualMouseButtonEvent`,
   `VirtualMouseConfig`, `VirtualMouseRelativeEvent`,

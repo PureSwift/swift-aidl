@@ -1679,6 +1679,46 @@ extension RangingRequest: JavaParcelable {
     public static var javaClassName: String { "android.net.wifi.rtt.RangingRequest" }
 }
 
+extension ClientWindowFrames: JavaParcelable {
+    public static var javaClassName: String { "android.window.ClientWindowFrames" }
+}
+
+extension DisplayAreaAppearedInfo: JavaParcelable {
+    public static var javaClassName: String { "android.window.DisplayAreaAppearedInfo" }
+}
+
+extension OnBackInvokedCallbackInfo: JavaParcelable {
+    public static var javaClassName: String { "android.window.OnBackInvokedCallbackInfo" }
+}
+
+extension RemoteTransition: JavaParcelable {
+    public static var javaClassName: String { "android.window.RemoteTransition" }
+}
+
+extension ScreenCapture.ScreenCaptureListener: JavaParcelable {
+    public static var javaClassName: String { "android.window.ScreenCapture$ScreenCaptureListener" }
+}
+
+extension SizeConfigurationBuckets: JavaParcelable {
+    public static var javaClassName: String { "android.window.SizeConfigurationBuckets" }
+}
+
+extension StartingWindowInfo: JavaParcelable {
+    public static var javaClassName: String { "android.window.StartingWindowInfo" }
+}
+
+extension StartingWindowRemovalInfo: JavaParcelable {
+    public static var javaClassName: String { "android.window.StartingWindowRemovalInfo" }
+}
+
+extension TaskFragmentTransaction: JavaParcelable {
+    public static var javaClassName: String { "android.window.TaskFragmentTransaction" }
+}
+
+extension TransitionRequestInfo: JavaParcelable {
+    public static var javaClassName: String { "android.window.TransitionRequestInfo" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
