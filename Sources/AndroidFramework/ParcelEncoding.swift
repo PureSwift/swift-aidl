@@ -75,6 +75,11 @@ extension Parcel {
         for value in values { appendString8(value) }
     }
 
+    /// `writeByteArray`: the length and the bytes, or `-1` for null.
+    mutating func appendByteArray(_ bytes: [UInt8]?) {
+        if let bytes { append(bytes: bytes) } else { append(Int32(-1)) }
+    }
+
     /// `writeFloat`: the IEEE 754 bits.
     mutating func appendFloat(_ value: Float) {
         append(bitPattern: value.bitPattern)
