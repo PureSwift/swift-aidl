@@ -116,7 +116,8 @@ release before the first transaction, for example
 16 are supported, and the default is Android 16. Android 12L (API 32) is
 a release of its own, since it changed several layouts.
 
-- `AccessibilityNodeInfo`, `Account`, `ActivityPolicyExemption`, `Adjustment`,
+- `AccessibilityNodeInfo`, `Account`, `ActivityChangedEvent` (with
+  `ActivityRecognitionEvent`), `ActivityPolicyExemption`, `Adjustment`,
   `AdvertiseData` (with `TransportDiscoveryData` and `TransportBlock`),
   `AdvertisingSetParameters`, `AmbientContextEventRequest`, `ApkChecksum`,
   `AppPredictionContext`, `AppPredictionSessionId`, `AppTarget`,
@@ -148,25 +149,26 @@ a release of its own, since it changed several layouts.
   `ClipDescription`), `CoexUnsafeChannel`, `CombinedVibration`,
   `CompletionInfo`, `ComponentName`, `Condition`, `ContentCaptureOptions`,
   `ContentSelection`, `ContextHubInfo` (with `MemoryRegion`),
-  `ContextHubMessage`, `ConversationChannel`, `ConversationStatus`,
-  `CoolingDevice`, `CpuUsageInfo`, `Credential`, `CredentialProviderInfo`,
-  `CursorAnchorInfo` (with `SparseRectFArray`, `EditorBoundsInfo` and
-  `TextAppearanceInfo`), `DataRemovalRequest`, `DataShareRequest`,
-  `DeviceStateInfo` (with `DeviceState`), `DiskInfo`,
-  `DisplayAreaAppearedInfo`, `DisplayAreaInfo`, `DisplayShape`,
-  `DistanceMeasurementMethod`, `DistanceMeasurementParams`,
+  `ContextHubMessage`, `ConversationActions.Request` (with `Message`),
+  `ConversationChannel`, `ConversationStatus`, `CoolingDevice`,
+  `CpuUsageInfo`, `Credential`, `CredentialProviderInfo`, `CursorAnchorInfo`
+  (with `SparseRectFArray`, `EditorBoundsInfo` and `TextAppearanceInfo`),
+  `DataRemovalRequest`, `DataShareRequest`, `DeviceStateInfo` (with
+  `DeviceState`), `DiskInfo`, `DisplayAreaAppearedInfo`, `DisplayAreaInfo`,
+  `DisplayShape`, `DistanceMeasurementMethod`, `DistanceMeasurementParams`,
   `DistanceMeasurementResult`, `DomainOwner`, `DomainSet`,
   `DomainVerificationInfo`, `DomainVerificationUserState`, `DragEvent`,
   `DropBoxManager.Entry`, `EditorInfo`, `ExternalVibration`, `Face`,
   `FaceAuthenticateOptions`, `FaceSensorPropertiesInternal`, `Fingerprint`,
-  `GameState`, `GeofenceHardwareRequestParcelable`, `GetCredentialRequest`
-  (with `CredentialOption`), `GetCredentialResponse`, `GpsBatteryStats`,
+  `GameState`, `GeofenceHardwareMonitorEvent`,
+  `GeofenceHardwareRequestParcelable`, `GetCredentialRequest` (with
+  `CredentialOption`), `GetCredentialResponse`, `GpsBatteryStats`,
   `HdmiDeviceInfo`, `HealthStatsParceler`, `HostUsiVersion`,
   `HotwordAudioStream`, `HotwordDetectedResult`,
   `HotwordDetectionServiceFailure`, `HotwordRejectedResult`, `HubEndpointInfo`
-  (with `HubServiceInfo`), `HubMessage`, `ImeOnBackInvokedDispatcher`,
-  `ImeTracker.Token`, `InlineSuggestionsRequest` (with
-  `InlinePresentationSpec`), `InputBindResult`, `InputChannel`,
+  (with `HubServiceInfo`), `HubInfo` (with `VendorHubInfo`), `HubMessage`,
+  `ImeOnBackInvokedDispatcher`, `ImeTracker.Token`, `InlineSuggestionsRequest`
+  (with `InlinePresentationSpec`), `InputBindResult`, `InputChannel`,
   `InputConnectionCommandHeader`, `InputDeviceIdentifier`, `InputEvent`,
   `InputMethodInfo`, `InputMethodInfoSafeList`, `InputMethodSubtype`,
   `InputMonitor`, `InputSensorInfo`, `InputTransferToken`, `Insets`,
@@ -176,19 +178,21 @@ a release of its own, since it changed several layouts.
   `InterfaceConfiguration`, `IpConfiguration` (with `StaticIpConfiguration`,
   `LinkAddress` and `ProxyInfo`), `IpPrefix`, `KeyboardLayout`,
   `KeyboardLayoutSelectionResult`, `KeyEvent`, `KeyGlyphMap`, `KeyguardState`,
-  `LauncherUserInfo`, `Light`, `LightState`, `LocaleConfig`,
+  `LauncherUserInfo`, `Light`, `LightState`, `LocaleConfig`, `Location`,
   `LockscreenCredential`, `KeySet`, `MacAddress`, `MagnificationSpec`,
   `ManualTimeSuggestion`, `ManualTimeZoneSuggestion`, `MediaSyncEvent`,
   `Message`, `Messenger`, `ModuleInfo`, `MotionEvent`, `MscsParams`,
-  `NanoAppMessage`, `Network`, `NetworkKey` (with `WifiKey`), `NetworkPolicy`,
-  `NetworkScorerAppData`, `NetworkTemplate`, `Notification`,
-  `Notification.Action`, `NotificationListenerFilter`,
-  `NotificationManager.Policy`, `NotificationRankingUpdate`,
-  `NotificationStats`, `ObservingDevicePresenceRequest`,
-  `OnBackInvokedCallbackInfo`, `OobData`, `OptionsCapInfo`, `OptionsCmdId`,
-  `OptionsCmdStatus`, `OptionsSipResponse`, `OsuProvider`, `OuiKeyedData`,
-  `OverlayInfo` (with `OverlayConstraint`), `PackageInfoLite` (with
-  `VerifierInfo`), `PackageInstaller.InstallConstraints`,
+  `NanoApp`, `NanoAppBinary`, `NanoAppFilter`, `NanoAppInstanceInfo`,
+  `NanoAppMessage`, `NanoAppState` (with `NanoAppRpcService`), `Network`,
+  `NetworkKey` (with `WifiKey`), `NetworkPolicy`, `NetworkScorerAppData`,
+  `NetworkTemplate`, `Notification`, `Notification.Action`,
+  `NotificationListenerFilter`, `NotificationManager.Policy`,
+  `NotificationRankingUpdate`, `NotificationStats`,
+  `ObservingDevicePresenceRequest`, `OnBackInvokedCallbackInfo`, `OobData`,
+  `OptionsCapInfo`, `OptionsCmdId`, `OptionsCmdStatus`, `OptionsSipResponse`,
+  `OsuProvider`, `OuiKeyedData`, `OverlayInfo` (with `OverlayConstraint`),
+  `PackageInfoLite` (with `VerifierInfo`),
+  `PackageInstaller.InstallConstraints`,
   `PackageInstaller.PreapprovalDetails`, `PackageInstaller.SessionInfo`,
   `PackageInstaller.SessionParams` (with `DataLoaderParams`),
   `PackageManager.ComponentEnabledSetting`, `PackageManager.Property`,
@@ -210,14 +214,14 @@ a release of its own, since it changed several layouts.
   `ResolverTarget`, `ResponderLocation`, `RoundedCorners` (with
   `RoundedCorner`), `RouteInfo`, `RssiCurve`, `ScoredNetwork`,
   `ScreenCapture.ScreenCaptureListener`, `SearchableInfo`, `SearchContext`,
-  `SearchSessionId`, `SearchTargetEvent`, `SelectionsRequest`,
-  `SensorPropertiesInternal` (with `ComponentInfoInternal`),
-  `SharedLibraryInfo`, `SharedMemory`, `ShortcutInfo`, `SigningDetails`,
-  `SizeConfigurationBuckets`, `SliceSpec`, `SmartspaceConfig`,
-  `SmartspaceSessionId`, `SmartspaceTarget` (with `SmartspaceAction` and
-  `SmartspaceTemplateData`), `SmartspaceTargetEvent`, `SnoozeCriterion`,
-  `SoftApCapability`, `SoftApConfiguration`, `SoftApInfo`, `SoftApState` (with
-  `TetheringRequest`), `SoundTrigger.ConfidenceLevel`,
+  `SearchSessionId`, `SearchTargetEvent`, `SelectionEvent`,
+  `SelectionsRequest`, `SensorPropertiesInternal` (with
+  `ComponentInfoInternal`), `SharedLibraryInfo`, `SharedMemory`,
+  `ShortcutInfo`, `SigningDetails`, `SizeConfigurationBuckets`, `SliceSpec`,
+  `SmartspaceConfig`, `SmartspaceSessionId`, `SmartspaceTarget` (with
+  `SmartspaceAction` and `SmartspaceTemplateData`), `SmartspaceTargetEvent`,
+  `SnoozeCriterion`, `SoftApCapability`, `SoftApConfiguration`, `SoftApInfo`,
+  `SoftApState` (with `TetheringRequest`), `SoundTrigger.ConfidenceLevel`,
   `SoundTrigger.GenericRecognitionEvent`, `SoundTrigger.GenericSoundModel`,
   `SoundTrigger.Keyphrase`, `SoundTrigger.KeyphraseRecognitionEvent`,
   `SoundTrigger.KeyphraseRecognitionExtra`,
@@ -235,18 +239,21 @@ a release of its own, since it changed several layouts.
   `TaskFragmentCreationParams`, `TaskFragmentAnimationParams` and
   `TaskFragmentOrganizerToken`), `TaskFragmentTransaction` (with
   `TaskFragmentInfo` and `TaskFragmentParentInfo`), `Temperature`,
-  `TextAttribute`, `TextClassificationSessionId`, `TextInfo`, `TextLinks`,
-  `TexturedMesh`, `Tile`, `Time`, `TimerStat`, `TouchCalibration`,
-  `TransitionInfo`, `TransitionRequestInfo`, `TranslationContext` (with
-  `TranslationSpec` and `ActivityId`), `TransportBlockFilter`, `TwtRequest`,
-  `UceLong`, `UnixEpochTime`, `Uri`, `UsageEvents`, `UsageEventsQuery`,
-  `UsbAccessory`, `UsbDevice` (with `UsbConfiguration`, `UsbInterface` and
-  `UsbEndpoint`), `UserHandle`, `UserInfo`, `UserManager.EnforcingUser`,
-  `UserProperties`, `VerifiedInputEvent`, `VerifierDeviceIdentity`,
-  `VerifyCredentialResponse`, `VersionedPackage`, `VibrationAttributes`,
-  `VibratorInfo`, `VirtualCameraConfig` (with `VirtualCameraStreamConfig`),
-  `VirtualDevice`, `VirtualDpadConfig`, `VirtualKeyboardConfig`,
-  `VirtualKeyEvent`, `VirtualMouseButtonEvent`, `VirtualMouseConfig`,
+  `TextAttribute`, `TextClassification.Request`, `TextClassificationContext`,
+  `TextClassificationSessionId`, `TextClassifierEvent`, `TextInfo`,
+  `TextLanguage.Request`, `TextLinks`, `TextLinks.Request`,
+  `TextSelection.Request`, `TexturedMesh`, `Tile`, `Time`, `TimerStat`,
+  `TouchCalibration`, `TransitionInfo`, `TransitionRequestInfo`,
+  `TranslationContext` (with `TranslationSpec` and `ActivityId`),
+  `TransportBlockFilter`, `TwtRequest`, `UceLong`, `UnixEpochTime`, `Uri`,
+  `UsageEvents`, `UsageEventsQuery`, `UsbAccessory`, `UsbDevice` (with
+  `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`), `UserHandle`,
+  `UserInfo`, `UserManager.EnforcingUser`, `UserProperties`,
+  `VerifiedInputEvent`, `VerifierDeviceIdentity`, `VerifyCredentialResponse`,
+  `VersionedPackage`, `VibrationAttributes`, `VibratorInfo`,
+  `VirtualCameraConfig` (with `VirtualCameraStreamConfig`), `VirtualDevice`,
+  `VirtualDpadConfig`, `VirtualKeyboardConfig`, `VirtualKeyEvent`,
+  `VirtualMouseButtonEvent`, `VirtualMouseConfig`,
   `VirtualMouseRelativeEvent`, `VirtualMouseScrollEvent`,
   `VirtualNavigationTouchpadConfig`, `VirtualRotaryEncoderConfig`,
   `VirtualRotaryEncoderScrollEvent`, `VirtualSensor`, `VirtualSensorEvent`,
