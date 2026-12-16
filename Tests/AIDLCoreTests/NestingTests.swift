@@ -27,16 +27,19 @@ private typealias Bundle = AndroidFramework.Bundle
     /// Wrap `leaf` in itself until it cannot be read, then check that the
     /// deepest value that can be read survives, and that one more level throws.
     ///
-    /// - Parameter cost: How much of the limit each level takes.
+    /// - Parameters:
+    ///   - cost: How much of the limit each level takes.
+    ///   - leafCost: How much of it the values inside `leaf` take.
     private func check<T: BinderParcelable & Equatable & Sendable>(
         _ leaf: T, on releases: [AndroidRelease] = AndroidRelease.allCases, cost: Int = 1,
+        leafCost: Int = 0,
         sourceLocation: SourceLocation = #_sourceLocation, wrap: @escaping @Sendable (T) throws -> T
     ) {
         for release in releases {
             onSmallStack(release) {
                 do {
                     var value = leaf
-                    for _ in 0 ..< (ParcelNestingError.limit - 1) / cost { value = try wrap(value) }
+                    for _ in 0 ..< (ParcelNestingError.limit - 1 - leafCost) / cost { value = try wrap(value) }
                     var parcel = Parcel()
                     try value.write(to: &parcel)
                     var reader = parcel.reader()
@@ -83,6 +86,18 @@ private typealias Bundle = AndroidFramework.Bundle
         }
         check(Slice(uri: "leaf", spec: nil)) {
             Slice(uri: "action", spec: nil, items: [Slice.Item(.action(intent, $0))])
+        }
+    }
+
+    /// A suggestion's tooltip is another suggestion. Each has a style bundle,
+    /// one level further in.
+    @Test func inlineSuggestions() {
+        let spec = InlinePresentationSpec(minimumWidth: 1, minimumHeight: 2, maximumWidth: 3, maximumHeight: 4)
+        check(
+            InlineSuggestion(info: InlineSuggestionInfo(presentationSpec: spec)),
+            on: AndroidRelease.allCases.filter { $0 >= .android12 }, leafCost: 1
+        ) {
+            InlineSuggestion(info: InlineSuggestionInfo(presentationSpec: spec, tooltip: $0))
         }
     }
 
