@@ -2097,6 +2097,70 @@ extension CredentialProviderAction: JavaParcelable {
     public static var javaClassName: String { "android.service.credentials.Action" }
 }
 
+extension CorrectionInfo: JavaParcelable {
+    public static var javaClassName: String { "android.view.inputmethod.CorrectionInfo" }
+}
+
+extension ExtractedText: JavaParcelable {
+    public static var javaClassName: String { "android.view.inputmethod.ExtractedText" }
+}
+
+extension ExtractedTextRequest: JavaParcelable {
+    public static var javaClassName: String { "android.view.inputmethod.ExtractedTextRequest" }
+}
+
+extension InlineSuggestion: JavaParcelable {
+    public static var javaClassName: String { "android.view.inputmethod.InlineSuggestion" }
+}
+
+extension InlineSuggestionInfo: JavaParcelable {
+    public static var javaClassName: String { "android.view.inputmethod.InlineSuggestionInfo" }
+}
+
+extension InlineSuggestionsResponse: JavaParcelable {
+    public static var javaClassName: String { "android.view.inputmethod.InlineSuggestionsResponse" }
+}
+
+extension InputBinding: JavaParcelable {
+    public static var javaClassName: String { "android.view.inputmethod.InputBinding" }
+}
+
+extension InputContentInfo: JavaParcelable {
+    public static var javaClassName: String { "android.view.inputmethod.InputContentInfo" }
+}
+
+extension GetValueRequest: JavaParcelable {
+    public static var javaClassName: String { "android.service.settings.preferences.GetValueRequest" }
+}
+
+extension MetadataRequest: JavaParcelable {
+    public static var javaClassName: String { "android.service.settings.preferences.MetadataRequest" }
+}
+
+extension MetadataResult: JavaParcelable {
+    public static var javaClassName: String { "android.service.settings.preferences.MetadataResult" }
+}
+
+extension SetValueRequest: JavaParcelable {
+    public static var javaClassName: String { "android.service.settings.preferences.SetValueRequest" }
+}
+
+extension SetValueResult: JavaParcelable {
+    public static var javaClassName: String { "android.service.settings.preferences.SetValueResult" }
+}
+
+extension GetValueResult: JavaParcelable {
+    public static var javaClassName: String { "android.service.settings.preferences.GetValueResult" }
+}
+
+extension SettingsPreferenceMetadata: JavaParcelable {
+    public static var javaClassName: String { "android.service.settings.preferences.SettingsPreferenceMetadata" }
+}
+
+extension SettingsPreferenceValue: JavaParcelable {
+    public static var javaClassName: String { "android.service.settings.preferences.SettingsPreferenceValue" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
