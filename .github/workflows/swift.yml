@@ -1,11 +1,16 @@
 name: Swift
 on:
+  # Branches are covered by their pull request; running both would ask for two
+  # of the scarce xcode-27 runners per commit.
   push:
+    branches: [master]
   pull_request:
   schedule:
     # AOSP main moves independently of this repository.
     - cron: "0 6 * * 1"
 
+# The Linux containers are the Docker official images, from Amazon's public
+# mirror: Docker Hub rejects or rate limits pulls from the hosted runners.
 jobs:
 
   macos:
@@ -26,7 +31,7 @@ jobs:
   linux:
     name: Linux
     runs-on: ubuntu-latest
-    container: swift:6.4.2-jammy
+    container: public.ecr.aws/docker/library/swift:6.4.2-jammy
     steps:
     - name: Checkout
       uses: actions/checkout@v4
@@ -40,7 +45,7 @@ jobs:
   android:
     name: Android
     runs-on: ubuntu-latest
-    container: swift:6.4.3-noble
+    container: public.ecr.aws/docker/library/swift:6.4.3-noble
     strategy:
       fail-fast: false
       matrix:
@@ -56,7 +61,15 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v4
     - name: Install dependencies
-      run: apt-get update -y && apt-get install -y curl unzip
+      # Retried, as the Ubuntu mirrors fail while they are being synced.
+      run: |
+        for attempt in 1 2 3 4 5; do
+          if apt-get update -y --error-on=any && apt-get install -y curl unzip; then
+            exit 0
+          fi
+          sleep $((attempt * 10))
+        done
+        exit 1
     - name: Install Swift SDK for Android
       run: |
         swift sdk install "$SWIFT_SDK_URL" --checksum "$SWIFT_SDK_CHECKSUM"
@@ -77,7 +90,7 @@ jobs:
   aosp:
     name: AOSP corpus
     runs-on: ubuntu-latest
-    container: swift:6.4.2-jammy
+    container: public.ecr.aws/docker/library/swift:6.4.2-jammy
     steps:
     - name: Checkout
       uses: actions/checkout@v4
