@@ -1423,6 +1423,82 @@ extension ImeOnBackInvokedDispatcher: JavaParcelable {
     public static var javaClassName: String { "android.window.ImeOnBackInvokedDispatcher" }
 }
 
+extension WifiClient: JavaParcelable {
+    public static var javaClassName: String { "android.net.wifi.WifiClient" }
+}
+
+extension HostUsiVersion: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.HostUsiVersion" }
+}
+
+extension InputSensorInfo: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.InputSensorInfo" }
+}
+
+extension KeyGlyphMap: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.KeyGlyphMap" }
+}
+
+extension KeyboardLayoutSelectionResult: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.KeyboardLayoutSelectionResult" }
+}
+
+extension VirtualDpadConfig: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.VirtualDpadConfig" }
+}
+
+extension VirtualKeyboardConfig: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.VirtualKeyboardConfig" }
+}
+
+extension VirtualMouseButtonEvent: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.VirtualMouseButtonEvent" }
+}
+
+extension VirtualMouseConfig: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.VirtualMouseConfig" }
+}
+
+extension VirtualMouseRelativeEvent: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.VirtualMouseRelativeEvent" }
+}
+
+extension VirtualMouseScrollEvent: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.VirtualMouseScrollEvent" }
+}
+
+extension VirtualNavigationTouchpadConfig: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.VirtualNavigationTouchpadConfig" }
+}
+
+extension VirtualRotaryEncoderConfig: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.VirtualRotaryEncoderConfig" }
+}
+
+extension VirtualRotaryEncoderScrollEvent: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.VirtualRotaryEncoderScrollEvent" }
+}
+
+extension VirtualStylusButtonEvent: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.VirtualStylusButtonEvent" }
+}
+
+extension VirtualStylusConfig: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.VirtualStylusConfig" }
+}
+
+extension VirtualStylusMotionEvent: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.VirtualStylusMotionEvent" }
+}
+
+extension VirtualTouchEvent: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.VirtualTouchEvent" }
+}
+
+extension VirtualTouchscreenConfig: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.input.VirtualTouchscreenConfig" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }

@@ -151,24 +151,26 @@ a release of its own, since it changed several layouts.
   `FaceSensorPropertiesInternal`, `Fingerprint`, `GameState`,
   `GeofenceHardwareRequestParcelable`, `GetCredentialRequest` (with
   `CredentialOption`), `GetCredentialResponse`, `HdmiDeviceInfo`,
-  `HealthStatsParceler`, `HotwordAudioStream`, `HotwordDetectedResult`,
-  `HotwordDetectionServiceFailure`, `HotwordRejectedResult`, `HubEndpointInfo`
-  (with `HubServiceInfo`), `HubMessage`, `ImeOnBackInvokedDispatcher`,
-  `ImeTracker.Token`, `InlineSuggestionsRequest` (with
-  `InlinePresentationSpec`), `InputBindResult`, `InputChannel`,
-  `InputConnectionCommandHeader`, `InputDeviceIdentifier`, `InputEvent`,
-  `InputMethodInfo`, `InputMethodInfoSafeList`, `InputMethodSubtype`,
-  `InputMonitor`, `InputTransferToken`, `Insets`, `InsetsSourceControl`,
+  `HealthStatsParceler`, `HostUsiVersion`, `HotwordAudioStream`,
+  `HotwordDetectedResult`, `HotwordDetectionServiceFailure`,
+  `HotwordRejectedResult`, `HubEndpointInfo` (with `HubServiceInfo`),
+  `HubMessage`, `ImeOnBackInvokedDispatcher`, `ImeTracker.Token`,
+  `InlineSuggestionsRequest` (with `InlinePresentationSpec`),
+  `InputBindResult`, `InputChannel`, `InputConnectionCommandHeader`,
+  `InputDeviceIdentifier`, `InputEvent`, `InputMethodInfo`,
+  `InputMethodInfoSafeList`, `InputMethodSubtype`, `InputMonitor`,
+  `InputSensorInfo`, `InputTransferToken`, `Insets`, `InsetsSourceControl`,
   `InsetsSourceControl.Array`, `InsetsState` (with `InsetsSource`,
   `DisplayCutout` and `PrivacyIndicatorBounds`), `InstanceId`,
   `InstantAppRequestInfo`, `IntentSender`, `InterfaceConfiguration`,
   `IpConfiguration` (with `StaticIpConfiguration`, `LinkAddress` and
-  `ProxyInfo`), `IpPrefix`, `KeyboardLayout`, `KeyEvent`, `KeyguardState`,
-  `Light`, `LightState`, `LocaleConfig`, `LockscreenCredential`, `KeySet`,
-  `MacAddress`, `MagnificationSpec`, `ManualTimeSuggestion`,
-  `ManualTimeZoneSuggestion`, `MediaSyncEvent`, `Messenger`, `ModuleInfo`,
-  `MotionEvent`, `NanoAppMessage`, `Network`, `NetworkKey` (with `WifiKey`),
-  `NetworkPolicy`, `NetworkScorerAppData`, `NetworkTemplate`, `Notification`,
+  `ProxyInfo`), `IpPrefix`, `KeyboardLayout`, `KeyboardLayoutSelectionResult`,
+  `KeyEvent`, `KeyGlyphMap`, `KeyguardState`, `Light`, `LightState`,
+  `LocaleConfig`, `LockscreenCredential`, `KeySet`, `MacAddress`,
+  `MagnificationSpec`, `ManualTimeSuggestion`, `ManualTimeZoneSuggestion`,
+  `MediaSyncEvent`, `Messenger`, `ModuleInfo`, `MotionEvent`,
+  `NanoAppMessage`, `Network`, `NetworkKey` (with `WifiKey`), `NetworkPolicy`,
+  `NetworkScorerAppData`, `NetworkTemplate`, `Notification`,
   `Notification.Action`, `NotificationListenerFilter`,
   `NotificationManager.Policy`, `NotificationRankingUpdate`,
   `NotificationStats`, `ObservingDevicePresenceRequest`, `OptionsCapInfo`,
@@ -218,22 +220,28 @@ a release of its own, since it changed several layouts.
   `UsbDevice` (with `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`),
   `UserHandle`, `UserInfo`, `VerifiedInputEvent`, `VerifyCredentialResponse`,
   `VersionedPackage`, `VibrationAttributes`, `VirtualCameraConfig` (with
-  `VirtualCameraStreamConfig`), `VirtualDevice`, `VirtualKeyEvent`,
-  `VirtualSensor`, `VirtualSensorEvent`, `VisualQueryAttentionResult`,
+  `VirtualCameraStreamConfig`), `VirtualDevice`, `VirtualDpadConfig`,
+  `VirtualKeyboardConfig`, `VirtualKeyEvent`, `VirtualMouseButtonEvent`,
+  `VirtualMouseConfig`, `VirtualMouseRelativeEvent`,
+  `VirtualMouseScrollEvent`, `VirtualNavigationTouchpadConfig`,
+  `VirtualRotaryEncoderConfig`, `VirtualRotaryEncoderScrollEvent`,
+  `VirtualSensor`, `VirtualSensorEvent`, `VirtualStylusButtonEvent`,
+  `VirtualStylusConfig`, `VirtualStylusMotionEvent`, `VirtualTouchEvent`,
+  `VirtualTouchscreenConfig`, `VisualQueryAttentionResult`,
   `VisualQueryDetectedResult`, `VisualQueryDetectionServiceFailure`,
   `VoiceInteractor.PickOptionRequest.Option`, `VoiceInteractor.Prompt`,
   `VpnConfig`, `VpnProfile`, `WalletServiceEventListenerRequest`,
   `WallpaperColors`, `WallpaperDescription`, `WallpaperInfo`,
-  `WebViewProviderInfo`, `WifiActivityEnergyInfo`, `WifiConfiguration` (with
-  `WifiEnterpriseConfig` and `SecurityParams`), `WifiDeviceFilter`,
-  `WifiNetworkSelectionConfig`, `WifiP2pInfo`, `WifiP2pGroup` (with
-  `WifiP2pDevice` and `WifiP2pWfdInfo`), `WifiScanner.ScanData`,
-  `WifiScanner.ScanSettings`, `WifiScanResult` (with `MloLink`), `WifiSsid`,
-  `WindowContainerTransaction` (with `InsetsFrameProvider`),
-  `WindowManager.LayoutParams`, and `WorkSource`. The two `ScanResult`s and
-  Bluetooth's `ScanSettings` are named for their package, since Java uses each
-  name in both Bluetooth and Wi-Fi, and Bluetooth's `ScanFilter` is named to
-  match.
+  `WebViewProviderInfo`, `WifiActivityEnergyInfo`, `WifiClient`,
+  `WifiConfiguration` (with `WifiEnterpriseConfig` and `SecurityParams`),
+  `WifiDeviceFilter`, `WifiNetworkSelectionConfig`, `WifiP2pInfo`,
+  `WifiP2pGroup` (with `WifiP2pDevice` and `WifiP2pWfdInfo`),
+  `WifiScanner.ScanData`, `WifiScanner.ScanSettings`, `WifiScanResult` (with
+  `MloLink`), `WifiSsid`, `WindowContainerTransaction` (with
+  `InsetsFrameProvider`), `WindowManager.LayoutParams`, and `WorkSource`. The
+  two `ScanResult`s and Bluetooth's `ScanSettings` are named for their
+  package, since Java uses each name in both Bluetooth and Wi-Fi, and
+  Bluetooth's `ScanFilter` is named to match.
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
   `ServiceInfo`, `ProviderInfo`, `ApplicationInfo` and `IntentFilter`, which
   are also usable on their own. An `ApplicationInfo` carrying shared library
