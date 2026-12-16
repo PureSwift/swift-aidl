@@ -133,7 +133,7 @@ import Testing
         #expect(throws: ParcelError.invalidLength(120)) { try ApplicationInfo(from: &reader) }
     }
 
-    @Test func rejectsSharedLibraryInfos() throws {
+    @Test func readsSharedLibraryInfos() throws {
         var parcel = Parcel()
         try application.write(to: &parcel)
         // Find the first shared library list: the `-1` after sharedLibraryFiles.
@@ -153,12 +153,24 @@ import Testing
         for _ in 0 ..< 2 { _ = try reader.readString8() }
         _ = try reader.readString8Array()
         let offset = reader.offset
+        #expect(try reader.readInt32() == -1)
+        // Put a list of one there instead: the count, a presence marker, and it.
+        let library = SharedLibraryInfo(
+            name: "library", type: 0, declaringPackage: VersionedPackage(packageName: "android", versionCode: 1)
+        )
+        var list = Parcel()
+        list.append(Int32(1))
+        list.append(Int32(1))
+        try library.write(to: &list)
         var bytes = parcel.bytes
-        bytes.replaceSubrange(offset ..< offset + 4, with: [1, 0, 0, 0])
+        bytes.replaceSubrange(offset ..< offset + 4, with: list.bytes)
         var patched = Parcel()
         patched.appendRaw(bytes)
         var patchedReader = patched.reader()
-        #expect(throws: ParcelError.invalidLength(1)) { try ApplicationInfo(from: &patchedReader) }
+        var expected = application
+        expected.sharedLibraryInfos = [library]
+        #expect(try ApplicationInfo(from: &patchedReader) == expected)
+        #expect(patchedReader.isAtEnd)
     }
 
     @Test func slicesOfResolveInfoUseTheRetriever() async throws {
