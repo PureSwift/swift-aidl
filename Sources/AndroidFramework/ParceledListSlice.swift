@@ -204,6 +204,39 @@ public enum ParceledListSliceError: Error, Equatable, Sendable {
     case notWritable
 }
 
+// MARK: - Slices among fields
+
+extension ParceledListSlice {
+
+    /// The class `Parcel.writeParcelable` names for a slice.
+    static let className = "android.content.pm.ParceledListSlice"
+}
+
+extension Parcel.Reader {
+
+    /// `readParcelable` of a slice of `Element`: those that fit in the parcel,
+    /// and the slice itself when the sender still has others.
+    mutating func readParcelableSlice<Element: JavaParcelable>(
+        _ type: Element.Type
+    ) throws -> (elements: [Element], incomplete: ParceledListSlice?) {
+        let className = try readString()
+        guard className == ParceledListSlice.className else {
+            throw ParcelableClassError(expected: ParceledListSlice.className, actual: className ?? "null")
+        }
+        let slice = try ParceledListSlice(from: &self, elementType: type)
+        return (try slice.inlineElements(as: type), slice.isComplete ? nil : slice)
+    }
+}
+
+extension Parcel {
+
+    /// `writeParcelable` of a slice of `elements`.
+    mutating func appendParcelableSlice(_ elements: [some JavaParcelable]) throws {
+        append(ParceledListSlice.className)
+        try ParceledListSlice(elements).write(to: &self)
+    }
+}
+
 private extension ParceledListSlice {
 
     static func cast<Element: JavaParcelable>(_ elements: [any JavaParcelable], to _: Element.Type) throws -> [Element] {
