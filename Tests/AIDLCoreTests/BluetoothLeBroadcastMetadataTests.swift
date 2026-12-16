@@ -34,7 +34,9 @@ import Testing
 
     private static func metadata(_ release: AndroidRelease) -> BluetoothLeBroadcastMetadata {
         var metadata = BluetoothLeBroadcastMetadata(
-            sourceDevice: BluetoothDevice(address: "00:11:22:33:44:55", addressType: .random),
+            // Android 13 does not write the device's own address type.
+            sourceDevice: BluetoothDevice(
+                address: "00:11:22:33:44:55", addressType: release >= .android14 ? .random : .public),
             sourceAddressType: 1, broadcastId: 0x123456
         )
         metadata.sourceAdvertisingSid = 2
@@ -62,7 +64,8 @@ import Testing
             var e = Parcel()
             e.append(Int32(1))  // source address type
             e.append(Int32(1)); e.append(Int32(1))  // both device markers
-            e.append("00:11:22:33:44:55"); e.append(Int32(1))
+            e.append("00:11:22:33:44:55")
+            if release >= .android14 { e.append(Int32(1)) }
             e.append(Int32(2)); e.append(Int32(0x123456)); e.append(Int32(0xFFFF)); e.append(true)
             e.append(Int32(8)); e.append(bytes: Array("password".utf8))  // the code's length, twice
             e.append(Int32(40000))

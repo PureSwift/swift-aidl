@@ -1719,6 +1719,70 @@ extension TransitionRequestInfo: JavaParcelable {
     public static var javaClassName: String { "android.window.TransitionRequestInfo" }
 }
 
+extension BluetoothAudioConfig: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothAudioConfig" }
+}
+
+extension BluetoothCodecConfig: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothCodecConfig" }
+}
+
+extension BluetoothCodecStatus: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothCodecStatus" }
+}
+
+extension BluetoothCodecType: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothCodecType" }
+}
+
+extension BluetoothHearingAid.AdvertisementServiceData: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothHearingAid$AdvertisementServiceData" }
+}
+
+extension BluetoothHidDeviceAppSdpSettings: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothHidDeviceAppSdpSettings" }
+}
+
+extension BluetoothQualityReport: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothQualityReport" }
+}
+
+extension BufferConstraint: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BufferConstraint" }
+}
+
+extension BufferConstraints: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BufferConstraints" }
+}
+
+extension OobData: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.OobData" }
+}
+
+extension ChannelSoundingParams: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.le.ChannelSoundingParams" }
+}
+
+extension DistanceMeasurementMethod: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.le.DistanceMeasurementMethod" }
+}
+
+extension DistanceMeasurementParams: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.le.DistanceMeasurementParams" }
+}
+
+extension DistanceMeasurementResult: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.le.DistanceMeasurementResult" }
+}
+
+extension PeriodicAdvertisingReport: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.le.PeriodicAdvertisingReport" }
+}
+
+extension BluetoothHidDeviceAppQosSettings: JavaParcelable {
+    public static var javaClassName: String { "android.bluetooth.BluetoothHidDeviceAppQosSettings" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
