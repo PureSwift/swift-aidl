@@ -138,24 +138,25 @@ a release of its own, since it changed several layouts.
   `BluetoothLeScanSettings`, `CameraAttributes`, `CapInfo`,
   `CinematicEffectRequest`, `CinematicEffectResponse`, `CivicLocation`,
   `ClassificationsRequest`, `ClipData` (with `ClipDescription`),
-  `CoexUnsafeChannel`, `CompletionInfo`, `ComponentName`, `Condition`,
-  `ContentCaptureOptions`, `ContentSelection`, `ContextHubInfo` (with
-  `MemoryRegion`), `ContextHubMessage`, `ConversationChannel`,
+  `CoexUnsafeChannel`, `CombinedVibration`, `CompletionInfo`, `ComponentName`,
+  `Condition`, `ContentCaptureOptions`, `ContentSelection`, `ContextHubInfo`
+  (with `MemoryRegion`), `ContextHubMessage`, `ConversationChannel`,
   `ConversationStatus`, `CoolingDevice`, `Credential`,
   `CredentialProviderInfo`, `CursorAnchorInfo` (with `SparseRectFArray`,
   `EditorBoundsInfo` and `TextAppearanceInfo`), `DataRemovalRequest`,
   `DataShareRequest`, `DeviceStateInfo` (with `DeviceState`), `DiskInfo`,
   `DisplayAreaInfo`, `DisplayShape`, `DomainSet`, `DropBoxManager.Entry`,
-  `Face`, `FaceAuthenticateOptions`, `FaceSensorPropertiesInternal`,
-  `Fingerprint`, `GameState`, `GeofenceHardwareRequestParcelable`,
-  `GetCredentialRequest` (with `CredentialOption`), `GetCredentialResponse`,
-  `HdmiDeviceInfo`, `HealthStatsParceler`, `HotwordAudioStream`,
-  `HotwordDetectedResult`, `HotwordDetectionServiceFailure`,
-  `HotwordRejectedResult`, `HubEndpointInfo` (with `HubServiceInfo`),
-  `HubMessage`, `ImeTracker.Token`, `InputBindResult`, `InputChannel`,
-  `InputConnectionCommandHeader`, `InputDeviceIdentifier`, `InputEvent`,
-  `InputMethodInfo`, `InputMethodInfoSafeList`, `InputMethodSubtype`,
-  `InputMonitor`, `InputTransferToken`, `Insets`, `InsetsSourceControl`,
+  `EditorInfo`, `Face`, `FaceAuthenticateOptions`,
+  `FaceSensorPropertiesInternal`, `Fingerprint`, `GameState`,
+  `GeofenceHardwareRequestParcelable`, `GetCredentialRequest` (with
+  `CredentialOption`), `GetCredentialResponse`, `HdmiDeviceInfo`,
+  `HealthStatsParceler`, `HotwordAudioStream`, `HotwordDetectedResult`,
+  `HotwordDetectionServiceFailure`, `HotwordRejectedResult`, `HubEndpointInfo`
+  (with `HubServiceInfo`), `HubMessage`, `ImeTracker.Token`,
+  `InputBindResult`, `InputChannel`, `InputConnectionCommandHeader`,
+  `InputDeviceIdentifier`, `InputEvent`, `InputMethodInfo`,
+  `InputMethodInfoSafeList`, `InputMethodSubtype`, `InputMonitor`,
+  `InputTransferToken`, `Insets`, `InsetsSourceControl`,
   `InsetsSourceControl.Array`, `InsetsState` (with `InsetsSource`,
   `DisplayCutout` and `PrivacyIndicatorBounds`), `InstanceId`,
   `InstantAppRequestInfo`, `IntentSender`, `InterfaceConfiguration`,
@@ -199,18 +200,20 @@ a release of its own, since it changed several layouts.
   `SpellCheckerSubtype`, `StatusBarNotification`, `StatusCode` (IMS UCE),
   `StorageStats`, `SubscribeConfig`, `SubscriptionPlan` (with
   `RecurrenceRule`), `Suggestion`, `Surface`, `SurfaceControl`,
-  `SurfaceControlViewHost.SurfacePackage`, `SyncableFlag`, `SyncAdapterType`,
-  `SyncInfo`, `SyncRequest`, `SyncStatusInfo`, `TaskFragmentOperation` (with
-  `TaskFragmentCreationParams`, `TaskFragmentAnimationParams` and
-  `TaskFragmentOrganizerToken`), `Temperature`, `TextAttribute`,
-  `TextClassificationSessionId`, `TextInfo`, `TextLinks`, `TexturedMesh`,
-  `Tile`, `Time`, `TimerStat`, `TouchCalibration`, `TransportBlockFilter`,
-  `UceLong`, `UnixEpochTime`, `Uri`, `UsageEvents`, `UsageEventsQuery`,
-  `UsbAccessory`, `UsbDevice` (with `UsbConfiguration`, `UsbInterface` and
-  `UsbEndpoint`), `UserHandle`, `UserInfo`, `VerifiedInputEvent`,
-  `VerifyCredentialResponse`, `VersionedPackage`, `VirtualDevice`,
-  `VirtualKeyEvent`, `VisualQueryAttentionResult`,
-  `VisualQueryDetectedResult`, `VisualQueryDetectionServiceFailure`,
+  `SurfaceControl.Transaction` (only with nothing to change),
+  `SurfaceControlViewHost.SurfacePackage`, `SurroundingText`, `SyncableFlag`,
+  `SyncAdapterType`, `SyncInfo`, `SyncRequest`, `SyncStatusInfo`,
+  `TaskFragmentOperation` (with `TaskFragmentCreationParams`,
+  `TaskFragmentAnimationParams` and `TaskFragmentOrganizerToken`),
+  `Temperature`, `TextAttribute`, `TextClassificationSessionId`, `TextInfo`,
+  `TextLinks`, `TexturedMesh`, `Tile`, `Time`, `TimerStat`,
+  `TouchCalibration`, `TransitionInfo`, `TransportBlockFilter`, `UceLong`,
+  `UnixEpochTime`, `Uri`, `UsageEvents`, `UsageEventsQuery`, `UsbAccessory`,
+  `UsbDevice` (with `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`),
+  `UserHandle`, `UserInfo`, `VerifiedInputEvent`, `VerifyCredentialResponse`,
+  `VersionedPackage`, `VirtualDevice`, `VirtualKeyEvent`,
+  `VisualQueryAttentionResult`, `VisualQueryDetectedResult`,
+  `VisualQueryDetectionServiceFailure`,
   `VoiceInteractor.PickOptionRequest.Option`, `VoiceInteractor.Prompt`,
   `VpnConfig`, `VpnProfile`, `WalletServiceEventListenerRequest`,
   `WallpaperColors`, `WallpaperInfo`, `WebViewProviderInfo`,
@@ -245,8 +248,7 @@ a release of its own, since it changed several layouts.
   `pixelData()` maps to read and `close()` closes. Bitmaps are written in
   place, or pass a shared memory descriptor on.
 - `NotificationChannel`, with `AudioAttributes` and `VibrationEffect`, which
-  are also usable on their own. A vibration effect's segments stay as the
-  `Bundle.Value`s Java wrote.
+  are also usable on their own. A vibration effect needs Android 12 or later.
 - `NotificationChannelGroup`. From Android 14 its channels travel in a
   `ParceledListSlice`; when some did not fit, `channels` holds those that did
   and `try await group.allChannels()` fetches the rest from the sender.
