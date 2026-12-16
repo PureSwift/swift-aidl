@@ -305,6 +305,12 @@ extension Parcel.Reader {
         return try Bundle(from: &self)
     }
 
+    /// `readBundle`, throwing where Java does not allow null.
+    mutating func readRequiredBundle() throws -> Bundle {
+        guard let bundle = try readBundle() else { throw ParcelError.invalidLength(-1) }
+        return bundle
+    }
+
     /// `createTypedArray` and `createTypedArrayList`, keeping only the
     /// elements that are present.
     mutating func readTypedArray<Element: BinderParcelable>(_ type: Element.Type) throws -> [Element]? {

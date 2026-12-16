@@ -76,6 +76,16 @@ private typealias Bundle = AndroidFramework.Bundle
         check(PersistableBundle(["s": .string("x")])) { PersistableBundle(["p": .persistableBundle(Bundle($0.values))]) }
     }
 
+    @Test func slices() {
+        let intent = PendingIntent(target: BinderStub(descriptor: "b"))
+        check(Slice(uri: "leaf", spec: nil, items: [Slice.Item(.int(1))])) {
+            Slice(uri: "slice", spec: nil, items: [Slice.Item(.slice($0))])
+        }
+        check(Slice(uri: "leaf", spec: nil)) {
+            Slice(uri: "action", spec: nil, items: [Slice.Item(.action(intent, $0))])
+        }
+    }
+
     /// Before Android 13, a bundle's contents are read to find where they end,
     /// through any type they can hold.
     @Test func valuesWithoutLengths() {

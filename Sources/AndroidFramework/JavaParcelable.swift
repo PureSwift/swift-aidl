@@ -1913,6 +1913,130 @@ extension TextSelection.Request: JavaParcelable {
     public static var javaClassName: String { "android.view.textclassifier.TextSelection$Request" }
 }
 
+extension AuthenticationAcquiredInfo: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.biometrics.events.AuthenticationAcquiredInfo" }
+}
+
+extension AuthenticationErrorInfo: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.biometrics.events.AuthenticationErrorInfo" }
+}
+
+extension AuthenticationFailedInfo: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.biometrics.events.AuthenticationFailedInfo" }
+}
+
+extension AuthenticationHelpInfo: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.biometrics.events.AuthenticationHelpInfo" }
+}
+
+extension AuthenticationStartedInfo: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.biometrics.events.AuthenticationStartedInfo" }
+}
+
+extension AuthenticationStoppedInfo: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.biometrics.events.AuthenticationStoppedInfo" }
+}
+
+extension AuthenticationSucceededInfo: JavaParcelable {
+    public static var javaClassName: String { "android.hardware.biometrics.events.AuthenticationSucceededInfo" }
+}
+
+extension ExternalTimeSuggestion: JavaParcelable {
+    public static var javaClassName: String { "android.app.time.ExternalTimeSuggestion" }
+}
+
+extension LocationTimeZoneAlgorithmStatus: JavaParcelable {
+    public static var javaClassName: String { "android.app.time.LocationTimeZoneAlgorithmStatus" }
+}
+
+extension TelephonyTimeZoneAlgorithmStatus: JavaParcelable {
+    public static var javaClassName: String { "android.app.time.TelephonyTimeZoneAlgorithmStatus" }
+}
+
+extension TimeCapabilities: JavaParcelable {
+    public static var javaClassName: String { "android.app.time.TimeCapabilities" }
+}
+
+extension TimeCapabilitiesAndConfig: JavaParcelable {
+    public static var javaClassName: String { "android.app.time.TimeCapabilitiesAndConfig" }
+}
+
+extension TimeConfiguration: JavaParcelable {
+    public static var javaClassName: String { "android.app.time.TimeConfiguration" }
+}
+
+extension TimeState: JavaParcelable {
+    public static var javaClassName: String { "android.app.time.TimeState" }
+}
+
+extension TimeZoneCapabilities: JavaParcelable {
+    public static var javaClassName: String { "android.app.time.TimeZoneCapabilities" }
+}
+
+extension TimeZoneCapabilitiesAndConfig: JavaParcelable {
+    public static var javaClassName: String { "android.app.time.TimeZoneCapabilitiesAndConfig" }
+}
+
+extension TimeZoneConfiguration: JavaParcelable {
+    public static var javaClassName: String { "android.app.time.TimeZoneConfiguration" }
+}
+
+extension TimeZoneDetectorStatus: JavaParcelable {
+    public static var javaClassName: String { "android.app.time.TimeZoneDetectorStatus" }
+}
+
+extension TimeZoneState: JavaParcelable {
+    public static var javaClassName: String { "android.app.time.TimeZoneState" }
+}
+
+extension TelephonyTimeSuggestion: JavaParcelable {
+    public static var javaClassName: String { "android.app.timedetector.TelephonyTimeSuggestion" }
+}
+
+extension TelephonyTimeZoneSuggestion: JavaParcelable {
+    public static var javaClassName: String { "android.app.timezonedetector.TelephonyTimeZoneSuggestion" }
+}
+
+extension TimeZoneProviderStatus: JavaParcelable {
+    public static var javaClassName: String { "android.service.timezone.TimeZoneProviderStatus" }
+}
+
+extension Slice: JavaParcelable {
+    public static var javaClassName: String { "android.app.slice.Slice" }
+}
+
+extension ClearCredentialStateRequest: JavaParcelable {
+    public static var javaClassName: String { "android.credentials.ClearCredentialStateRequest" }
+}
+
+extension CreateCredentialRequest: JavaParcelable {
+    public static var javaClassName: String { "android.credentials.CreateCredentialRequest" }
+}
+
+extension CreateCredentialResponse: JavaParcelable {
+    public static var javaClassName: String { "android.credentials.CreateCredentialResponse" }
+}
+
+extension CredentialDescription: JavaParcelable {
+    public static var javaClassName: String { "android.credentials.CredentialDescription" }
+}
+
+extension PrepareGetCredentialResponseInternal: JavaParcelable {
+    public static var javaClassName: String { "android.credentials.PrepareGetCredentialResponseInternal" }
+}
+
+extension RegisterCredentialDescriptionRequest: JavaParcelable {
+    public static var javaClassName: String { "android.credentials.RegisterCredentialDescriptionRequest" }
+}
+
+extension UnregisterCredentialDescriptionRequest: JavaParcelable {
+    public static var javaClassName: String { "android.credentials.UnregisterCredentialDescriptionRequest" }
+}
+
+extension GetCandidateCredentialsResponse: JavaParcelable {
+    public static var javaClassName: String { "android.credentials.GetCandidateCredentialsResponse" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
