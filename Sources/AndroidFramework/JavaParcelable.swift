@@ -1323,6 +1323,26 @@ extension InputBindResult: JavaParcelable {
     public static var javaClassName: String { "com.android.internal.inputmethod.InputBindResult" }
 }
 
+extension CombinedVibration: JavaParcelable {
+    public static var javaClassName: String { "android.os.CombinedVibration" }
+}
+
+extension EditorInfo: JavaParcelable {
+    public static var javaClassName: String { "android.view.inputmethod.EditorInfo" }
+}
+
+extension SurroundingText: JavaParcelable {
+    public static var javaClassName: String { "android.view.inputmethod.SurroundingText" }
+}
+
+extension TransitionInfo: JavaParcelable {
+    public static var javaClassName: String { "android.window.TransitionInfo" }
+}
+
+extension SurfaceControl.Transaction: JavaParcelable {
+    public static var javaClassName: String { "android.view.SurfaceControl$Transaction" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
