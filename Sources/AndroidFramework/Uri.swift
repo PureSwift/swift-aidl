@@ -37,3 +37,24 @@ public struct Uri: BinderParcelable, Hashable, Sendable, ExpressibleByStringLite
         parcel.appendString8(string)
     }
 }
+
+extension Parcel {
+
+    /// `writeParcelable` of a `Uri`, which names the subclass that wrote it.
+    mutating func appendParcelableUri(_ uri: Uri?) throws {
+        appendOptionalString(uri.map { _ in "android.net.Uri$StringUri" })
+        try uri?.write(to: &self)
+    }
+}
+
+extension Parcel.Reader {
+
+    /// `readParcelable` of a `Uri`, of any subclass.
+    mutating func readParcelableUri() throws -> Uri? {
+        guard let name = try readString() else { return nil }
+        guard Condition.uriClassNames.contains(name) else {
+            throw ParcelableClassError(expected: "android.net.Uri$StringUri", actual: name)
+        }
+        return try Uri(from: &self)
+    }
+}
