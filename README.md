@@ -159,30 +159,35 @@ a release of its own, since it changed several layouts.
   `Condition`, `ContentCaptureOptions`, `ContentSelection`, `ContextHubInfo`
   (with `MemoryRegion`), `ContextHubMessage`, `ConversationActions.Request`
   (with `Message`), `ConversationChannel`, `ConversationStatus`,
-  `CoolingDevice`, `CpuUsageInfo`, `CreateCredentialRequest`,
-  `CreateCredentialResponse`, `Credential`, `CredentialDescription` (with
-  `CredentialEntry`), `CredentialProviderClearCredentialStateRequest`,
-  `CredentialProviderInfo`, `CursorAnchorInfo` (with `SparseRectFArray`,
-  `EditorBoundsInfo` and `TextAppearanceInfo`), `DataRemovalRequest`,
-  `DataShareRequest`, `DeviceStateInfo` (with `DeviceState`), `DiskInfo`,
+  `CoolingDevice`, `CorrectionInfo`, `CpuUsageInfo`,
+  `CreateCredentialRequest`, `CreateCredentialResponse`, `Credential`,
+  `CredentialDescription` (with `CredentialEntry`),
+  `CredentialProviderClearCredentialStateRequest`, `CredentialProviderInfo`,
+  `CursorAnchorInfo` (with `SparseRectFArray`, `EditorBoundsInfo` and
+  `TextAppearanceInfo`), `DataRemovalRequest`, `DataShareRequest`,
+  `DeviceStateInfo` (with `DeviceState`), `DiskInfo`,
   `DisplayAreaAppearedInfo`, `DisplayAreaInfo`, `DisplayShape`,
   `DistanceMeasurementMethod`, `DistanceMeasurementParams`,
   `DistanceMeasurementResult`, `DomainOwner`, `DomainSet`,
   `DomainVerificationInfo`, `DomainVerificationUserState`, `DragEvent`,
   `DropBoxManager.Entry`, `EditorInfo`, `ExternalTimeSuggestion`,
-  `ExternalVibration`, `Face`, `FaceAuthenticateOptions`,
-  `FaceSensorPropertiesInternal`, `Fingerprint`, `GameModeConfiguration`,
-  `GameModeInfo`, `GameState`, `GeofenceHardwareMonitorEvent`,
-  `GeofenceHardwareRequestParcelable`, `GetCandidateCredentialsResponse` (with
-  the `CredentialSelection` types), `GetCredentialRequest` (with
-  `CredentialOption`), `GetCredentialResponse`, `GpsBatteryStats`,
-  `HdmiDeviceInfo`, `HealthStatsParceler`, `HostUsiVersion`,
-  `HotwordAudioStream`, `HotwordDetectedResult`,
-  `HotwordDetectionServiceFailure`, `HotwordRejectedResult`, `HubEndpointInfo`
-  (with `HubServiceInfo`), `HubInfo` (with `VendorHubInfo`), `HubMessage`,
-  `ImeOnBackInvokedDispatcher`, `ImeTracker.Token`, `InlineSuggestionsRequest`
-  (with `InlinePresentationSpec`), `InputBindResult`, `InputChannel`,
-  `InputConnectionCommandHeader`, `InputDeviceIdentifier`, `InputEvent`,
+  `ExternalVibration`, `ExtractedText`, `ExtractedTextRequest`, `Face`,
+  `FaceAuthenticateOptions`, `FaceSensorPropertiesInternal`, `Fingerprint`,
+  `GameModeConfiguration`, `GameModeInfo`, `GameState`,
+  `GeofenceHardwareMonitorEvent`, `GeofenceHardwareRequestParcelable`,
+  `GetCandidateCredentialsResponse` (with the `CredentialSelection` types),
+  `GetCredentialRequest` (with `CredentialOption`), `GetCredentialResponse`,
+  `GetValueRequest`, `GetValueResult` (with `SettingsPreferenceValue` and
+  `SettingsPreferenceMetadata`), `GpsBatteryStats`, `HdmiDeviceInfo`,
+  `HealthStatsParceler`, `HostUsiVersion`, `HotwordAudioStream`,
+  `HotwordDetectedResult`, `HotwordDetectionServiceFailure`,
+  `HotwordRejectedResult`, `HubEndpointInfo` (with `HubServiceInfo`),
+  `HubInfo` (with `VendorHubInfo`), `HubMessage`,
+  `ImeOnBackInvokedDispatcher`, `ImeTracker.Token`, `InlineSuggestion`,
+  `InlineSuggestionInfo`, `InlineSuggestionsRequest` (with
+  `InlinePresentationSpec`), `InlineSuggestionsResponse`, `InputBinding`,
+  `InputBindResult`, `InputChannel`, `InputConnectionCommandHeader`,
+  `InputContentInfo`, `InputDeviceIdentifier`, `InputEvent`,
   `InputMethodInfo`, `InputMethodInfoSafeList`, `InputMethodSubtype`,
   `InputMonitor`, `InputSensorInfo`, `InputTransferToken`, `Insets`,
   `InsetsSourceControl`, `InsetsSourceControl.Array`, `InsetsState` (with
@@ -195,9 +200,10 @@ a release of its own, since it changed several layouts.
   `LocationTimeZoneAlgorithmStatus`, `LockscreenCredential`, `KeySet`,
   `MacAddress`, `MagnificationSpec`, `ManualTimeSuggestion`,
   `ManualTimeZoneSuggestion`, `MediaSyncEvent`, `Message`, `Messenger`,
-  `ModuleInfo`, `MotionEvent`, `MscsParams`, `NanoApp`, `NanoAppBinary`,
-  `NanoAppFilter`, `NanoAppInstanceInfo`, `NanoAppMessage`, `NanoAppState`
-  (with `NanoAppRpcService`), `Network`, `NetworkKey` (with `WifiKey`),
+  `MetadataRequest`, `MetadataResult`, `ModuleInfo`, `MotionEvent`,
+  `MscsParams`, `NanoApp`, `NanoAppBinary`, `NanoAppFilter`,
+  `NanoAppInstanceInfo`, `NanoAppMessage`, `NanoAppState` (with
+  `NanoAppRpcService`), `Network`, `NetworkKey` (with `WifiKey`),
   `NetworkPolicy`, `NetworkScorerAppData`, `NetworkTemplate`, `Notification`,
   `Notification.Action`, `NotificationHistory` (with
   `HistoricalNotification`), `NotificationListenerFilter`,
@@ -232,12 +238,13 @@ a release of its own, since it changed several layouts.
   `ScreenCapture.ScreenCaptureListener`, `SearchableInfo`, `SearchContext`,
   `SearchSessionId`, `SearchTargetEvent`, `SelectionEvent`,
   `SelectionsRequest`, `SensorPropertiesInternal` (with
-  `ComponentInfoInternal`), `SharedLibraryInfo`, `SharedMemory`,
-  `ShortcutInfo`, `SigningDetails`, `SizeConfigurationBuckets`, `Slice` (with
-  its items, `Slice.Item`), `SliceSpec`, `SmartspaceConfig`,
-  `SmartspaceSessionId`, `SmartspaceTarget` (with `SmartspaceAction` and
-  `SmartspaceTemplateData`), `SmartspaceTargetEvent`, `SnoozeCriterion`,
-  `SoftApCapability`, `SoftApConfiguration`, `SoftApInfo`, `SoftApState` (with
+  `ComponentInfoInternal`), `SetValueRequest`, `SetValueResult`,
+  `SharedLibraryInfo`, `SharedMemory`, `ShortcutInfo`, `SigningDetails`,
+  `SizeConfigurationBuckets`, `Slice` (with its items, `Slice.Item`),
+  `SliceSpec`, `SmartspaceConfig`, `SmartspaceSessionId`, `SmartspaceTarget`
+  (with `SmartspaceAction` and `SmartspaceTemplateData`),
+  `SmartspaceTargetEvent`, `SnoozeCriterion`, `SoftApCapability`,
+  `SoftApConfiguration`, `SoftApInfo`, `SoftApState` (with
   `TetheringRequest`), `SoundTrigger.ConfidenceLevel`,
   `SoundTrigger.GenericRecognitionEvent`, `SoundTrigger.GenericSoundModel`,
   `SoundTrigger.Keyphrase`, `SoundTrigger.KeyphraseRecognitionEvent`,
