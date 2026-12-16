@@ -1343,6 +1343,38 @@ extension SurfaceControl.Transaction: JavaParcelable {
     public static var javaClassName: String { "android.view.SurfaceControl$Transaction" }
 }
 
+extension WallpaperDescription: JavaParcelable {
+    public static var javaClassName: String { "android.app.wallpaper.WallpaperDescription" }
+}
+
+extension VirtualCameraConfig: JavaParcelable {
+    public static var javaClassName: String { "android.companion.virtual.camera.VirtualCameraConfig" }
+}
+
+extension VirtualSensor: JavaParcelable {
+    public static var javaClassName: String { "android.companion.virtual.sensor.VirtualSensor" }
+}
+
+extension VirtualSensorEvent: JavaParcelable {
+    public static var javaClassName: String { "android.companion.virtual.sensor.VirtualSensorEvent" }
+}
+
+extension VibrationAttributes: JavaParcelable {
+    public static var javaClassName: String { "android.os.VibrationAttributes" }
+}
+
+extension RemoteAnimationTarget: JavaParcelable {
+    public static var javaClassName: String { "android.view.RemoteAnimationTarget" }
+}
+
+extension RemoteAnimationDefinition: JavaParcelable {
+    public static var javaClassName: String { "android.view.RemoteAnimationDefinition" }
+}
+
+extension RemoteAnimationAdapter: JavaParcelable {
+    public static var javaClassName: String { "android.view.RemoteAnimationAdapter" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
