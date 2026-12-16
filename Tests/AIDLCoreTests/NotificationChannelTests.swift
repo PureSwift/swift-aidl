@@ -15,7 +15,7 @@ import Testing
         channel.deletedTime = 1_700_000_000_000
         channel.importanceLockedDefaultApp = true
         channel.vibrationEffect = .composed(
-            segments: [.lengthPrefixed(type: 4, bytes: [1, 0, 0, 0, 2, 0, 0, 0])], repeatIndex: -1
+            segments: [.other(.lengthPrefixed(type: 4, bytes: [1, 0, 0, 0, 2, 0, 0, 0]))], repeatIndex: -1
         )
         return channel
     }
