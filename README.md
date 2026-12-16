@@ -116,16 +116,16 @@ release before the first transaction, for example
 16 are supported, and the default is Android 16. Android 12L (API 32) is
 a release of its own, since it changed several layouts.
 
-- `Account`, `ActivityPolicyExemption`, `Adjustment`, `AdvertiseData` (with
-  `TransportDiscoveryData` and `TransportBlock`), `AdvertisingSetParameters`,
-  `AmbientContextEventRequest`, `AppPredictionContext`,
-  `AppPredictionSessionId`, `AppTarget`, `AppTargetEvent`, `AppTargetId`,
-  `AppWidgetProviderInfo`, `AssociationInfo` (with `AssociatedDevice` and
-  `DeviceId`), `AssociationRequest`, `AttributionSource`, `AudioFormat`,
-  `AudioTimestamp`, `AutofillId`, `AutofillValue`, `AutomaticZenRule` (with
-  `ZenPolicy` and `ZenDeviceEffects`), `AwarePairingConfig`,
-  `BatterySaverPolicyConfig`, `BiometricSourceType`,
-  `BluetoothActivityEnergyInfo` (with `UidTraffic`),
+- `AccessibilityNodeInfo`, `Account`, `ActivityPolicyExemption`, `Adjustment`,
+  `AdvertiseData` (with `TransportDiscoveryData` and `TransportBlock`),
+  `AdvertisingSetParameters`, `AmbientContextEventRequest`,
+  `AppPredictionContext`, `AppPredictionSessionId`, `AppTarget`,
+  `AppTargetEvent`, `AppTargetId`, `AppWidgetProviderInfo`, `AssociationInfo`
+  (with `AssociatedDevice` and `DeviceId`), `AssociationRequest`,
+  `AttributionSource`, `AudioFormat`, `AudioTimestamp`, `AutofillId`,
+  `AutofillValue`, `AutomaticZenRule` (with `ZenPolicy` and
+  `ZenDeviceEffects`), `AwarePairingConfig`, `BatterySaverPolicyConfig`,
+  `BiometricSourceType`, `BluetoothActivityEnergyInfo` (with `UidTraffic`),
   `BluetoothAvrcpPlayerSettings`, `BluetoothDevice`, `BluetoothDeviceFilter`,
   `BluetoothGattService` (with its characteristics, descriptors and included
   services), `BluetoothHapPresetInfo`, `BluetoothHeadsetClientCall`,
@@ -174,8 +174,8 @@ a release of its own, since it changed several layouts.
   `OverlayInfo` (with `OverlayConstraint`),
   `PackageInstaller.InstallConstraints`, `ParcelableException`,
   `ParcelDuration`, `ParcelUuid`, `PendingIntent`,
-  `PeriodicAdvertisingParameters`, `Person`, `PresCapInfo`, `PresCmdId`,
-  `PresCmdStatus`, `PresPublishTriggerType`, `PresResInfo`,
+  `PeriodicAdvertisingParameters`, `Person`, `PointF`, `PresCapInfo`,
+  `PresCmdId`, `PresCmdStatus`, `PresPublishTriggerType`, `PresResInfo`,
   `PresResInstanceInfo`, `PresRlmiInfo`, `PresServiceInfo`, `PresSipResponse`,
   `PresSubscriptionState`, `PresTupleInfo`, `PrintJobId`, `PrintJobInfo` (with
   `PrintAttributes`, `PageRange` and `PrintDocumentInfo`), `PrinterId`,

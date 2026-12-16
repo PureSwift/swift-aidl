@@ -212,6 +212,8 @@ private func decode<Value: BinderParcelable>(_ type: Value.Type, _ parcel: Parce
         "android.content.pm.ProviderInfo": ProviderInfo.self,
         "android.content.pm.ResolveInfo": ResolveInfo.self,
         "android.content.pm.ServiceInfo": ServiceInfo.self,
+        "android.graphics.PointF": PointF.self,
+        "android.view.accessibility.AccessibilityNodeInfo": AccessibilityNodeInfo.self,
         "android.app.wallpaper.WallpaperDescription": WallpaperDescription.self,
         "android.companion.virtual.camera.VirtualCameraConfig": VirtualCameraConfig.self,
         "android.companion.virtual.sensor.VirtualSensor": VirtualSensor.self,
