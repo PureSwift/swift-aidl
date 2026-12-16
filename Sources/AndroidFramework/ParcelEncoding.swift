@@ -188,6 +188,30 @@ extension Parcel {
         appendRaw(bytes)
     }
 
+    /// The count, then `writeIntArray`, which has the count again.
+    mutating func appendCountedInt32Array(_ values: [Int32]) {
+        append(Int32(values.count))
+        appendInt32Array(values)
+    }
+
+    /// The count, then `writeFloatArray`, which has the count again.
+    mutating func appendCountedFloatArray(_ values: [Float]) {
+        append(Int32(values.count))
+        appendFloatArray(values)
+    }
+
+    /// The count, then `writeByteArray`, which has the count again.
+    mutating func appendCountedBytes(_ bytes: [UInt8]) {
+        append(Int32(bytes.count))
+        append(bytes: bytes)
+    }
+
+    /// A presence marker, then the string when there is one.
+    mutating func appendPresentString(_ string: String?) {
+        append(Int32(string == nil ? 0 : 1))
+        if let string { append(string) }
+    }
+
     /// Append bytes as they are, zero-padded to four.
     mutating func appendRaw(_ bytes: [UInt8]) {
         var padded = bytes
@@ -336,6 +360,28 @@ extension Parcel.Reader {
         default:
             throw ParcelError.invalidLength(type)
         }
+    }
+
+    /// `readIntArray` into an array of the count before it, which must match.
+    mutating func readCountedInt32Array() throws -> [Int32] {
+        try readCounted { try $0.readInt32Array() }
+    }
+
+    /// `readFloatArray` into an array of the count before it, which must match.
+    mutating func readCountedFloatArray() throws -> [Float] {
+        try readCounted { try $0.readFloatArray() }
+    }
+
+    /// `readByteArray` into an array of the count before it, which must match.
+    mutating func readCountedBytes() throws -> [UInt8] {
+        try readCounted { try $0.readBytes() }
+    }
+
+    /// A count, then an array that must have as many elements.
+    mutating func readCounted<Element>(_ array: (inout Parcel.Reader) throws -> [Element]?) throws -> [Element] {
+        let count = try readInt32()
+        guard let values = try array(&self), values.count == count else { throw ParcelError.invalidLength(count) }
+        return values
     }
 
     /// A presence marker, then the value when it is `1`.
