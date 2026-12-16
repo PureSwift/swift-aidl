@@ -1499,6 +1499,82 @@ extension VirtualTouchscreenConfig: JavaParcelable {
     public static var javaClassName: String { "android.hardware.input.VirtualTouchscreenConfig" }
 }
 
+extension ApkChecksum: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.ApkChecksum" }
+}
+
+extension ChangedPackages: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.ChangedPackages" }
+}
+
+extension Checksum: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.Checksum" }
+}
+
+extension InstallSourceInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.InstallSourceInfo" }
+}
+
+extension LauncherUserInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.LauncherUserInfo" }
+}
+
+extension PackageStats: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.PackageStats" }
+}
+
+extension PermissionGroupInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.PermissionGroupInfo" }
+}
+
+extension SharedLibraryInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.SharedLibraryInfo" }
+}
+
+extension SuspendDialogInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.SuspendDialogInfo" }
+}
+
+extension UserProperties: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.UserProperties" }
+}
+
+extension VerifierDeviceIdentity: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.VerifierDeviceIdentity" }
+}
+
+extension PackageInstaller.PreapprovalDetails: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.PackageInstaller$PreapprovalDetails" }
+}
+
+extension PackageInstaller.SessionInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.PackageInstaller$SessionInfo" }
+}
+
+extension PackageManager.ComponentEnabledSetting: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.PackageManager$ComponentEnabledSetting" }
+}
+
+extension PackageManager.Property: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.PackageManager$Property" }
+}
+
+extension DomainOwner: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.verify.domain.DomainOwner" }
+}
+
+extension DomainVerificationInfo: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.verify.domain.DomainVerificationInfo" }
+}
+
+extension DomainVerificationUserState: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.verify.domain.DomainVerificationUserState" }
+}
+
+extension PackageInfoLite: JavaParcelable {
+    public static var javaClassName: String { "android.content.pm.PackageInfoLite" }
+}
+
 extension PrintJobId: JavaParcelable {
     public static var javaClassName: String { "android.print.PrintJobId" }
 }
