@@ -81,12 +81,3 @@ public struct StatusBarNotification: BinderParcelable, Equatable, Sendable {
         try parcel.appendPresent(instanceId)
     }
 }
-
-private extension Parcel {
-
-    /// `1` and a `String16`, or `0`.
-    mutating func appendPresentString(_ string: String?) {
-        append(Int32(string == nil ? 0 : 1))
-        if let string { append(string) }
-    }
-}
