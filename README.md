@@ -182,7 +182,8 @@ a release of its own, since it changed several layouts.
   `ProgramSelector`, `PromptInfo`, `PublishConfig` (with
   `WifiAwareDataPathSecurityConfig`), `Query` (search),
   `RadioManager.BandConfig`, `RangingResult`, `RecommendationInfo`, `Rect`,
-  `RectF`, `Region`, `RemoteInput`, `RemoteLockscreenValidationResult`,
+  `RectF`, `Region`, `RemoteAnimationAdapter`, `RemoteAnimationDefinition`,
+  `RemoteAnimationTarget`, `RemoteInput`, `RemoteLockscreenValidationResult`,
   `RemoteViews`, `RemoteViews.RemoteCollectionItems`, `ResolverTarget`,
   `ResponderLocation`, `RoundedCorners` (with `RoundedCorner`), `RouteInfo`,
   `RssiCurve`, `ScoredNetwork`, `SearchableInfo`, `SearchContext`,
@@ -211,21 +212,23 @@ a release of its own, since it changed several layouts.
   `UnixEpochTime`, `Uri`, `UsageEvents`, `UsageEventsQuery`, `UsbAccessory`,
   `UsbDevice` (with `UsbConfiguration`, `UsbInterface` and `UsbEndpoint`),
   `UserHandle`, `UserInfo`, `VerifiedInputEvent`, `VerifyCredentialResponse`,
-  `VersionedPackage`, `VirtualDevice`, `VirtualKeyEvent`,
-  `VisualQueryAttentionResult`, `VisualQueryDetectedResult`,
-  `VisualQueryDetectionServiceFailure`,
+  `VersionedPackage`, `VibrationAttributes`, `VirtualCameraConfig` (with
+  `VirtualCameraStreamConfig`), `VirtualDevice`, `VirtualKeyEvent`,
+  `VirtualSensor`, `VirtualSensorEvent`, `VisualQueryAttentionResult`,
+  `VisualQueryDetectedResult`, `VisualQueryDetectionServiceFailure`,
   `VoiceInteractor.PickOptionRequest.Option`, `VoiceInteractor.Prompt`,
   `VpnConfig`, `VpnProfile`, `WalletServiceEventListenerRequest`,
-  `WallpaperColors`, `WallpaperInfo`, `WebViewProviderInfo`,
-  `WifiActivityEnergyInfo`, `WifiConfiguration` (with `WifiEnterpriseConfig`
-  and `SecurityParams`), `WifiDeviceFilter`, `WifiNetworkSelectionConfig`,
-  `WifiP2pInfo`, `WifiP2pGroup` (with `WifiP2pDevice` and `WifiP2pWfdInfo`),
-  `WifiScanner.ScanData`, `WifiScanner.ScanSettings`, `WifiScanResult` (with
-  `MloLink`), `WifiSsid`, `WindowContainerTransaction` (with
-  `InsetsFrameProvider`), `WindowManager.LayoutParams`, and `WorkSource`. The
-  two `ScanResult`s and Bluetooth's `ScanSettings` are named for their
-  package, since Java uses each name in both Bluetooth and Wi-Fi, and
-  Bluetooth's `ScanFilter` is named to match.
+  `WallpaperColors`, `WallpaperDescription`, `WallpaperInfo`,
+  `WebViewProviderInfo`, `WifiActivityEnergyInfo`, `WifiConfiguration` (with
+  `WifiEnterpriseConfig` and `SecurityParams`), `WifiDeviceFilter`,
+  `WifiNetworkSelectionConfig`, `WifiP2pInfo`, `WifiP2pGroup` (with
+  `WifiP2pDevice` and `WifiP2pWfdInfo`), `WifiScanner.ScanData`,
+  `WifiScanner.ScanSettings`, `WifiScanResult` (with `MloLink`), `WifiSsid`,
+  `WindowContainerTransaction` (with `InsetsFrameProvider`),
+  `WindowManager.LayoutParams`, and `WorkSource`. The two `ScanResult`s and
+  Bluetooth's `ScanSettings` are named for their package, since Java uses each
+  name in both Bluetooth and Wi-Fi, and Bluetooth's `ScanFilter` is named to
+  match.
 - `ResolveInfo`, with the package manager types inside it: `ActivityInfo`,
   `ServiceInfo`, `ProviderInfo`, `ApplicationInfo` and `IntentFilter`, which
   are also usable on their own. An `ApplicationInfo` carrying shared library
